@@ -247,7 +247,7 @@ void AnchorStockIndicator::Update(Player* player, Camera* camera, float deltaTim
 
 	// --- ラベル ---
 	std::wstringstream label;
-	const float rechargeDuration = player->GetAnchorRechargeDuration();
+	const float rechargeDuration = player->GetFinalStatus().anchorRechargeTime;
 	const float remaining = (std::max)(0.0f, rechargeDuration - player->GetAnchorRechargeTimer());
 	if (!hasStock) {
 		label << L"EMPTY " << std::fixed << std::setprecision(1) << remaining << L"s";

@@ -381,10 +381,10 @@
     <ClCompile Include="application\play\gameObject\player\PlayerAnimator.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="application\play\gameObject\player\PlayerStatusComponent.cpp">
+    <ClCompile Include="application\play\gameObject\player\status\PlayerStatusComponent.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="application\play\gameObject\player\PlayerStatusRepository.cpp">
+    <ClCompile Include="application\play\gameObject\player\status\PlayerStatusRepository.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="application\play\gameObject\enemy\BaseEnemy.cpp">
@@ -430,6 +430,9 @@
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="application\play\hud\AnchorStockIndicator.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="application\play\gameObject\player\debug\PlayerDebugger.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
   </ItemGroup>
@@ -755,10 +758,10 @@
     <ClInclude Include="application\play\gameObject\player\PlayerAnimator.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="application\play\gameObject\player\PlayerStatusComponent.h">
+    <ClInclude Include="application\play\gameObject\player\status\PlayerStatusComponent.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="application\play\gameObject\player\PlayerStatusRepository.h">
+    <ClInclude Include="application\play\gameObject\player\status\PlayerStatusRepository.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="application\play\gameObject\enemy\BaseEnemy.h">
@@ -819,6 +822,9 @@
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="engine\graphics\core\pso\PostEffectTypes.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="application\play\gameObject\player\debug\PlayerDebugger.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
   </ItemGroup>

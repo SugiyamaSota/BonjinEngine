@@ -2,7 +2,7 @@
 #include "phase/Highlight.h"
 #include "phase/Play.h"
 
-#include "gameObject/player/PlayerStatusRepository.h"
+#include "gameObject/player/status/PlayerStatusRepository.h"
 #include "../../demo/DemoManager.h"
 
 using namespace Bonjin;
@@ -14,9 +14,6 @@ void GameScene::Initialize(Camera* camera)
 	// 今のシーンと遷移後シーン(初期値は同じ)
 	currentSceneType_ = "GameScene";
 	nextSceneType_ = "GameScene";
-
-	// プレイヤーステータスの読み込み
-	PlayerStatusRepository::GetInstance()->Load("resources/data/player_status.json");
 
 	battleController_ = std::make_unique<BattleController>();
 	// デモモードのときはデモ用のステージにする

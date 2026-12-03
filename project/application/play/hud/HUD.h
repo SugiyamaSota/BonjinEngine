@@ -70,7 +70,7 @@ private:
 	Vector2 hpBarSize_ = { 250.0f, 16.0f };
 	bool isVisible_ = true;
 
-	void UpdateTextSprites(int level, int hp, int maxHp, int atk, int exp, int reqExp);
+	void UpdateTextSprites(int level, int hp, int maxHp, int exp, int reqExp);
 };
 
 }

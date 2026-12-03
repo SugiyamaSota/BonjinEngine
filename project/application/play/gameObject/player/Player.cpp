@@ -547,7 +547,7 @@ void Player::Update() {
 
 	// アンカーの時間経過リチャージ処理
 	if (anchorStock_ < kMaxAnchorStock) {
-		float rechargeDuration = GetAnchorRechargeDuration();
+		float rechargeDuration = statusComponent_.GetFinalStatus().anchorRechargeTime;
 		if (rechargeDuration > 0.0f) {
 			anchorRechargeTimer_ += 1.0f / 60.0f;
 			if (anchorRechargeTimer_ >= rechargeDuration) {
@@ -799,7 +799,7 @@ AABB Player::GetAABB() {
 }
 
 void Player::OnCollision(Bonjin::BaseEnemy* enemy) {
-	if (isInvincible_|| statusComponent_.GetHp() <= 0) {
+	if (isInvincible_|| statusComponent_.GetRuntimeStatus().hp <= 0) {
 		return;
 	}
 
@@ -830,7 +830,6 @@ bool Player::ConsumeLandingEffectRequest() {
 }
 
 void Player::GainExp(int amount) {
-	if (statusComponent_.IsDead()) return;
 
 	bool levelUp = statusComponent_.GainExp(amount);
 	if (levelUp) {
@@ -904,7 +903,7 @@ void Player::AddAnchorRechargeProgress(float seconds) {
 		return;
 	}
 	anchorRechargeTimer_ += seconds;
-	float rechargeDuration = GetAnchorRechargeDuration();
+	float rechargeDuration = statusComponent_.GetFinalStatus().anchorRechargeTime;
 	while (anchorRechargeTimer_ >= rechargeDuration && anchorStock_ < kMaxAnchorStock) {
 		anchorStock_++;
 		anchorRechargeTimer_ -= rechargeDuration;
@@ -943,153 +942,152 @@ void Player::OnMapCollision(const CollisionMapInfo& collisionMapinfo) {
 }
 
 void Player::DrawImGui() {
-#ifdef USE_IMGUI
-	if (ImGui::TreeNode("Player")) {
-		Vector3 pos = GetPosition();
-		ImGui::Text("Player Position: (%.2f, %.2f, %.2f)", pos.x, pos.y, pos.z);
-		ImGui::Text("On Ground: %s", onGround_ ? "true" : "false");
-		ImGui::DragFloat("Model Scale", &modelScale_, 0.01f, 0.01f, 10.0f);
-		ImGui::DragFloat("Model Offset Y", &modelOffsetY_, 0.01f);
-		ImGui::SliderAngle("Model Rotate Y Offset", &modelRotateYOffset_);
-		ImGui::DragFloat("Run Anim Threshold", &runAnimationSpeedThreshold_, 0.001f, 0.0f, 1.0f);
-		ClearPerformanceSettings& clearSettings = clearPerformance_.GetSettings();
-		ImGui::SliderInt("Clear Flair Loops", &clearSettings.flairLoopCount, 0, 10);
-		if (ImGui::TreeNode("Clear Vanish (決めポーズ後に消える)")) {
-			ImGui::DragFloat("Pose Hold Time", &clearSettings.poseHoldTime, 0.01f, 0.0f, 3.0f, "%.2f s");
-			ImGui::DragFloat("Grow Time", &clearSettings.vanishGrowTime, 0.01f, 0.0f, 2.0f, "%.2f s");
-			ImGui::DragFloat("Grow Scale", &clearSettings.vanishGrowScale, 0.01f, 1.0f, 3.0f);
-			ImGui::DragFloat("Shrink Time", &clearSettings.vanishShrinkTime, 0.01f, 0.0f, 2.0f, "%.2f s");
-			ImGui::Checkbox("Lightning On Vanish", &clearSettings.vanishLightning);
-			ImGui::DragFloat("Lightning Height", &clearSettings.vanishLightningHeight, 0.1f, 0.0f, 50.0f);
-			ImGui::Text("Visual Scale: %.2f", visualScaleMultiplier_);
-			ImGui::TreePop();
-		}
-		if (ImGui::Button("Test Clear Performance")) {
-			clearPerformance_.Stop();
-			StartClearPerformance();
-		}
-		if (hasAnimator_) {
-			animator_.DrawImGui();
-		}
-		ImGui::Text("Player HP: %d", statusComponent_.GetHp());
-		ImGui::Text("Player Level: %d", statusComponent_.GetLevel());
-		ImGui::Text("Player Exp: %d / %d", statusComponent_.GetExp(), statusComponent_.GetRequiredExp());
-		ImGui::Text("Player Max HP: %d", statusComponent_.GetMaxHp());
-		ImGui::Text("Player Attack Power: %d", statusComponent_.GetAttackPower());
-		ImGui::Text("Anchor Stock: %d / %d (Recharge: %.2fs / %.2fs)", anchorStock_, kMaxAnchorStock, anchorRechargeTimer_, GetAnchorRechargeDuration());
-		bool hasAnchor = HasAnchor();
-		ImGui::Text("Has Anchor: %s", hasAnchor ? "true" : "false");
-
-		if (hasAnchor) {
-			Anchor& anchor = GetAnchor();
-			Vector3 anchorPos = anchor.GetPosition();
-			ImGui::Text("Anchor Position: (%.2f, %.2f, %.2f)", anchorPos.x, anchorPos.y, anchorPos.z);
-
-			ImGui::ColorEdit4("Anchor (Line) Color", &lineColor_.x);
-
-			if (ImGui::Button("Force Delete Anchor")) {
-				anchor_ = nullptr;
-			}
-		}
-
-		if (ImGui::TreeNode("Anchor Stock Gain Ring")) {
-			ImGui::Checkbox("Enable", &enableStockGainRing_);
-			ImGui::ColorEdit4("Color", &stockGainRingColor_.x);
-			ImGui::DragFloat("Scale", &stockGainRingScale_, 0.05f, 0.1f, 10.0f);
-			ImGui::DragFloat("Life Time", &stockGainRingLifeTime_, 0.01f, 0.05f, 3.0f, "%.2fs");
-			ImGui::DragFloat("Intensity", &stockGainRingIntensity_, 0.05f, 0.0f, 10.0f);
-			ImGui::DragFloat("Highlight Spin", &stockGainRingSpin_, 0.05f, -20.0f, 20.0f, "%.2f rad/s");
-			if (ImGui::Button("Test Emit")) {
-				prevAnchorStockForFx_ = anchorStock_ - 1;
-			}
-			ImGui::TreePop();
-		}
-
-		if (ImGui::TreeNode("Anchor Empty Short Circuit")) {
-			ImGui::Checkbox("Enable", &enableShortCircuit_);
-			ImGui::DragFloat("Interval Min", &shortCircuitIntervalMin_, 0.01f, 0.01f, 2.0f, "%.2fs");
-			ImGui::DragFloat("Interval Max", &shortCircuitIntervalMax_, 0.01f, 0.01f, 2.0f, "%.2fs");
-			ImGui::SliderFloat("Arc Chance", &shortCircuitArcChance_, 0.0f, 1.0f);
-			ImGui::DragInt("Spark Count", &shortCircuitSparkCount_, 1.0f, 0, 64);
-			ImGui::DragFloat("Spark Speed", &shortCircuitSparkSpeed_, 0.1f, 0.0f, 20.0f);
-			ImGui::ColorEdit4("Spark Color", &shortCircuitSparkColor_.x);
-			ImGui::ColorEdit4("Arc Color", &shortCircuitArcColor_.x);
-			ImGui::SliderFloat("Body Brightness", &shortCircuitBodyBrightness_, 0.0f, 1.0f);
-			ImGui::DragFloat("Body Fade Speed", &shortCircuitFadeSpeed_, 0.1f, 0.1f, 30.0f);
-			ImGui::TreePop();
-		}
-
-		if (ImGui::TreeNode("Anchor Fray & Hold Retract")) {
-			ImGui::Text("Hold Timer: %.2f / %.2f", anchorHoldTimer_, kAnchorHoldTime);
-			ImGui::Text("Fray Active: %s (Timer: %.2f / %.2f)", isFrayActive_ ? "true" : "false", frayTimer_, kFrayDuration);
-			ImGui::ColorEdit4("Line Color", &lineColor_.x);
-			ImGui::TreePop();
-		}
-
-		// テレポート演出・GPU雷霆エフェクトの総合調整UI
-		if (ImGui::TreeNode("Teleport & Effect Settings")) {
-			// テスト用トリガーボタン
-			if (ImGui::Button("Trigger Test Teleport Effect")) {
-				Vector3 startPos = worldTransform_.translate;
-				Vector3 testTargetPos = { startPos.x + 3.0f, startPos.y + 1.5f, startPos.z };
-				EmitTeleportLightning(startPos, testTargetPos);
-				if (enableTeleportBlur_) {
-					teleportBlurTimer_ = teleportBlurMaxTime_;
-				}
-				if (enableTeleportShake_ && camera_) {
-					camera_->StartShake(teleportShakeIntensity_, teleportShakeDuration_);
-				}
-			}
-
-			ImGui::DragFloat("Teleport Interval", &teleportInterval_, 0.01f, 0.01f, 1.0f, "%.2fs");
-			ImGui::DragFloat("Post-Teleport Float", &postTeleportFloatDuration_, 0.01f, 0.0f, 1.0f, "%.2fs");
-
-			if (ImGui::TreeNode("1. GPU Lightning (雷霆エフェクト)")) {
-				ImGui::Checkbox("Enable Lightning", &enableTeleportLightning_);
-				ImGui::ColorEdit4("Core Color (Center)", &lightningCoreColor_.x);
-				ImGui::ColorEdit4("Glow Color (Outer)", &lightningColor_.x);
-				ImGui::DragFloat("Duration (s)", &lightningShowDuration_, 0.01f, 0.01f, 1.0f, "%.2fs");
-				ImGui::DragFloat("Intensity (Bloom)", &lightningIntensity_, 0.1f, 0.5f, 15.0f, "%.1f");
-				ImGui::DragFloat("Bolt Scale (Thickness)", &lightningBoltScale_, 0.01f, 0.01f, 1.0f, "%.2f");
-				ImGui::DragFloat("Bolt Radius (Zigzag)", &lightningBoltRadius_, 0.01f, 0.0f, 2.0f, "%.2f");
-				ImGui::SliderInt("Subdivisions", &lightningSubdivisions_, 2, 9);
-				ImGui::SliderInt("Main Branches", &lightningMainBranches_, 0, 10);
-				ImGui::SliderInt("Sparks Per Segment", &lightningSparksPerSegment_, 0, 10);
-				ImGui::SliderInt("Impact Sparks", &lightningImpactSparks_, 0, 300);
-				ImGui::SliderInt("Start Sparks", &lightningStartSparks_, 0, 150);
-				ImGui::DragFloat("Spark Speed", &lightningSparkSpeed_, 0.2f, 1.0f, 40.0f, "%.1f");
-				ImGui::TreePop();
-			}
-
-			if (ImGui::TreeNode("2. Radial Blur (ラジアルブラー)")) {
-				ImGui::Checkbox("Enable Blur", &enableTeleportBlur_);
-				ImGui::DragFloat("Blur Duration (s)", &teleportBlurMaxTime_, 0.01f, 0.01f, 1.0f, "%.2fs");
-				ImGui::DragFloat("Max Blur Width", &teleportBlurWidth_, 0.001f, 0.001f, 0.1f, "%.4f");
-				ImGui::TreePop();
-			}
-
-			if (ImGui::TreeNode("3. Camera Shake (カメラシェイク)")) {
-				ImGui::Checkbox("Enable Camera Shake", &enableTeleportShake_);
-				ImGui::DragFloat("Anchor Shake Intensity", &teleportShakeIntensity_, 0.05f, 0.0f, 3.0f, "%.2f");
-				ImGui::DragFloat("Anchor Shake Duration", &teleportShakeDuration_, 0.01f, 0.01f, 1.0f, "%.2fs");
-				ImGui::DragFloat("Chain Lock-on Shake Intensity", &lockonTeleportShakeIntensity_, 0.05f, 0.0f, 3.0f, "%.2f");
-				ImGui::DragFloat("Chain Lock-on Shake Duration", &lockonTeleportShakeDuration_, 0.01f, 0.01f, 1.0f, "%.2fs");
-				ImGui::TreePop();
-			}
-
-			if (ImGui::TreeNode("4. Hit Stop (ヒットストップ)")) {
-				ImGui::Checkbox("Enable Hit Stop", &enableHitStop_);
-				ImGui::DragFloat("Mid-Chain Duration", &teleportMidHitStopDuration_, 0.01f, 0.0f, 1.0f, "%.2fs");
-				ImGui::DragFloat("Finish Duration", &teleportFinishHitStopDuration_, 0.01f, 0.0f, 1.0f, "%.2fs");
-				ImGui::TreePop();
-			}
-
-			ImGui::TreePop();
-		}
-
-		ImGui::TreePop();
-	}
-#endif
+//#ifdef USE_IMGUI
+//	if (ImGui::TreeNode("Player")) {
+//		Vector3 pos = GetPosition();
+//		ImGui::Text("Player Position: (%.2f, %.2f, %.2f)", pos.x, pos.y, pos.z);
+//		ImGui::Text("On Ground: %s", onGround_ ? "true" : "false");
+//		ImGui::DragFloat("Model Scale", &modelScale_, 0.01f, 0.01f, 10.0f);
+//		ImGui::DragFloat("Model Offset Y", &modelOffsetY_, 0.01f);
+//		ImGui::SliderAngle("Model Rotate Y Offset", &modelRotateYOffset_);
+//		ImGui::DragFloat("Run Anim Threshold", &runAnimationSpeedThreshold_, 0.001f, 0.0f, 1.0f);
+//		ClearPerformanceSettings& clearSettings = clearPerformance_.GetSettings();
+//		ImGui::SliderInt("Clear Flair Loops", &clearSettings.flairLoopCount, 0, 10);
+//		if (ImGui::TreeNode("Clear Vanish (決めポーズ後に消える)")) {
+//			ImGui::DragFloat("Pose Hold Time", &clearSettings.poseHoldTime, 0.01f, 0.0f, 3.0f, "%.2f s");
+//			ImGui::DragFloat("Grow Time", &clearSettings.vanishGrowTime, 0.01f, 0.0f, 2.0f, "%.2f s");
+//			ImGui::DragFloat("Grow Scale", &clearSettings.vanishGrowScale, 0.01f, 1.0f, 3.0f);
+//			ImGui::DragFloat("Shrink Time", &clearSettings.vanishShrinkTime, 0.01f, 0.0f, 2.0f, "%.2f s");
+//			ImGui::Checkbox("Lightning On Vanish", &clearSettings.vanishLightning);
+//			ImGui::DragFloat("Lightning Height", &clearSettings.vanishLightningHeight, 0.1f, 0.0f, 50.0f);
+//			ImGui::Text("Visual Scale: %.2f", visualScaleMultiplier_);
+//			ImGui::TreePop();
+//		}
+//		if (ImGui::Button("Test Clear Performance")) {
+//			clearPerformance_.Stop();
+//			StartClearPerformance();
+//		}
+//		if (hasAnimator_) {
+//			animator_.DrawImGui();
+//		}
+//		ImGui::Text("Player HP: %d", statusComponent_.GetHp());
+//		ImGui::Text("Player Level: %d", statusComponent_.GetLevel());
+//		ImGui::Text("Player Exp: %d / %d", statusComponent_.GetExp(), statusComponent_.GetRequiredExp());
+//		ImGui::Text("Player Max HP: %d", statusComponent_.GetMaxHp());
+//		ImGui::Text("Anchor Stock: %d / %d (Recharge: %.2fs / %.2fs)", anchorStock_, kMaxAnchorStock, anchorRechargeTimer_, GetAnchorRechargeDuration());
+//		bool hasAnchor = HasAnchor();
+//		ImGui::Text("Has Anchor: %s", hasAnchor ? "true" : "false");
+//
+//		if (hasAnchor) {
+//			Anchor& anchor = GetAnchor();
+//			Vector3 anchorPos = anchor.GetPosition();
+//			ImGui::Text("Anchor Position: (%.2f, %.2f, %.2f)", anchorPos.x, anchorPos.y, anchorPos.z);
+//
+//			ImGui::ColorEdit4("Anchor (Line) Color", &lineColor_.x);
+//
+//			if (ImGui::Button("Force Delete Anchor")) {
+//				anchor_ = nullptr;
+//			}
+//		}
+//
+//		if (ImGui::TreeNode("Anchor Stock Gain Ring")) {
+//			ImGui::Checkbox("Enable", &enableStockGainRing_);
+//			ImGui::ColorEdit4("Color", &stockGainRingColor_.x);
+//			ImGui::DragFloat("Scale", &stockGainRingScale_, 0.05f, 0.1f, 10.0f);
+//			ImGui::DragFloat("Life Time", &stockGainRingLifeTime_, 0.01f, 0.05f, 3.0f, "%.2fs");
+//			ImGui::DragFloat("Intensity", &stockGainRingIntensity_, 0.05f, 0.0f, 10.0f);
+//			ImGui::DragFloat("Highlight Spin", &stockGainRingSpin_, 0.05f, -20.0f, 20.0f, "%.2f rad/s");
+//			if (ImGui::Button("Test Emit")) {
+//				prevAnchorStockForFx_ = anchorStock_ - 1;
+//			}
+//			ImGui::TreePop();
+//		}
+//
+//		if (ImGui::TreeNode("Anchor Empty Short Circuit")) {
+//			ImGui::Checkbox("Enable", &enableShortCircuit_);
+//			ImGui::DragFloat("Interval Min", &shortCircuitIntervalMin_, 0.01f, 0.01f, 2.0f, "%.2fs");
+//			ImGui::DragFloat("Interval Max", &shortCircuitIntervalMax_, 0.01f, 0.01f, 2.0f, "%.2fs");
+//			ImGui::SliderFloat("Arc Chance", &shortCircuitArcChance_, 0.0f, 1.0f);
+//			ImGui::DragInt("Spark Count", &shortCircuitSparkCount_, 1.0f, 0, 64);
+//			ImGui::DragFloat("Spark Speed", &shortCircuitSparkSpeed_, 0.1f, 0.0f, 20.0f);
+//			ImGui::ColorEdit4("Spark Color", &shortCircuitSparkColor_.x);
+//			ImGui::ColorEdit4("Arc Color", &shortCircuitArcColor_.x);
+//			ImGui::SliderFloat("Body Brightness", &shortCircuitBodyBrightness_, 0.0f, 1.0f);
+//			ImGui::DragFloat("Body Fade Speed", &shortCircuitFadeSpeed_, 0.1f, 0.1f, 30.0f);
+//			ImGui::TreePop();
+//		}
+//
+//		if (ImGui::TreeNode("Anchor Fray & Hold Retract")) {
+//			ImGui::Text("Hold Timer: %.2f / %.2f", anchorHoldTimer_, kAnchorHoldTime);
+//			ImGui::Text("Fray Active: %s (Timer: %.2f / %.2f)", isFrayActive_ ? "true" : "false", frayTimer_, kFrayDuration);
+//			ImGui::ColorEdit4("Line Color", &lineColor_.x);
+//			ImGui::TreePop();
+//		}
+//
+//		// テレポート演出・GPU雷霆エフェクトの総合調整UI
+//		if (ImGui::TreeNode("Teleport & Effect Settings")) {
+//			// テスト用トリガーボタン
+//			if (ImGui::Button("Trigger Test Teleport Effect")) {
+//				Vector3 startPos = worldTransform_.translate;
+//				Vector3 testTargetPos = { startPos.x + 3.0f, startPos.y + 1.5f, startPos.z };
+//				EmitTeleportLightning(startPos, testTargetPos);
+//				if (enableTeleportBlur_) {
+//					teleportBlurTimer_ = teleportBlurMaxTime_;
+//				}
+//				if (enableTeleportShake_ && camera_) {
+//					camera_->StartShake(teleportShakeIntensity_, teleportShakeDuration_);
+//				}
+//			}
+//
+//			ImGui::DragFloat("Teleport Interval", &teleportInterval_, 0.01f, 0.01f, 1.0f, "%.2fs");
+//			ImGui::DragFloat("Post-Teleport Float", &postTeleportFloatDuration_, 0.01f, 0.0f, 1.0f, "%.2fs");
+//
+//			if (ImGui::TreeNode("1. GPU Lightning (雷霆エフェクト)")) {
+//				ImGui::Checkbox("Enable Lightning", &enableTeleportLightning_);
+//				ImGui::ColorEdit4("Core Color (Center)", &lightningCoreColor_.x);
+//				ImGui::ColorEdit4("Glow Color (Outer)", &lightningColor_.x);
+//				ImGui::DragFloat("Duration (s)", &lightningShowDuration_, 0.01f, 0.01f, 1.0f, "%.2fs");
+//				ImGui::DragFloat("Intensity (Bloom)", &lightningIntensity_, 0.1f, 0.5f, 15.0f, "%.1f");
+//				ImGui::DragFloat("Bolt Scale (Thickness)", &lightningBoltScale_, 0.01f, 0.01f, 1.0f, "%.2f");
+//				ImGui::DragFloat("Bolt Radius (Zigzag)", &lightningBoltRadius_, 0.01f, 0.0f, 2.0f, "%.2f");
+//				ImGui::SliderInt("Subdivisions", &lightningSubdivisions_, 2, 9);
+//				ImGui::SliderInt("Main Branches", &lightningMainBranches_, 0, 10);
+//				ImGui::SliderInt("Sparks Per Segment", &lightningSparksPerSegment_, 0, 10);
+//				ImGui::SliderInt("Impact Sparks", &lightningImpactSparks_, 0, 300);
+//				ImGui::SliderInt("Start Sparks", &lightningStartSparks_, 0, 150);
+//				ImGui::DragFloat("Spark Speed", &lightningSparkSpeed_, 0.2f, 1.0f, 40.0f, "%.1f");
+//				ImGui::TreePop();
+//			}
+//
+//			if (ImGui::TreeNode("2. Radial Blur (ラジアルブラー)")) {
+//				ImGui::Checkbox("Enable Blur", &enableTeleportBlur_);
+//				ImGui::DragFloat("Blur Duration (s)", &teleportBlurMaxTime_, 0.01f, 0.01f, 1.0f, "%.2fs");
+//				ImGui::DragFloat("Max Blur Width", &teleportBlurWidth_, 0.001f, 0.001f, 0.1f, "%.4f");
+//				ImGui::TreePop();
+//			}
+//
+//			if (ImGui::TreeNode("3. Camera Shake (カメラシェイク)")) {
+//				ImGui::Checkbox("Enable Camera Shake", &enableTeleportShake_);
+//				ImGui::DragFloat("Anchor Shake Intensity", &teleportShakeIntensity_, 0.05f, 0.0f, 3.0f, "%.2f");
+//				ImGui::DragFloat("Anchor Shake Duration", &teleportShakeDuration_, 0.01f, 0.01f, 1.0f, "%.2fs");
+//				ImGui::DragFloat("Chain Lock-on Shake Intensity", &lockonTeleportShakeIntensity_, 0.05f, 0.0f, 3.0f, "%.2f");
+//				ImGui::DragFloat("Chain Lock-on Shake Duration", &lockonTeleportShakeDuration_, 0.01f, 0.01f, 1.0f, "%.2fs");
+//				ImGui::TreePop();
+//			}
+//
+//			if (ImGui::TreeNode("4. Hit Stop (ヒットストップ)")) {
+//				ImGui::Checkbox("Enable Hit Stop", &enableHitStop_);
+//				ImGui::DragFloat("Mid-Chain Duration", &teleportMidHitStopDuration_, 0.01f, 0.0f, 1.0f, "%.2fs");
+//				ImGui::DragFloat("Finish Duration", &teleportFinishHitStopDuration_, 0.01f, 0.0f, 1.0f, "%.2fs");
+//				ImGui::TreePop();
+//			}
+//
+//			ImGui::TreePop();
+//		}
+//
+//		ImGui::TreePop();
+//	}
+//#endif
 }
 
 void Player::EmitAnchorHitEffect(const Vector3& position) {
@@ -1134,6 +1132,11 @@ void Player::EmitAnchorHitEffect(const Vector3& position) {
 
 void Player::ApplyDamage(int damage) {
 	statusComponent_.ApplyDamage(damage);
+
+	// HPが尽きたら GameObject の死亡フラグを立てる
+	if (statusComponent_.IsDead()) {
+		SetDead(true);
+	}
 
 	// ダメージ演出の開始処理
 	if (damageEffectTimer_ <= 0.0f) {

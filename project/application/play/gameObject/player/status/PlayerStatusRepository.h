@@ -4,9 +4,10 @@
 
 struct PlayerStatusData {
 	int maxHp = 3;
-	int attackPower = 1;
 	int requiredExp = 100;
 	float anchorRechargeTime = 3.0f;
+	float moveSpeed = 0.15f;
+	float dashSpeed = 0.25f;
 };
 
 // プレイヤーステータスのテーブルを管理するクラス
@@ -28,6 +29,6 @@ private:
 	// レベルをキーとしたステータスマップ
 	std::unordered_map<int, PlayerStatusData> statusTable_;
 	// デフォルトのステータス
-	PlayerStatusData defaultStatus_ = { 3, 1, 100 };
+	PlayerStatusData defaultStatus_ = {};
 };
 

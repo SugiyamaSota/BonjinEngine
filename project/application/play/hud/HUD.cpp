@@ -66,10 +66,10 @@ void HUD::Initialize() {
 	anchorTextSprite_->SetAnchor({ 0.0f, 0.0f, 0.0f });
 
 	// 初期表示テキスト設定
-	UpdateTextSprites(1, 3, 3, 1, 0, 100);
+	UpdateTextSprites(1, 3, 3, 0, 100);
 }
 
-void HUD::UpdateTextSprites(int level, int hp, int maxHp, int atk, int exp, int reqExp) {
+void HUD::UpdateTextSprites(int level, int hp, int maxHp, int exp, int reqExp) {
 	// レベルテキスト
 	std::wstringstream lvStream;
 	lvStream << L"LV. " << level;
@@ -88,7 +88,7 @@ void HUD::UpdateTextSprites(int level, int hp, int maxHp, int atk, int exp, int 
 
 	// ステータステキスト (ATK / EXP)
 	std::wstringstream statusStream;
-	statusStream << L"ATK: " << atk << L"    EXP: " << exp << L" / " << reqExp;
+	statusStream << L"    EXP: " << exp << L" / " << reqExp;
 	statusTextSprite_->SetText(statusStream.str(), 18, RGB(200, 230, 255)); // 明るいアイスブルー
 	statusTextSprite_->SetTranslate({ basePosition_.x + 15.0f, basePosition_.y + 75.0f });
 
@@ -96,7 +96,6 @@ void HUD::UpdateTextSprites(int level, int hp, int maxHp, int atk, int exp, int 
 	cachedLevel_ = level;
 	cachedHp_ = hp;
 	cachedMaxHp_ = maxHp;
-	cachedAttack_ = atk;
 	cachedExp_ = exp;
 	cachedRequiredExp_ = reqExp;
 }
@@ -104,17 +103,16 @@ void HUD::UpdateTextSprites(int level, int hp, int maxHp, int atk, int exp, int 
 void HUD::Update(const Player* player, float deltaTime) {
 	if (!player || !isVisible_) return;
 
-	int level = player->GetLevel();
-	int hp = player->GetHp();
-	int maxHp = player->GetMaxHp();
-	int atk = player->GetAttackPower();
-	int exp = player->GetExp();
-	int reqExp = player->GetRequiredExp();
+	int level = player->GetRuntimeStatus().level;
+	int hp = player->GetRuntimeStatus().hp;
+	int maxHp = player->GetFinalStatus().maxHp;
+	int exp = player->GetRuntimeStatus().exp;
+	int reqExp = player->GetFinalStatus().requiredExp;
 
 	// 初回または変更検知時にテキストを更新
 	if (level != cachedLevel_ || hp != cachedHp_ || maxHp != cachedMaxHp_ ||
-		atk != cachedAttack_ || exp != cachedExp_ || reqExp != cachedRequiredExp_) {
-		UpdateTextSprites(level, hp, maxHp, atk, exp, reqExp);
+		 exp != cachedExp_ || reqExp != cachedRequiredExp_) {
+		UpdateTextSprites(level, hp, maxHp, exp, reqExp);
 	}
 
 	// ダメージバーの遅延追従処理
@@ -161,7 +159,7 @@ void HUD::Update(const Player* player, float deltaTime) {
 	int stock = player->GetAnchorStock();
 	int maxStock = player->GetMaxAnchorStock();
 	float rechargeTimer = player->GetAnchorRechargeTimer();
-	float rechargeDuration = player->GetAnchorRechargeDuration();
+	float rechargeDuration = player->GetFinalStatus().anchorRechargeTime;
 
 	std::wstringstream anchorStream;
 	anchorStream << L"ANCHOR: ";

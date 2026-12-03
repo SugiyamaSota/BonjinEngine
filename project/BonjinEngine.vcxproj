@@ -164,9 +164,9 @@
     <ClCompile Include="application\play\gameObject\player\PlayerCommand.cpp" />
     <ClCompile Include="application\play\gameObject\player\PlayerController.cpp" />
     <ClCompile Include="application\play\gameObject\player\PlayerClearPerformance.cpp" />
-    <ClCompile Include="application\play\gameObject\player\PlayerStatusComponent.cpp" />
+    <ClCompile Include="application\play\gameObject\player\status\PlayerStatusComponent.cpp" />
     <ClCompile Include="application\play\gameObject\player\PlayerAnimator.cpp" />
-    <ClCompile Include="application\play\gameObject\player\PlayerStatusRepository.cpp" />
+    <ClCompile Include="application\play\gameObject\player\status\PlayerStatusRepository.cpp" />
     <ClCompile Include="application\play\hud\HUD.cpp" />
     <ClCompile Include="application\play\hud\GoSignalBanner.cpp" />
     <ClCompile Include="application\play\hud\AnchorStockIndicator.cpp" />
@@ -280,6 +280,7 @@
     <ClCompile Include="engine\graphics\3d\line\DebugCircle3D.cpp" />
     <ClCompile Include="engine\graphics\3d\line\Lightning3D.cpp" />
     <ClCompile Include="engine\graphics\3d\line\FrayLine3D.cpp" />
+    <ClCompile Include="application\play\gameObject\player\debug\PlayerDebugger.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="application\core\Core.h" />
@@ -297,9 +298,9 @@
     <ClInclude Include="application\play\gameObject\player\PlayerCommand.h" />
     <ClInclude Include="application\play\gameObject\player\PlayerController.h" />
     <ClInclude Include="application\play\gameObject\player\PlayerClearPerformance.h" />
-    <ClInclude Include="application\play\gameObject\player\PlayerStatusComponent.h" />
+    <ClInclude Include="application\play\gameObject\player\status\PlayerStatusComponent.h" />
     <ClInclude Include="application\play\gameObject\player\PlayerAnimator.h" />
-    <ClInclude Include="application\play\gameObject\player\PlayerStatusRepository.h" />
+    <ClInclude Include="application\play\gameObject\player\status\PlayerStatusRepository.h" />
     <ClInclude Include="application\play\hud\HUD.h" />
     <ClInclude Include="application\play\hud\GoSignalBanner.h" />
     <ClInclude Include="application\play\hud\AnchorStockIndicator.h" />
@@ -411,6 +412,7 @@
     <ClInclude Include="engine\graphics\3d\line\DebugCircle3D.h" />
     <ClInclude Include="engine\graphics\3d\line\Lightning3D.h" />
     <ClInclude Include="engine\graphics\3d\line\FrayLine3D.h" />
+    <ClInclude Include="application\play\gameObject\player\debug\PlayerDebugger.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="externals\imgui\LICENSE.txt" />

@@ -1,6 +1,6 @@
 #include "TutorialScene.h"
 #include "phase/Play.h"
-#include "gameObject/player/PlayerStatusRepository.h"
+#include "gameObject/player/status/PlayerStatusRepository.h"
 #include <algorithm>
 
 using namespace Bonjin;
@@ -9,9 +9,6 @@ void TutorialScene::Initialize(Camera* camera) {
 	currentSceneType_ = "TutorialScene";
 	nextSceneType_ = currentSceneType_;
 	camera_ = camera;
-
-	// プレイヤーステータスの読み込み
-	PlayerStatusRepository::GetInstance()->Load("resources/data/player_status.json");
 
 	battleController_ = std::make_unique<BattleController>();
 	battleController_->Initialize(camera_, "resources/maps/tutorial.json");
