@@ -14,6 +14,7 @@
 #include "FrayLine3D.h"
 
 #include "status/PlayerStatusComponent.h"
+#include "debug/PlayerDebugger.h"
 #include "PlayerAnimator.h"
 #include "PlayerClearPerformance.h"
 #include "PlayerCommand.h"
@@ -366,6 +367,9 @@ private:
 	std::list<Bonjin::BaseEnemy*>* lockedOnEnemies_ = nullptr;
 
 	PlayerStatusComponent statusComponent_;
+
+	// デバッグ表示・操作 (ImGui)
+	PlayerDebugger debugger_;
 
 	bool isGoalReached_ = false;
 
