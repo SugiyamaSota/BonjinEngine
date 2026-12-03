@@ -53,7 +53,7 @@ public:
 	void RequestAnchorAim(AnchorAim aim) { request_.anchorAim = aim; }
 	void RequestTeleport() { request_.teleport = true; }
 	void RequestDefeatLockedOn() { request_.defeatLockedOn = true; }
-
+	void RequestDash() { request_.dash = true; }
 
 	/// <summary>
 	/// 描画処理
@@ -303,6 +303,7 @@ private:
 	struct ActionRequest {
 		bool moveRight = false;
 		bool moveLeft = false;
+		bool dash = false;
 		bool jump = false;
 		bool anchorTrigger = false;
 		bool anchorHold = false;
@@ -430,5 +431,25 @@ private:
 	float teleportShakeDuration_ = 0.08f;
 	float lockonTeleportShakeIntensity_ = 0.5f;
 	float lockonTeleportShakeDuration_ = 0.1f;
+
+	// dash
+	// ダッシュバーストの速さ
+	static inline const float kDashBurstSpeed_ = 0.2995f;
+	// ダッシュバーストの持続時間
+	static inline const float kDashBurstTime_ = 0.15f;
+	// ダッシュの最高速度
+	static inline const float kDashMaxSpeed_ = 0.25f;
+
+	float dashBurstTimer_ = 0.0f; // 0より大きい間は踏み込み中
+	bool isDashing_ = false;      // 長押しでダッシュ状態になっているか
+	bool wasDashPressed_ = false; // 前のフレームで押していたか (押した瞬間の判定用)
+
+	/// <summary>
+	/// ダッシュの更新 (押した瞬間に踏み込み、そのまま押し続けるとダッシュ状態)
+	/// </summary>
+	void UpdateDash();
+
+	// 今の走りの最高速度 (ダッシュ状態なら速くなる)
+	float GetRunSpeedLimit() const { return isDashing_ ? kDashMaxSpeed_ : kLimitRunSpeed; }
 
 };

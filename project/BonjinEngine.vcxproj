@@ -173,6 +173,7 @@
     <ClCompile Include="application\play\logic\Collision.cpp" />
     <ClCompile Include="application\play\logic\CollisionManager.cpp" />
     <ClCompile Include="application\play\mapchip\MapChipField.cpp" />
+    <ClCompile Include="application\play\mapchip\StageBlockRenderer.cpp" />
     <ClCompile Include="application\scene\game\GameScene.cpp" />
     <ClCompile Include="application\scene\game\phase\GameOver.cpp" />
     <ClCompile Include="application\scene\game\phase\Goal.cpp" />
@@ -308,6 +309,7 @@
     <ClInclude Include="application\play\logic\CollisionManager.h" />
     <ClInclude Include="application\play\logic\Data.h" />
     <ClInclude Include="application\play\mapchip\MapChipField.h" />
+    <ClInclude Include="application\play\mapchip\StageBlockRenderer.h" />
     <ClInclude Include="application\scene\test\TestScene.h" />
     <ClInclude Include="engine\core\common\depthStencil\DepthStencil.h" />
     <ClInclude Include="engine\core\common\rendetTexture\RenderTexture.h" />

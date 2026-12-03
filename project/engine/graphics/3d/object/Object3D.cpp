@@ -75,6 +75,17 @@ void Object3D::Update(const Matrix4x4& worldMatrix, Camera* camera) {
     }
 }
 
+void Object3D::SetStaticWorldMatrix(const Matrix4x4& worldMatrix) {
+    staticWorldMatrix_ = worldMatrix;
+    wvpData_->World = worldMatrix;
+    wvpData_->WorldInverseTranspose = Inverse(Transpose(worldMatrix));
+}
+
+void Object3D::UpdateCameraOnly(Camera* camera) {
+    wvpData_->WVP = Multiply(staticWorldMatrix_, camera->GetViewProjectionMatrix());
+    cameraData_->worldPosition = camera->GetWorldPosition();
+}
+
 void Object3D::Draw() {
     auto commandList = common_->GetCommandList();
 

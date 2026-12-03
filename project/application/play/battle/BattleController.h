@@ -9,6 +9,7 @@
 #include "gameObject/player/Player.h"
 #include "gameObject/player/PlayerController.h"
 #include "mapchip/MapChipField.h"
+#include "mapchip/StageBlockRenderer.h"
 #include "Object3D.h"
 #include "ParticleManager.h"
 #include "SkyBox.h"
@@ -78,8 +79,8 @@ private:
 	std::list<BaseEnemy*> lockedOnEnemies_;
 
 	std::unique_ptr<MapChipField> mapChipField_;
-	std::vector<std::vector<std::unique_ptr<Object3D>>> blockModels_;
-	std::vector<std::vector<WorldTransform>> blockWorldTransforms_;
+	// ステージのブロック (当たり判定のあるブロック + 見た目だけの飾り) の表示
+	StageBlockRenderer stageBlocks_;
 	std::unique_ptr<Goal> goal_;
 	// ゴールの更新 (クリア演出の状態をポータル演出に渡してから更新する)
 	void UpdateGoal(float deltaTime);

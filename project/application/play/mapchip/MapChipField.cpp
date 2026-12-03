@@ -22,6 +22,7 @@ void MapChipField::ResetMapChipData() {
     mapChipData_.data.clear();
     enemySpawns_.clear();
     highlights_.clear();
+    decorations_.clear();
     playerSpawn_ = { 2.0f, 1.0f };
     hasGoal_ = false;
     goalPosition_ = { 0.0f, 0.0f, 0.0f };
@@ -195,6 +196,56 @@ bool MapChipField::LoadFromJson(const std::string& filePath) {
         hl.panDirection = { 0.0f, 1.5f, 0.0f };
         hl.displayDuration = 2.5f;
         highlights_.push_back(hl);
+    }
+
+    // 5. 見た目だけの飾りブロック (当たり判定なし)
+    //   "decorations": [ { "texture": "...", "z": 2.0, "scale": 1.0, "color": [r,g,b,a],
+    //                      "fill": true か "map": ["0110", ...] (1 の所に置く) } ]
+    if (root.contains("decorations") && root["decorations"].is_array()) {
+        for (const auto& item : root["decorations"]) {
+            DecorationLayerData layer;
+            layer.texture = item.value("texture", layer.texture);
+            layer.z = item.value("z", layer.z);
+            layer.scale = item.value("scale", layer.scale);
+            if (item.contains("color") && item["color"].is_array() && item["color"].size() >= 3) {
+                const auto& c = item["color"];
+                layer.color = { c[0].get<float>(), c[1].get<float>(), c[2].get<float>(),
+                                c.size() >= 4 ? c[3].get<float>() : 1.0f };
+            }
+
+            // "padding": マップの外側へ何マス広げて埋めるか (fill / outside のとき)
+            const int padding = (std::max)(0, item.value("padding", 0));
+            const int rows = static_cast<int>(numBlockVertical_) + padding * 2;
+            const int cols = static_cast<int>(numBlockHorizontal_) + padding * 2;
+
+            if (item.value("fill", false)) {
+                // マップ全体 (+外側) を埋める (奥の壁を一面に貼るとき用)
+                layer.padding = padding;
+                layer.cells.assign(rows, std::vector<bool>(cols, true));
+            } else if (item.value("outside", false)) {
+                // マップの外側だけを埋める (ステージの周りを囲むとき用)
+                layer.padding = padding;
+                layer.cells.assign(rows, std::vector<bool>(cols, false));
+                for (int y = 0; y < rows; ++y) {
+                    for (int x = 0; x < cols; ++x) {
+                        const bool inside = y >= padding && y < padding + static_cast<int>(numBlockVertical_) &&
+                                            x >= padding && x < padding + static_cast<int>(numBlockHorizontal_);
+                        layer.cells[y][x] = !inside;
+                    }
+                }
+            } else if (item.contains("map") && item["map"].is_array()) {
+                for (const auto& row : item["map"]) {
+                    std::vector<bool> line;
+                    if (row.is_string()) {
+                        for (char c : row.get<std::string>()) {
+                            line.push_back(c == '1');
+                        }
+                    }
+                    layer.cells.push_back(std::move(line));
+                }
+            }
+            decorations_.push_back(std::move(layer));
+        }
     }
 
     return true;

@@ -92,3 +92,12 @@ class DefeatLockedOnCommand : public IPlayerCommand {
 public:
 	void Execute(Player& player) const override;
 };
+
+/// <summary>
+/// ダッシュする (押している間、毎フレーム出す)
+/// 押した瞬間に踏み込み、押し続けるとダッシュ状態になる
+/// </summary>
+class DashCommand : public IPlayerCommand {
+public:
+	void Execute(Player& player) const override;
+};

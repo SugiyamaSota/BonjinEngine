@@ -414,6 +414,9 @@
     <ClCompile Include="application\play\mapchip\MapChipField.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="application\play\mapchip\StageBlockRenderer.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
     <ClCompile Include="application\play\logic\Collision.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
@@ -783,6 +786,9 @@
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="application\play\mapchip\MapChipField.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="application\play\mapchip\StageBlockRenderer.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="application\play\logic\Collider.h">

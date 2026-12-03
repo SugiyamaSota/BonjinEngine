@@ -28,11 +28,25 @@ struct StageHighlightData {
 	float displayDuration = 2.0f;
 };
 
+/// <summary>
+/// 見た目だけの飾りブロックの層 (当たり判定なし。室内の壁などに使う)
+/// </summary>
+struct DecorationLayerData {
+	std::string texture = "resources/textures/block_metal.png";
+	float z = 2.0f;                               // 奥(+Z)へずらす量
+	float scale = 1.0f;                           // ブロックの大きさの倍率
+	Vector4 color = { 1.0f, 1.0f, 1.0f, 1.0f };   // 色 (暗くすると奥にある感じが出る)
+	int padding = 0;                              // マップの外側へ広げるマス数 (cells の[0][0]はマップの(-padding,-padding))
+	std::vector<std::vector<bool>> cells;         // [行][列] ブロックを置くマス
+};
+
 class MapChipField {
-private:
+public:
+	// 1マスの大きさ (飾りブロックをマップの外側に置くときにも使う)
 	static inline const float kBlockWidth = 2.0f;
 	static inline const float kBlockHeight = 2.0f;
 
+private:
 	uint32_t numBlockVertical_ = 0;
 	uint32_t numBlockHorizontal_ = 0;
 
@@ -40,6 +54,7 @@ private:
 	std::vector<EnemySpawnData> enemySpawns_;
 	Vector2 playerSpawn_ = { 2.0f, 1.0f };
 	std::vector<StageHighlightData> highlights_;
+	std::vector<DecorationLayerData> decorations_;
 
 	bool hasGoal_ = false;
 	Vector3 goalPosition_ = { 0.0f, 0.0f, 0.0f };
@@ -75,14 +90,15 @@ public:
 	MapChipType GetMapChipTypeByIndex(uint32_t xIndex, uint32_t yIndex) const;
 	Vector3 GetMapChipPosition(float x, float y) const;
 	Vector3 GetMapChipPositionByIndex(uint32_t xIndex, uint32_t yIndex) const;
-	uint32_t GetNumBlockVirtical() { return numBlockVertical_; };
-	uint32_t GetNumBlockHorizontal() { return numBlockHorizontal_; };
+	uint32_t GetNumBlockVirtical() const { return numBlockVertical_; };
+	uint32_t GetNumBlockHorizontal() const { return numBlockHorizontal_; };
 	IndexSet GetMapChipIndexSetByPosition(const Vector3& position) const;
 	Rect GetRectByIndex(uint32_t xIndex, uint32_t yIndex) const;
 	IndexSet GetMapChipIndexSetByCenter() const;
 
 	const std::vector<EnemySpawnData>& GetEnemySpawns() const { return enemySpawns_; }
 	const std::vector<StageHighlightData>& GetHighlights() const { return highlights_; }
+	const std::vector<DecorationLayerData>& GetDecorations() const { return decorations_; }
 	const Vector2& GetPlayerSpawn() const { return playerSpawn_; }
 	bool HasGoal() const { return hasGoal_; }
 	const Vector3& GetGoalPosition() const { return goalPosition_; }
