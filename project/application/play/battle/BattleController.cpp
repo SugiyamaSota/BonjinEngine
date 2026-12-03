@@ -23,22 +23,13 @@ void BattleController::Initialize(Camera* camera, const char* mapFilePath) {
 	CollisionManager::GetInstance()->Clear();
 
 	camera_ = camera;
+
 	enemies_.clear();
 	enemyModels_.clear();
 	lockedOnEnemies_.clear();
 
 	mapChipField_ = std::make_unique<MapChipField>();
 	mapChipField_->LoadStage(mapFilePath);
-
-	const uint32_t vertical = mapChipField_->GetNumBlockVirtical();
-	const uint32_t horizontal = mapChipField_->GetNumBlockHorizontal();
-
-	blockModels_.resize(vertical);
-	blockWorldTransforms_.resize(vertical);
-	for (uint32_t i = 0; i < vertical; ++i) {
-		blockModels_[i].resize(horizontal);
-		blockWorldTransforms_[i].resize(horizontal);
-	}
 
 	isGoalReached_ = false;
 
@@ -154,8 +145,7 @@ void BattleController::Unload() {
 	player_.reset();
 	playerModel_.reset();
 	goal_.reset();
-	blockModels_.clear();
-	blockWorldTransforms_.clear();
+	stageBlocks_.Clear();
 	mapChipField_.reset();
 	skyBox_.reset();
 	particleManager_ = nullptr;
@@ -254,15 +244,8 @@ void BattleController::Update(float deltaTime) {
 		isClearCameraActive_ = false;
 	}
 
-	const uint32_t vertical = mapChipField_->GetNumBlockVirtical();
-	const uint32_t horizontal = mapChipField_->GetNumBlockHorizontal();
-	for (uint32_t i = 0; i < vertical; ++i) {
-		for (uint32_t j = 0; j < horizontal; ++j) {
-			if (blockModels_[i][j]) {
-				blockModels_[i][j]->Update(blockWorldTransforms_[i][j], camera_);
-			}
-		}
-	}
+	// 映っているブロックだけ更新する
+	stageBlocks_.Update(camera_);
 
 	particleManager_->Update(camera_);
 	GpuParticleManager::GetInstance()->Update(deltaTime, camera_);
@@ -283,15 +266,8 @@ void BattleController::Update(float deltaTime) {
 void BattleController::Draw() {
 	skyBox_->Draw();
 
-	const uint32_t vertical = mapChipField_->GetNumBlockVirtical();
-	const uint32_t horizontal = mapChipField_->GetNumBlockHorizontal();
-	for (uint32_t i = 0; i < vertical; ++i) {
-		for (uint32_t j = 0; j < horizontal; ++j) {
-			if (blockModels_[i][j]) {
-				blockModels_[i][j]->Draw();
-			}
-		}
-	}
+	// 映っているブロックだけ描画する
+	stageBlocks_.Draw();
 
 	if (goal_) {
 		goal_->Draw();
@@ -332,6 +308,7 @@ void BattleController::DrawImGui() {
 #ifdef USE_IMGUI
 	LightManager::GetInstance()->DrawImGui();
 	cameraController_->DrawImGui();
+	stageBlocks_.DrawImGui();
 	ImGui::Checkbox("Enemy Respawn", &isEnemyRespawnEnabled_);
 	ImGui::SliderFloat("Enemy Respawn Time", &enemyRespawnTime_, 0.5f, 10.0f, "%.1f sec");
 
@@ -410,28 +387,15 @@ void BattleController::DrawImGui() {
 }
 
 void BattleController::GenerateBlocksAndGoal() {
+	// ブロック (当たり判定のあるブロック + 見た目だけの飾り) の表示を作る
+	stageBlocks_.Build(*mapChipField_);
+
 	const uint32_t vertical = mapChipField_->GetNumBlockVirtical();
 	const uint32_t horizontal = mapChipField_->GetNumBlockHorizontal();
-
-	Object3D* blockTemplate = nullptr;
-
 	for (uint32_t i = 0; i < vertical; ++i) {
 		for (uint32_t j = 0; j < horizontal; ++j) {
 			const MapChipType type = mapChipField_->GetMapChipTypeByIndex(j, i);
-			if (type == MapChipType::kBlock) {
-				blockModels_[i][j] = std::make_unique<Object3D>();
-				if (!blockTemplate) {
-					blockModels_[i][j]->CreateModel(
-						ModelBuilder::ModelType::kCube, "resources/textures/block_metal.png");
-					blockTemplate = blockModels_[i][j].get();
-				} else {
-					blockModels_[i][j]->CopyModelResourceFrom(*blockTemplate);
-				}
-				blockModels_[i][j]->SetEnableEnableEnvironmentMap(false);
-				blockWorldTransforms_[i][j] = InitializeWorldTransform();
-				blockWorldTransforms_[i][j].translate =
-					mapChipField_->GetMapChipPositionByIndex(j, i);
-			} else if (type == MapChipType::kGoal) {
+			if (type == MapChipType::kGoal) {
 				goal_ = std::make_unique<Goal>();
 				goal_->Initialize(camera_, mapChipField_->GetMapChipPositionByIndex(j, i));
 			}
@@ -905,15 +869,7 @@ void BattleController::UpdateVisuals(float deltaTime) {
 		skyBox_->Update(InitializeWorldTransform(), camera_);
 	}
 	UpdateGoal(deltaTime);
-	const uint32_t vertical = mapChipField_->GetNumBlockVirtical();
-	const uint32_t horizontal = mapChipField_->GetNumBlockHorizontal();
-	for (uint32_t i = 0; i < vertical; ++i) {
-		for (uint32_t j = 0; j < horizontal; ++j) {
-			if (blockModels_[i][j]) {
-				blockModels_[i][j]->Update(blockWorldTransforms_[i][j], camera_);
-			}
-		}
-	}
+	stageBlocks_.Update(camera_);
 	if (particleManager_) {
 		particleManager_->Update(camera_);
 	}

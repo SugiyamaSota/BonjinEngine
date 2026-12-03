@@ -109,5 +109,9 @@
       },
       "duration": 2.5
     }
+  ],
+  "decorations": [
+    { "z": 0.0, "padding": 8, "outside": true },
+    { "z": 2.0, "padding": 8, "fill": true, "color": [0.55, 0.6, 0.7, 1.0] }
   ]
 }

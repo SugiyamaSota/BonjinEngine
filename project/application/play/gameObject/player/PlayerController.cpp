@@ -47,4 +47,9 @@ void HumanPlayerController::Update(const BattleController&, float, PlayerCommand
 	if (gamepad->IsTrigger(XINPUT_GAMEPAD_Y) || input->IsTrigger(DIK_L)) {
 		commands.push_back(std::make_unique<DefeatLockedOnCommand>());
 	}
+
+	// ダッシュ (押している間。押した瞬間の判定は Player 側で行う)
+	if (gamepad->IsPress(XINPUT_GAMEPAD_RIGHT_SHOULDER) || input->IsPress(DIK_LSHIFT)) {
+		commands.push_back(std::make_unique<DashCommand>());
+	}
 }

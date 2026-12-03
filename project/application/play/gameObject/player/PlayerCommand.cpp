@@ -8,3 +8,4 @@ void HoldAnchorCommand::Execute(Player& player) const { player.RequestAnchorHold
 void AimAnchorCommand::Execute(Player& player) const { player.RequestAnchorAim(aim_); }
 void TeleportCommand::Execute(Player& player) const { player.RequestTeleport(); }
 void DefeatLockedOnCommand::Execute(Player& player) const { player.RequestDefeatLockedOn(); }
+void DashCommand::Execute(Player& player) const { player.RequestDash(); }

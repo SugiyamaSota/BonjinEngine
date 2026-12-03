@@ -162,6 +162,8 @@ void Player::StartClearPerformance() {
 	isInvincible_ = false; // 点滅で消えたまま止まらないように
 	visualScaleMultiplier_ = 1.0f;
 	invincibleTimer_ = 0.0f;
+	dashBurstTimer_ = 0.0f;
+	isDashing_ = false;
 
 	// 振り返り途中なら向きを確定させる
 	if (turnTimer_ > 0.0f) {
@@ -216,8 +218,63 @@ void Player::OnCollision(Bonjin::Collider* other) {
 	}
 }
 
+void Player::UpdateDash() {
+	const bool isDashPressed = request_.dash;
+	const bool isDashTriggered = isDashPressed && !wasDashPressed_; // 押した瞬間
+	wasDashPressed_ = isDashPressed;
+
+	// ノックバック中・テレポート中はダッシュしない
+	if (isKnockedBack_ || !teleportQueue_.empty()) {
+		dashBurstTimer_ = 0.0f;
+		isDashing_ = false;
+		return;
+	}
+
+	// 押した瞬間：踏み込み開始
+	if (isDashTriggered && dashBurstTimer_ <= 0.0f) {
+		// 移動入力があればその方向、なければ向いている方向へ
+		LRDirection direction = lrDirection_;
+		if (request_.moveRight) {
+			direction = LRDirection::kRight;
+		} else if (request_.moveLeft) {
+			direction = LRDirection::kLeft;
+		}
+
+		// 向きが変わったら旋回処理を開始
+		if (direction != lrDirection_) {
+			lrDirection_ = direction;
+			turnFirstRotationY_ = worldTransform_.rotate.y;
+			turnTimer_ = kTimeTurn;
+		}
+
+		velocity_.x = (direction == LRDirection::kRight) ? kDashBurstSpeed_ : -kDashBurstSpeed_;
+		dashBurstTimer_ = kDashBurstTime_;
+		isDashing_ = false;
+	}
+
+	// 踏み込み中
+	if (dashBurstTimer_ > 0.0f) {
+		dashBurstTimer_ -= 1.0f / 60.0f;
+		if (dashBurstTimer_ <= 0.0f) {
+			dashBurstTimer_ = 0.0f;
+			// 踏み込みが終わった時にまだ押していればダッシュ状態へ
+			isDashing_ = isDashPressed;
+		}
+		return;
+	}
+
+	// ダッシュ状態：ボタンを離したら解除
+	if (isDashing_ && !isDashPressed) {
+		isDashing_ = false;
+	}
+}
+
 void Player::Move() {
 	if (isKnockedBack_ || !teleportQueue_.empty()) {
+		return;
+	}
+	// 踏み込み中は通常移動をしない (最高速度の制限で踏み込みが削られないように)
+	if (dashBurstTimer_ > 0.0f) {
 		return;
 	}
 	// 移動入力
@@ -260,7 +317,7 @@ void Player::Move() {
 		velocity_ = Add(velocity_, acceleration);
 
 		// 最大速度制限
-		velocity_.x = std::clamp(velocity_.x, -kLimitRunSpeed, kLimitRunSpeed);
+		velocity_.x = std::clamp(velocity_.x, -GetRunSpeedLimit(), GetRunSpeedLimit());
 
 		// 💡 入力がない場合は減衰をかける
 		if (!isMovingRight && !isMovingLeft) {
@@ -300,7 +357,7 @@ void Player::Move() {
 			velocity_ = Add(velocity_, acceleration);
 
 			// 最大速度制限
-			velocity_.x = std::clamp(velocity_.x, -kLimitRunSpeed, kLimitRunSpeed);
+			velocity_.x = std::clamp(velocity_.x, -GetRunSpeedLimit(), GetRunSpeedLimit());
 		}
 		// === ここまで空中での移動処理を修正 ===
 	}
@@ -421,6 +478,7 @@ void Player::Update() {
 	}
 
 	// 1.移動処理
+	UpdateDash();
 	Move();
 
 	// テレポート中・テレポート直後は重力を止めて滞空させる（急落下防止）

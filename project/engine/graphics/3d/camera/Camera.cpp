@@ -26,10 +26,13 @@ void Camera::Initialize(uint32_t clientWidth, uint32_t clientHeight) {
 }
 
 void Camera::Update(CameraType type) {
+#ifdef USE_IMGUI
+	// デバッグ用: Rキーでカメラの位置と角度を初期状態に戻す (Debugビルドのみ)
 	if (Input::GetInstance()->IsTrigger(DIK_R)) {
 		ResetPosition();
 		ResetRotation();
 	}
+#endif
 	switch (type) {
 	case CameraType::kNormal:
 		break;
