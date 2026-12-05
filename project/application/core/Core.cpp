@@ -5,7 +5,7 @@
 #include "GameScene.h"
 #include "../scene/tutorial/TutorialScene.h"
 #include "../scene/result/ResultScene.h"
-#include "gameObject/player/PlayerStatusRepository.h"
+#include "gameObject/player/status/PlayerStatusRepository.h"
 #include "gameObject/goal/Goal.h"
 #include "TestScene.h"
 

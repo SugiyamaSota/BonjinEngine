@@ -33,7 +33,7 @@ void Play::Update(GameScene* scene, float deltaTime) {
 		ResultScene::SetIsClear(true);
 		// クリア演出(Flair)の後でGoalフェーズがリザルトへ遷移させる
 		scene->ChangePhase(std::make_unique<Goal>());
-	} else if (bc->GetPlayer() && bc->GetPlayer()->GetStatus().IsDead()) {
+	} else if (bc->GetPlayer() && bc->GetPlayer()->IsDead()) {
 		ResultScene::SetIsClear(false);
 		scene->ChangePhase(std::make_unique<GameOver>());
 	}

@@ -367,7 +367,7 @@ bool TutorialManager::CheckCondition(BattleController* battleController, float d
 				}
 			}
 		}
-		if (anyDefeated || (player && player->GetExp() > 0)) {
+		if (anyDefeated || (player && player->GetRuntimeStatus().exp > 0)) {
 			hasKilledEnemy_ = true;
 		}
 		if (hasKilledEnemy_ && stepTimer_ >= step.conditionDuration) {

@@ -26,7 +26,6 @@ void PlayerStatusRepository::Load(const std::string& filePath) {
 			int level = item.value("level", 1);
 			PlayerStatusData status{};
 			status.maxHp = item.value("maxHp", item.value("max_hp", 3));
-			status.attackPower = item.value("attackPower", item.value("attack_power", 1));
 			status.requiredExp = item.value("requiredExp", item.value("required_exp", 100));
 			status.anchorRechargeTime = item.value("anchor_recharge_time", item.value("anchorRechargeTime", 3.0f));
 

@@ -13,7 +13,8 @@
 #include "Lightning3D.h"
 #include "FrayLine3D.h"
 
-#include "PlayerStatusComponent.h"
+#include "status/PlayerStatusComponent.h"
+#include "debug/PlayerDebugger.h"
 #include "PlayerAnimator.h"
 #include "PlayerClearPerformance.h"
 #include "PlayerCommand.h"
@@ -208,16 +209,8 @@ public:
 	void UpdateWorldTransform() { model_->Update(worldTransform_, camera_); }
 
 	// ステータス関連
-	const PlayerStatusComponent& GetStatus() const { return statusComponent_; }
-	PlayerStatusComponent& GetStatus() { return statusComponent_; }
-
-	int GetHp() const { return statusComponent_.GetHp(); }
-	int GetMaxHp() const { return statusComponent_.GetMaxHp(); }
-	int GetAttackPower() const { return statusComponent_.GetAttackPower(); }
-	int GetLevel() const { return statusComponent_.GetLevel(); }
-	int GetExp() const { return statusComponent_.GetExp(); }
-	int GetRequiredExp() const { return statusComponent_.GetRequiredExp(); }
-	float GetAnchorRechargeDuration() const { return statusComponent_.GetAnchorRechargeTime(); }
+	const PlayerStatusData& GetFinalStatus() const { return statusComponent_.GetFinalStatus(); }
+	const PlayerRuntimeStatus& GetRuntimeStatus() const { return statusComponent_.GetRuntimeStatus(); }
 
 	// アンカーストック・リチャージ関連
 	int GetAnchorStock() const { return anchorStock_; }
@@ -374,6 +367,9 @@ private:
 	std::list<Bonjin::BaseEnemy*>* lockedOnEnemies_ = nullptr;
 
 	PlayerStatusComponent statusComponent_;
+
+	// デバッグ表示・操作 (ImGui)
+	PlayerDebugger debugger_;
 
 	bool isGoalReached_ = false;
 
