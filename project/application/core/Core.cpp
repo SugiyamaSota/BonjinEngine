@@ -6,6 +6,7 @@
 #include "../scene/tutorial/TutorialScene.h"
 #include "../scene/result/ResultScene.h"
 #include "gameObject/player/status/PlayerStatusRepository.h"
+#include "gameObject/enemy/EnemyStatusRepository.h"
 #include "gameObject/goal/Goal.h"
 #include "TestScene.h"
 
@@ -53,6 +54,8 @@ void Core::Initialize() {
 	///--- ゲーム固有データの読み込み
 	// プレイヤーのレベルごとのステータステーブル
 	PlayerStatusRepository::GetInstance()->Load("resources/data/player_status.json");
+	// 敵の種類ごとのステータス
+	EnemyStatusRepository::GetInstance()->Load("resources/data/enemy_status.json");
 
 	///--- シーンのセットアップ ---
 	auto sceneManager = SceneManager::GetInstance();

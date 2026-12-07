@@ -1,0 +1,24 @@
+{
+  "default": {
+    "moveSpeed": 0.0,
+    "chaseSpeedMultiplier": 1.5,
+    "searchRadius": 5.0,
+    "loseRadius": 12.0,
+    "shootInterval": 2.0,
+    "chargeTime": 0.75,
+    "chargeRingScale": 3.0,
+    "bulletSpeed": 0.15,
+    "expReward": 30,
+
+    "spawnHeight": 1.0,
+    "floatSpeed": 3.0,
+    "floatAmplitude": 0.4,
+    "orbitRadius": 4.0,
+    "orbitSpeed": 1.2
+  },
+  "enemy": {
+  },
+  "nogravityenemy": {
+    "expReward": 40
+  }
+}

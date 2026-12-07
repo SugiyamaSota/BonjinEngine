@@ -29,6 +29,12 @@ void Enemy::ChaseBehavior() {
 }
 
 void Enemy::UpdateMotion() {
+	// 止まっている敵は揺らさない
+	if (status_.moveSpeed <= 0.0f) {
+		worldTransform_.rotate.z = 0.0f;
+		return;
+	}
+
 	// 歩くときに左右に揺れる
 	walkTimer_ += 1.0f / 60.0f;
 
@@ -43,7 +49,7 @@ void Enemy::UpdateMotion() {
 
 void Enemy::OnLoseChase() {
 	// 追跡前に向いていた方へ歩き出す
-	velocity_.x = (lrDirection_ == LRDirection::kRight) ? kWalkSpeed : -kWalkSpeed;
+	velocity_.x = MakePatrolVelocity().x;
 }
 
 void Enemy::OnMapCollision(const CollisionMapInfo& collisionMapinfo) {
@@ -77,20 +83,7 @@ void Enemy::DrawImGui(int index) {
 				ImGui::Text("Distance to Player: %.2f", dist);
 			}
 
-			float sRad = searchRadius_;
-			if (ImGui::SliderFloat("Search Radius", &sRad, 1.0f, 30.0f, "%.1f")) {
-				searchRadius_ = sRad;
-			}
-
-			float lRad = loseRadius_;
-			if (ImGui::SliderFloat("Lose Radius", &lRad, 1.0f, 30.0f, "%.1f")) {
-				loseRadius_ = lRad;
-			}
-
-			int expRew = expReward_;
-			if (ImGui::SliderInt("Exp Reward", &expRew, 0, 500)) {
-				expReward_ = expRew;
-			}
+			DrawStatusImGui();
 		} else {
 			ImGui::Text("Dead...");
 		}
