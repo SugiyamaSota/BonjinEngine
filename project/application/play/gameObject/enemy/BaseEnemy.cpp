@@ -4,6 +4,7 @@
 #include "ParticleManager.h"
 #include "../../logic/Collision.h"
 #include "Struct.h"
+#include "ImGuiManager.h"
 #include <cmath>
 #include <numbers>
 
@@ -34,13 +35,13 @@ void BaseEnemy::UpdateStateTransition() {
 	const float distance = Length(Subtract(player_->GetWorldPosition(), GetWorldPosition()));
 
 	if (state_ == State::kPatrol) {
-		if (distance <= searchRadius_ && IsPlayerVisible()) {
+		if (distance <= status_.searchRadius && IsPlayerVisible()) {
 			chasingDirection_ = lrDirection_;
 			state_ = State::kChase;
 			OnStartChase();
 		}
 	} else if (state_ == State::kChase) {
-		if (distance > loseRadius_ || !IsPlayerVisible()) {
+		if (distance > status_.loseRadius || !IsPlayerVisible()) {
 			state_ = State::kPatrol;
 			lrDirection_ = chasingDirection_;
 			OnLoseChase();
@@ -106,23 +107,23 @@ void BaseEnemy::UpdateChaseAttack() {
 		return;
 	}
 	isCharging_ = true;
-	chargeTimer_ = kChargeTime;
+	chargeTimer_ = status_.chargeTime;
 
 	// チャージ用のパーティクルをエミット
 	uvScrollTimer_ = 0.0f;
 	ParticleConfig config;
 	config.position = myPos;
-	config.scale = { kMaxChargeRingScale, kMaxChargeRingScale, 1.0f };
+	config.scale = { status_.chargeRingScale, status_.chargeRingScale, 1.0f };
 	config.rotate = { 0.0f, 0.0f, 0.0f };
 	config.color = GetChargeRingColor();
-	config.lifeTime = kChargeTime;
+	config.lifeTime = status_.chargeTime;
 
 	// 毎フレーム敵の現在位置に追従しながら収縮する
 	config.updateFunc = [this](ParticleData& data, float) {
 		float ratio = (data.lifeTime - data.currentTime) / data.lifeTime;
 		ratio = (ratio < 0.0f) ? 0.0f : (ratio > 1.0f ? 1.0f : ratio);
 
-		float currentScale = ratio * kMaxChargeRingScale;
+		float currentScale = ratio * this->status_.chargeRingScale;
 		data.transform.scale = { currentScale, currentScale, 1.0f };
 
 		Vector3 pos = this->GetWorldPosition();
@@ -140,6 +141,24 @@ std::string BaseEnemy::MakeImGuiNodeName(const char* name, int index) const {
 		nodeName += (state_ == State::kPatrol) ? " [Patrol]" : " [CHASE]";
 	}
 	return nodeName;
+}
+
+void BaseEnemy::DrawStatusImGui() {
+#ifdef USE_IMGUI
+	ImGui::SliderFloat("Move Speed", &status_.moveSpeed, 0.0f, 0.3f, "%.3f");
+	ImGui::SliderFloat("Chase Speed x", &status_.chaseSpeedMultiplier, 0.0f, 5.0f, "%.2f");
+	ImGui::SliderFloat("Search Radius", &status_.searchRadius, 1.0f, 30.0f, "%.1f");
+	ImGui::SliderFloat("Lose Radius", &status_.loseRadius, 1.0f, 30.0f, "%.1f");
+	ImGui::SliderFloat("Shoot Interval", &status_.shootInterval, 0.1f, 10.0f, "%.2f s");
+	ImGui::SliderFloat("Charge Time", &status_.chargeTime, 0.05f, 5.0f, "%.2f s");
+	ImGui::SliderFloat("Bullet Speed", &status_.bulletSpeed, 0.01f, 1.0f, "%.3f");
+	ImGui::SliderInt("Exp Reward", &status_.expReward, 0, 500);
+#endif
+}
+
+Vector3 BaseEnemy::MakePatrolVelocity() const {
+	const float speed = (lrDirection_ == LRDirection::kRight) ? status_.moveSpeed : -status_.moveSpeed;
+	return Vector3(speed, 0.0f, 0.0f);
 }
 
 void BaseEnemy::UpdateChargeAndBullets() {
@@ -160,11 +179,11 @@ void BaseEnemy::UpdateChargeAndBullets() {
 			Vector3 myPos = GetWorldPosition();
 			Vector3 direction = Subtract(playerPos, myPos);
 			if (Length(direction) > 0.05f) {
-				Vector3 bulletVelocity = Multiply(kBulletSpeed, Normalize(direction));
+				Vector3 bulletVelocity = Multiply(status_.bulletSpeed, Normalize(direction));
 				bulletVelocity.z = 0.0f;
 				bullets_.push_back(std::make_unique<EnemyBullet>(myPos, bulletVelocity, camera_, mapChipField_));
 			}
-			shootTimer_ = kShootInterval;
+			shootTimer_ = status_.shootInterval;
 		}
 	}
 
@@ -196,7 +215,7 @@ void BaseEnemy::Initialize(Object3D* model, Camera* camera, const Vector3& posit
 
 	GameObject::Initialize(model, camera, position, config);
 
-	velocity_ = Vector3(-0.05f, 0.0f, 0.0f);
+	velocity_ = MakePatrolVelocity();
 
 	shootTimer_ = 0.0f;
 	bullets_.clear();
@@ -204,7 +223,6 @@ void BaseEnemy::Initialize(Object3D* model, Camera* camera, const Vector3& posit
 	isCharging_ = false;
 	chargeTimer_ = 0.0f;
 	uvScrollTimer_ = 0.0f;
-	expReward_ = 30;
 	state_ = State::kPatrol;
 
 	if (model_) {
@@ -221,7 +239,7 @@ void BaseEnemy::Draw() const {
 
 		// デバッグ用索敵範囲の円を描画
 		if (searchRangeCircle_ && camera_) {
-			float radius = IsChasing() ? loseRadius_ : searchRadius_;
+			float radius = IsChasing() ? status_.loseRadius : status_.searchRadius;
 			Vector4 color = IsChasing() ? Vector4{ 1.0f, 0.5f, 0.0f, 1.0f } : Vector4{ 1.0f, 0.0f, 0.0f, 1.0f };
 			searchRangeCircle_->Update(GetWorldPosition(), radius, camera_, color);
 			searchRangeCircle_->Draw();
@@ -272,7 +290,7 @@ void BaseEnemy::UpdateRespawn(float deltaTime, float respawnTime, bool isEnemyRe
 	config.tag = "Enemy";
 	GameObject::Initialize(model_, camera_, spawnPosition_, config);
 
-	velocity_ = Vector3(-0.05f, 0.0f, 0.0f);
+	velocity_ = MakePatrolVelocity();
 
 	model_->SetColor(GetBaseColor());
 	model_->Update(worldTransform_, camera_);

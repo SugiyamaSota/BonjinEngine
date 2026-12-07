@@ -8,6 +8,9 @@ namespace Bonjin {
 /// </summary>
 class NoGravityEnemy : public BaseEnemy {
 public:
+    NoGravityEnemy(const EnemyStatus& status, const NoGravityEnemyStatus& noGravityStatus)
+        : BaseEnemy(status), noGravityStatus_(noGravityStatus) {}
+
     /// <summary>
     /// 初期化 (positionはマップチップの中心。少し高めに出現する)
     /// </summary>
@@ -30,13 +33,11 @@ protected:
     Vector4 GetChargeRingColor() const override { return { 0.0f, 0.5f, 1.0f, 0.5f }; }  // 青の半透明
 
 private:
-    static inline const float kFlySpeed = 0.04f;     // 飛行速度
-    static inline const float kSpawnHeight = 1.0f;   // マップチップの中心からどれだけ高く出現するか
+    // 空中の敵だけのステータス (JSON から読んだ値)
+    NoGravityEnemyStatus noGravityStatus_;
 
     // ふわふわ浮遊運動用
     float floatingTimer_ = 0.0f;
-    static inline const float kFloatSpeed = 3.0f; // ふわふわ動く速度
-    static inline const float kFloatAmplitude = 0.4f; // ふわふわ揺れる振幅
     float patrolBaseY_ = 0.0f; // パトロール時の基準Y座標
 
     // 円運動追跡用
@@ -44,9 +45,7 @@ private:
     float orbitDirection_ = 1.0f;      // 回転方向 (1.0f: 反時計回り, -1.0f: 時計回り)
     bool isChaseInitialized_ = false;  // 追跡開始時の初期角度設定用フラグ
 
-    // 円運動のパラメータ
-    float orbitRadius_ = 4.0f;         // 半径
-    float orbitSpeed_ = 1.2f;          // 速度
+    // 円運動の角度の範囲
     float minOrbitAngle_ = 0.0f;       // 最小角度制限 (真右)
     float maxOrbitAngle_ = 3.14159f;   // 最大角度制限 (真左)
 };

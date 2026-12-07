@@ -18,34 +18,26 @@ void NoGravityEnemy::Initialize(Object3D* model, Camera* camera, const Vector3& 
 	config.tag = "Enemy";
 
 	Vector3 spawnPos = position;
-	spawnPos.y += kSpawnHeight; // 少し高めに出現させる
+	spawnPos.y += noGravityStatus_.spawnHeight; // 少し高めに出現させる
 
 	BaseEnemy::Initialize(model, camera, spawnPos, config);
 
 	floatingTimer_ = 0.0f;
-	expReward_ = 40; // 空中敵は少し経験値を多くする
 
 	chaseAngle_ = 0.0f;
 	orbitDirection_ = 1.0f;
 	isChaseInitialized_ = false;
-	orbitRadius_ = 4.0f;
-	orbitSpeed_ = 1.2f;
 	minOrbitAngle_ = 0.0f;
 	maxOrbitAngle_ = std::numbers::pi_v<float>;
 	patrolBaseY_ = spawnPos.y;
 }
 
 void NoGravityEnemy::PatrolBehavior() {
-	// 左右に移動
-	if (lrDirection_ == LRDirection::kRight) {
-		velocity_.x = kFlySpeed;
-	} else {
-		velocity_.x = -kFlySpeed;
-	}
-	velocity_.y = 0.0f;
+	// 左右に移動 (moveSpeed が0ならその場でふわふわするだけ)
+	velocity_ = MakePatrolVelocity();
 
 	// サイン波でY座標をふわふわさせる
-	float offset = std::sin(floatingTimer_ * kFloatSpeed) * kFloatAmplitude;
+	float offset = std::sin(floatingTimer_ * noGravityStatus_.floatSpeed) * noGravityStatus_.floatAmplitude;
 	worldTransform_.translate.y = patrolBaseY_ + offset;
 }
 
@@ -63,7 +55,7 @@ void NoGravityEnemy::ChaseBehavior() {
 	}
 
 	// 2. 角度の更新
-	chaseAngle_ += orbitDirection_ * orbitSpeed_ * (1.0f / 60.0f);
+	chaseAngle_ += orbitDirection_ * noGravityStatus_.orbitSpeed * (1.0f / 60.0f);
 
 	// 3. 限界角度に達したら反転
 	if (chaseAngle_ >= maxOrbitAngle_) {
@@ -76,15 +68,16 @@ void NoGravityEnemy::ChaseBehavior() {
 
 	// 4. 目標座標の計算 (プレイヤーを中心とする円運動)
 	Vector3 targetPos;
-	targetPos.x = playerPos.x + orbitRadius_ * std::cos(chaseAngle_);
-	targetPos.y = playerPos.y + orbitRadius_ * std::sin(chaseAngle_);
+	targetPos.x = playerPos.x + noGravityStatus_.orbitRadius * std::cos(chaseAngle_);
+	targetPos.y = playerPos.y + noGravityStatus_.orbitRadius * std::sin(chaseAngle_);
 	targetPos.z = spawnPosition_.z;
 
 	// 5. 速度ベクトルの設定
 	Vector3 toTarget = Subtract(targetPos, myPos);
 	float distToTarget = Length(toTarget);
-	if (distToTarget > 0.05f) {
-		velocity_ = Multiply(kFlySpeed * 1.5f, Normalize(toTarget));
+	const float chaseSpeed = status_.moveSpeed * status_.chaseSpeedMultiplier;
+	if (distToTarget > 0.05f && chaseSpeed > 0.0f) {
+		velocity_ = Multiply(chaseSpeed, Normalize(toTarget));
 	} else {
 		velocity_ = Vector3(0.0f, 0.0f, 0.0f);
 	}
@@ -108,8 +101,7 @@ void NoGravityEnemy::OnLoseChase() {
 	isChaseInitialized_ = false;
 	// 今の高さを基準にして、追跡前に向いていた方へ飛び出す
 	patrolBaseY_ = worldTransform_.translate.y;
-	velocity_.x = (lrDirection_ == LRDirection::kRight) ? kFlySpeed : -kFlySpeed;
-	velocity_.y = 0.0f;
+	velocity_ = MakePatrolVelocity();
 }
 
 void NoGravityEnemy::OnMapCollision(const CollisionMapInfo& collisionMapinfo) {
@@ -142,24 +134,13 @@ void NoGravityEnemy::DrawImGui(int index) {
 				ImGui::Text("Distance to Player: %.2f", dist);
 			}
 
-			float sRad = searchRadius_;
-			if (ImGui::SliderFloat("Search Radius", &sRad, 1.0f, 30.0f, "%.1f")) {
-				searchRadius_ = sRad;
-			}
+			DrawStatusImGui();
 
-			float lRad = loseRadius_;
-			if (ImGui::SliderFloat("Lose Radius", &lRad, 1.0f, 30.0f, "%.1f")) {
-				loseRadius_ = lRad;
-			}
-
-			// 円運動パラメータのImGui調整
-			ImGui::SliderFloat("Orbit Radius", &orbitRadius_, 1.0f, 10.0f, "%.1f");
-			ImGui::SliderFloat("Orbit Speed", &orbitSpeed_, 0.1f, 5.0f, "%.1f");
-
-			int expRew = expReward_;
-			if (ImGui::SliderInt("Exp Reward", &expRew, 0, 500)) {
-				expReward_ = expRew;
-			}
+			// 空中の敵だけのパラメータ
+			ImGui::SliderFloat("Float Amplitude", &noGravityStatus_.floatAmplitude, 0.0f, 2.0f, "%.2f");
+			ImGui::SliderFloat("Float Speed", &noGravityStatus_.floatSpeed, 0.0f, 10.0f, "%.1f");
+			ImGui::SliderFloat("Orbit Radius", &noGravityStatus_.orbitRadius, 1.0f, 10.0f, "%.1f");
+			ImGui::SliderFloat("Orbit Speed", &noGravityStatus_.orbitSpeed, 0.1f, 5.0f, "%.1f");
 		} else {
 			ImGui::Text("Dead...");
 		}

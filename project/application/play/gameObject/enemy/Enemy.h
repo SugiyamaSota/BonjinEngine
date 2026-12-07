@@ -8,6 +8,8 @@ namespace Bonjin {
 /// </summary>
 class Enemy : public BaseEnemy {
 public:
+    explicit Enemy(const EnemyStatus& status) : BaseEnemy(status) {}
+
     /// <summary>
     /// 初期化
     /// </summary>
@@ -27,9 +29,6 @@ protected:
     void OnLoseChase() override;
     Vector4 GetBaseColor() const override { return { 0.3f, 0.2f, 0.2f, 1.0f }; }        // グレーがかった赤
     Vector4 GetChargeRingColor() const override { return { 1.0f, 0.0f, 0.0f, 0.5f }; }  // 赤の半透明
-
-private:
-    static inline const float kWalkSpeed = 0.05f; // 歩行速度
 };
 
 }
