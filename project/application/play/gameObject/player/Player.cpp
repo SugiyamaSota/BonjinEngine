@@ -325,12 +325,23 @@ void Player::Move() {
 			velocity_.x *= (1.0f - kAttenuation);
 		}
 
+		// 接地中は空中ジャンプを回復
+		canAirJump_ = true;
+
 		// ジャンプの命令
 		if (request_.jump) {
 			velocity_ = Add(velocity_, Vector3(0, kJumpAcceleration, 0));
+			// 同じ押下で即2段ジャンプしないよう、少し間を空ける
+			doubleJumpCooldownTimer_ = kDoubleJumpCooldown;
 		}
 	} else {
 		// 空中
+		// 2段ジャンプ (クールダウン明けに押し直したら)
+		if (request_.jumpTrigger && canAirJump_ && doubleJumpCooldownTimer_ <= 0.0f) {
+			velocity_.y = kDoubleJumpVelocity;
+			canAirJump_ = false;
+		}
+
 		// === ここから空中での移動処理を修正 ===
 		// 空中での左右の移動の命令
 		bool isMovingRightInAir = request_.moveRight;
@@ -365,10 +376,13 @@ void Player::Move() {
 
 void Player::ApplyCommands(const PlayerCommandList& commands) {
 	// 命令は1フレームだけ有効 (押し続けているものは毎フレーム届く)
+	wasJumpRequested_ = request_.jump;
 	request_ = ActionRequest{};
 	for (const auto& command : commands) {
 		command->Execute(*this);
 	}
+	// 押しっぱなし(パッドA)でも、来始めた瞬間だけを2段ジャンプに使う
+	request_.jumpTrigger = request_.jump && !wasJumpRequested_;
 }
 
 void Player::RequestMove(LRDirection direction) {
@@ -475,6 +489,11 @@ void Player::Update() {
 				RequestHitStop(teleportMidHitStopDuration_);
 			}
 		}
+	}
+
+	// 2段ジャンプのクールダウン
+	if (doubleJumpCooldownTimer_ > 0.0f) {
+		doubleJumpCooldownTimer_ -= 1.0f / 60.0f;
 	}
 
 	// 1.移動処理
@@ -841,8 +860,8 @@ void Player::RemoveLockedOnEnemies(std::list<Bonjin::BaseEnemy*>& enemies) {
 	size_t defeatedCount = 0;
 	for (Bonjin::BaseEnemy* enemy : enemies) {
 		if (enemy != nullptr && !enemy->GetIsDead()) {
-			// 敵の座標をテレポートキューに追加
-			teleportQueue_.push_back(enemy->GetWorldPosition());
+			// 敵の左上をテレポートキューに追加
+			teleportQueue_.push_back(Add(enemy->GetWorldPosition(), teleportOffsetFromEnemy_));
 
 			GainExp(enemy->GetExpReward());
 			enemy->SetIsDead(true);
@@ -855,6 +874,9 @@ void Player::RemoveLockedOnEnemies(std::list<Bonjin::BaseEnemy*>& enemies) {
 	// 撃破ボーナス: 敵を倒したらアンカーを回復（倒した敵1体につき1個回復）
 	if (defeatedCount > 0) {
 		RestoreAnchorStock(static_cast<int>(defeatedCount));
+		// 電撃で倒したら空中ジャンプを回復 (2段ジャンプ後でももう一度跳べる)
+		canAirJump_ = true;
+		doubleJumpCooldownTimer_ = 0.0f;
 	}
 
 	// 最初のテレポートを開始

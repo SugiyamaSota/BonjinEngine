@@ -247,6 +247,18 @@ private:
 	//ジャンプ初速
 	static inline const float kJumpAcceleration = 0.32f;
 
+	// --- 2段ジャンプ ---
+	// 2段ジャンプの初速 (落下中でも上書きで跳ぶ)
+	static inline const float kDoubleJumpVelocity = 0.28f;
+	// 地上ジャンプ後、2段ジャンプを受け付けるまでのクールダウン(秒)
+	static inline const float kDoubleJumpCooldown = 0.15f;
+	// 空中ジャンプが使えるか (着地 / 空中で電撃撃破すると回復)
+	bool canAirJump_ = true;
+	// 2段ジャンプ受付までの残り時間
+	float doubleJumpCooldownTimer_ = 0.0f;
+	// 前フレームにジャンプ命令が来ていたか (押した瞬間の判定用)
+	bool wasJumpRequested_ = false;
+
 	// --- 当たり判定 ---
 	// 衝突後処理の数値
 	static inline const float kAttenuationTop = 0.5f;
@@ -298,6 +310,7 @@ private:
 		bool moveLeft = false;
 		bool dash = false;
 		bool jump = false;
+		bool jumpTrigger = false; // ジャンプ命令が来始めたフレーム (ApplyCommands で計算)
 		bool anchorTrigger = false;
 		bool anchorHold = false;
 		AnchorAim anchorAim = AnchorAim::kStraight;
@@ -377,6 +390,9 @@ private:
 	std::list<Vector3> teleportQueue_;
 	float teleportTimer_ = 0.0f;
 	float teleportInterval_ = 0.15f;
+	// 電撃で敵へテレポートするときの、敵の中心からのずらし (左上)
+	// 敵(2x2)のすぐ左に、足元が敵の頭の高さになる位置。天井にめり込む場合は ResolveMapEmbedding で下へ押し出す
+	Vector3 teleportOffsetFromEnemy_ = { -1.5f, 2.9f, 0.0f };
 
 	// テレポート直後の滞空（急落下防止）
 	void StartPostTeleportFloat();
