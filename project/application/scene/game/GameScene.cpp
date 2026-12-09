@@ -27,6 +27,9 @@ void GameScene::Initialize(Camera* camera)
 	}
 	DemoManager::GetInstance()->BeginGame();
 
+	// デモ中は操作説明を出さない
+	battleController_->GetControlGuide()->SetEnabled(!isDemoMode);
+
 	// ハイライトデータが存在する場合は kHighlight フェーズを開始、なければ kPlay フェーズ
 	const auto& highlights = battleController_->GetMapChipField()->GetHighlights();
 	if (!highlights.empty() && !isDemoMode) {
