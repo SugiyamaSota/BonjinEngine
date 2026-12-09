@@ -215,6 +215,14 @@ void BattleController::Update(float deltaTime) {
 	// 共通衝突判定の実行
 	CollisionManager::GetInstance()->CheckAllCollisions();
 
+	// 置きアンカーに敵が触れたときのヒットエフェクト
+	if (player_->HasAnchor()) {
+		Vector3 hitPosition;
+		if (player_->GetAnchor().ConsumeEnemyHit(hitPosition)) {
+			EmitAnchorHitEffect(hitPosition);
+		}
+	}
+
 	// プレイヤーのゴール到達フラグチェック
 	if (player_ && player_->GetIsGoalReached()) {
 		isGoalReached_ = true;

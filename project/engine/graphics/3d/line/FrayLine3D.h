@@ -2,6 +2,7 @@
 #include <d3d12.h>
 #include <wrl/client.h>
 #include "Struct.h"
+#include "LineBuffer.h"
 
 class Camera;
 class DirectXCommon;
@@ -39,25 +40,17 @@ public:
     void Draw();
 
 private:
-    struct LineVertex {
-        Vector4 position;
-        Vector4 color;
-    };
+    using LineVertex = LineBuffer::Vertex;
 
     static constexpr int kNumStrands = 3;       // ほつれた繊維の本数
     static constexpr int kSubdivisions = 10;     // 1本の繊維の分割数
     // 各繊維につき (kSubdivisions * 2) 頂点
     static constexpr int kVertexCount = kNumStrands * kSubdivisions * 2;
 
-    DirectXCommon* dxCommon_ = nullptr;
-    ID3D12Device* device_ = nullptr;
-
-    Microsoft::WRL::ComPtr<ID3D12Resource> vertexResource_;
-    Microsoft::WRL::ComPtr<ID3D12Resource> matrixResource_;
+    LineBuffer lineBuffer_; // 頂点・行列バッファと描画
 
     LineVertex* vertexData_ = nullptr;
     Matrix4x4* matrixData_ = nullptr;
-    D3D12_VERTEX_BUFFER_VIEW vertexBufferView_{};
 
     Vector4 color_{ 0.5f, 0.85f, 1.0f, 0.5f };
     float animTime_ = 0.0f;

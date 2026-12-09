@@ -1,6 +1,9 @@
 #include "LineConfig.h"
 
 #include "rootSignatureBuilder/RootSignatureBuilder.h"
+#include "../PipelineConfigHelper.h"
+
+using namespace PipelineConfigHelper;
 
 const wchar_t* LineConfig::GetShaderPath(ShaderStage stage) const {
 	if (stage == ShaderStage::kVertex) {
@@ -13,11 +16,7 @@ Microsoft::WRL::ComPtr<ID3D12RootSignature> LineConfig::CreateRootSignature(ID3D
 	RootSignatureBuilder builder;
 	builder.SetFlags(D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT);
 
-	D3D12_ROOT_PARAMETER transformation{};
-	transformation.ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
-	transformation.ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX;
-	transformation.Descriptor.ShaderRegister = 0;
-	builder.AddRootParameter(transformation);
+	builder.AddRootParameter(MakeCbvParam(0, D3D12_SHADER_VISIBILITY_VERTEX)); // 変換行列
 
 	return builder.Build(device);
 }
@@ -35,16 +34,9 @@ void LineConfig::CustomSetupPSO(
 	D3D12_CULL_MODE) {
 
 	psoBuilder.SetPrimitiveTopologyType(D3D12_PRIMITIVE_TOPOLOGY_TYPE_LINE);
+	psoBuilder.SetDepthStencilState(MakeDepthDesc(true, false));
 
-	D3D12_DEPTH_STENCIL_DESC depthDesc{};
-	depthDesc.DepthEnable = true;
-	depthDesc.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;
-	depthDesc.DepthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;
-	psoBuilder.SetDepthStencilState(depthDesc);
-
-	D3D12_RASTERIZER_DESC rasterizerDesc{};
-	rasterizerDesc.FillMode = D3D12_FILL_MODE_SOLID;
-	rasterizerDesc.CullMode = D3D12_CULL_MODE_NONE;
+	D3D12_RASTERIZER_DESC rasterizerDesc = MakeRasterizerDesc(D3D12_FILL_MODE_SOLID, D3D12_CULL_MODE_NONE);
 	rasterizerDesc.DepthClipEnable = true;
 	psoBuilder.SetRasterizerState(rasterizerDesc);
 }

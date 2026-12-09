@@ -277,6 +277,7 @@
     <ClCompile Include="engine\graphics\core\pso\config\Object3D\SkinningObject3DConfig.cpp" />
     <ClCompile Include="engine\graphics\2d\line\Line2D.cpp" />
     <ClCompile Include="engine\graphics\3d\line\Line3D.cpp" />
+    <ClCompile Include="engine\graphics\3d\line\LineBuffer.cpp" />
     <ClCompile Include="engine\graphics\core\pso\config\gpuParticle\GpuLightningPSOConfig.cpp" />
     <ClCompile Include="engine\system\manager\gpuParticle\GpuParticleManager.cpp" />
     <ClCompile Include="engine\graphics\3d\line\DebugCircle3D.cpp" />
@@ -329,6 +330,7 @@
     <ClInclude Include="engine\graphics\3d\object\Particle.h" />
     <ClInclude Include="engine\graphics\core\pso\config\copyImage\CopyImageConfig.h" />
     <ClInclude Include="engine\graphics\core\pso\config\IPipelineConfig.h" />
+    <ClInclude Include="engine\graphics\core\pso\config\PipelineConfigHelper.h" />
     <ClInclude Include="engine\graphics\core\pso\config\particle\ParticleConfig.h" />
     <ClInclude Include="engine\graphics\core\pso\config\sprite\SpriteConfig.h" />
     <ClInclude Include="engine\graphics\core\pso\config\skyBox\SkyBoxConfig.h" />
@@ -411,6 +413,7 @@
     <ClInclude Include="engine\graphics\core\pso\config\Object3D\SkinningObject3DConfig.h" />
     <ClInclude Include="engine\graphics\2d\line\Line2D.h" />
     <ClInclude Include="engine\graphics\3d\line\Line3D.h" />
+    <ClInclude Include="engine\graphics\3d\line\LineBuffer.h" />
     <ClInclude Include="engine\graphics\core\pso\config\gpuParticle\GpuLightningPSOConfig.h" />
     <ClInclude Include="engine\graphics\3d\gpuParticle\GpuParticleStructs.h" />
     <ClInclude Include="engine\system\manager\gpuParticle\GpuParticleManager.h" />

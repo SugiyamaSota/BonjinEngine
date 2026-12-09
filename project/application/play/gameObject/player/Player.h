@@ -209,8 +209,6 @@ public:
 	// 衝突コールバックのオーバーライド
 	void OnCollision(Bonjin::Collider* other) override;
 
-	void EmitAnchorHitEffect(const Vector3& position);
-
 	void UpdateWorldTransform() { model_->Update(worldTransform_, camera_); }
 
 	// ステータス関連
@@ -469,4 +467,5 @@ private:
 	// 今の走りの最高速度 (ダッシュ状態なら速くなる)
 	float GetRunSpeedLimit() const { return isDashing_ ? kDashMaxSpeed_ : kLimitRunSpeed; }
 
+	void ExecuteTeleport();
 };
