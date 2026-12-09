@@ -175,7 +175,7 @@ Matrix4x4 Camera::MakeLookAtMatrix(const Vector3& eye, const Vector3& target, co
 	return result;
 }
 
-void Camera::SetTarget(Vector3 targetPosition) {
+void Camera::SetTarget(const Vector3& targetPosition) {
 	targetPosition_ = targetPosition; isTargeting_ = true;
 }
 

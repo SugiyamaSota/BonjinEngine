@@ -37,7 +37,7 @@ void SceneManager::Initialize() {
 }
 
 // 💡 4. シーンの登録
-void SceneManager::AddScene(SceneType type, std::unique_ptr<IScene> scene) {
+void SceneManager::AddScene(const SceneType& type, std::unique_ptr<IScene> scene) {
 	// 既に登録されているかチェック（オプション）
 	if (scenes_.find(type) != scenes_.end()) {
 		// エラー処理または上書き処理
@@ -131,7 +131,7 @@ void SceneManager::DrawImGui() {
 #include <chrono>
 #include <sstream>
 
-void SceneManager::ChangeScene(SceneType nextSceneType) {
+void SceneManager::ChangeScene(const SceneType& nextSceneType) {
 	if (transition_) {
 		transition_->Reset();
 	}
@@ -139,7 +139,7 @@ void SceneManager::ChangeScene(SceneType nextSceneType) {
 	ExecuteSceneChange(nextSceneType);
 }
 
-void SceneManager::ExecuteSceneChange(SceneType nextSceneType) {
+void SceneManager::ExecuteSceneChange(const SceneType& nextSceneType) {
 	if (nextSceneType == "Exit") {
 		// 終了処理
 		return;
@@ -176,7 +176,7 @@ void SceneManager::ExecuteSceneChange(SceneType nextSceneType) {
 	OutputDebugStringA(ss.str().c_str());
 }
 
-void SceneManager::RequestSceneChange(SceneType nextSceneType) {
+void SceneManager::RequestSceneChange(const SceneType& nextSceneType) {
 	TransitionDesc desc;
 
 	// 1. 遷移元シーンのアウト演出設定を反映
@@ -206,7 +206,7 @@ void SceneManager::RequestSceneChange(SceneType nextSceneType) {
 	RequestSceneChange(nextSceneType, desc);
 }
 
-void SceneManager::RequestSceneChange(SceneType nextSceneType, const TransitionDesc& desc) {
+void SceneManager::RequestSceneChange(const SceneType& nextSceneType, const TransitionDesc& desc) {
 	if (currentScene_ != nullptr && nextSceneType == currentScene_->GetCurrentSceneType()) {
 		return;
 	}

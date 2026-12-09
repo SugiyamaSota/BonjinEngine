@@ -248,7 +248,7 @@ ModelData ModelBuilder::CreateCubeModel() {
 }
 
 ModelData ModelBuilder::CreateSkyBoxModel() {
-	ModelData modelData; auto addFaceDirect = [&](std::vector<Vector4> p, std::vector<int> indices) {
+	ModelData modelData; auto addFaceDirect = [&](const std::vector<Vector4>& p, const std::vector<int>& indices) {
 
 		for (int index : indices) {
 

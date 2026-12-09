@@ -9,27 +9,29 @@ namespace Bonjin {
 
 namespace {
 
-// JSON に書かれている項目だけを base に上書きする
-EnemyStatus ReadStatus(const nlohmann::json& item, EnemyStatus base) {
-	base.moveSpeed = item.value("moveSpeed", base.moveSpeed);
-	base.chaseSpeedMultiplier = item.value("chaseSpeedMultiplier", base.chaseSpeedMultiplier);
-	base.searchRadius = item.value("searchRadius", base.searchRadius);
-	base.loseRadius = item.value("loseRadius", base.loseRadius);
-	base.shootInterval = item.value("shootInterval", base.shootInterval);
-	base.chargeTime = item.value("chargeTime", base.chargeTime);
-	base.chargeRingScale = item.value("chargeRingScale", base.chargeRingScale);
-	base.bulletSpeed = item.value("bulletSpeed", base.bulletSpeed);
-	base.expReward = item.value("expReward", base.expReward);
-	return base;
+// JSON に書かれている項目だけを base に上書きしたものを返す
+EnemyStatus ReadStatus(const nlohmann::json& item, const EnemyStatus& base) {
+	EnemyStatus status = base;
+	status.moveSpeed = item.value("moveSpeed", status.moveSpeed);
+	status.chaseSpeedMultiplier = item.value("chaseSpeedMultiplier", status.chaseSpeedMultiplier);
+	status.searchRadius = item.value("searchRadius", status.searchRadius);
+	status.loseRadius = item.value("loseRadius", status.loseRadius);
+	status.shootInterval = item.value("shootInterval", status.shootInterval);
+	status.chargeTime = item.value("chargeTime", status.chargeTime);
+	status.chargeRingScale = item.value("chargeRingScale", status.chargeRingScale);
+	status.bulletSpeed = item.value("bulletSpeed", status.bulletSpeed);
+	status.expReward = item.value("expReward", status.expReward);
+	return status;
 }
 
-NoGravityEnemyStatus ReadNoGravityStatus(const nlohmann::json& item, NoGravityEnemyStatus base) {
-	base.spawnHeight = item.value("spawnHeight", base.spawnHeight);
-	base.floatSpeed = item.value("floatSpeed", base.floatSpeed);
-	base.floatAmplitude = item.value("floatAmplitude", base.floatAmplitude);
-	base.orbitRadius = item.value("orbitRadius", base.orbitRadius);
-	base.orbitSpeed = item.value("orbitSpeed", base.orbitSpeed);
-	return base;
+NoGravityEnemyStatus ReadNoGravityStatus(const nlohmann::json& item, const NoGravityEnemyStatus& base) {
+	NoGravityEnemyStatus status = base;
+	status.spawnHeight = item.value("spawnHeight", status.spawnHeight);
+	status.floatSpeed = item.value("floatSpeed", status.floatSpeed);
+	status.floatAmplitude = item.value("floatAmplitude", status.floatAmplitude);
+	status.orbitRadius = item.value("orbitRadius", status.orbitRadius);
+	status.orbitSpeed = item.value("orbitSpeed", status.orbitSpeed);
+	return status;
 }
 
 } // namespace

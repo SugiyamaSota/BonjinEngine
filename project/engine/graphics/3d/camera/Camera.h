@@ -89,7 +89,7 @@ public:
 	/// 注視する対象の設定
 	/// </summary>
 	/// <param name="targetPosition">注視する座標</param>
-	void SetTarget(Vector3 targetPosition);
+	void SetTarget(const Vector3& targetPosition);
 
 	Vector3 Project(const Vector3& worldPos);
 
@@ -107,7 +107,7 @@ public:
 	///// --- セッター関数 --- /////
 	void ResetPosition();
 	void ResetRotation();
-	void SetPosition(Vector3 position) { translation_ = position; }
+	void SetPosition(const Vector3& position) { translation_ = position; }
 	void SetRadius(float radius) { radius_ = radius; }
 	void StartShake(float intensity, float duration) {
 		shakeIntensity_ = intensity;

@@ -49,7 +49,7 @@ void Object3D::SetupResources() {
     }
 }
 
-void Object3D::Update(WorldTransform worldTransform, Camera* camera) {
+void Object3D::Update(const WorldTransform& worldTransform, Camera* camera) {
     transform_ = worldTransform;
 
     if (primitiveType_ == PrimitiveType::kSkyBox) {

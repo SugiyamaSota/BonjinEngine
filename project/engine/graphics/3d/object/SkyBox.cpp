@@ -26,7 +26,7 @@ void SkyBox::SetupResources() {
     wvpData_->WorldInverseTranspose = MakeIdentity4x4();
 }
 
-void SkyBox::Update(WorldTransform worldTransform, Camera* camera) {
+void SkyBox::Update(const WorldTransform& worldTransform, Camera* camera) {
 
   Matrix4x4 viewMatrix = camera->GetViewMatrix();
     // ビュー行列の移動成分（4行目の[3][0], [3][1], [3][2]）を 0 に強制上書きしてリセットする
