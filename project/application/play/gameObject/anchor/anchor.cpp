@@ -58,8 +58,16 @@ void Anchor::Update() {
 }
 
 void Anchor::OnCollision(Bonjin::Collider* other) {
+	// 役目を終えたアンカー (即着弾で敵に当たった/外れた) はもう反応しない
+	if (IsDead()) {
+		return;
+	}
 	if (other->GetCategoryAttr() == kAttributeEnemy) {
 		BaseEnemy* enemy = static_cast<BaseEnemy*>(other->GetOwner());
+		// 即着弾判定でロックオン済みの敵には反応しない (二重ヒット防止)
+		if (enemy->GetIsDead() || enemy->GetIsLockedOn()) {
+			return;
+		}
 		enemy->OnAnchorHit();
 		if (player_) {
 			player_->AddLockedOnEnemy(enemy);
@@ -67,9 +75,9 @@ void Anchor::OnCollision(Bonjin::Collider* other) {
 		isStandBy = true;
 		SetDead(true);
 
-		if (player_) {
-			player_->EmitAnchorHitEffect(GetPosition());
-		}
+		// エフェクトは BattleController が出す
+		hasEnemyHit_ = true;
+		enemyHitPosition_ = GetPosition();
 	}
 }
 

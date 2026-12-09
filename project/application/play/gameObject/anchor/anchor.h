@@ -29,6 +29,16 @@ public:
 	void OnCollision(Bonjin::Collider* other) override;
 	void OnCollision();
 
+	// 敵に当たった位置を受け取る (当たっていなければ false)。1回読んだら消える
+	bool ConsumeEnemyHit(Vector3& outPosition) {
+		if (!hasEnemyHit_) {
+			return false;
+		}
+		hasEnemyHit_ = false;
+		outPosition = enemyHitPosition_;
+		return true;
+	}
+
 private:
 	// 親プレイヤーへの参照
 	Player* player_ = nullptr;
@@ -52,4 +62,8 @@ private:
 	// 待機状態
 	bool isStandBy = false;
 	bool isInstantResolved_ = false;
+
+	// 敵に当たったときの記録 (ヒットエフェクトは BattleController が出す)
+	bool hasEnemyHit_ = false;
+	Vector3 enemyHitPosition_{};
 };

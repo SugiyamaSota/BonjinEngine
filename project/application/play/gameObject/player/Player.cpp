@@ -4,7 +4,6 @@
 #include "../enemy/BaseEnemy.h"
 #include "SceneManager.h"
 #include "ImGuiManager.h"
-#include "ParticleManager.h"
 #include "../../mapchip/MapChipField.h"
 #include <algorithm>
 #include <numbers>
@@ -459,36 +458,7 @@ void Player::Update() {
 
 	// テレポートキューの更新
 	if (!teleportQueue_.empty()) {
-		teleportTimer_ -= 1.0f / 60.0f;
-		if (teleportTimer_ <= 0.0f) {
-			lastTeleportStartPos_ = worldTransform_.translate; // テレポート元の位置を保存
-
-			worldTransform_.translate = teleportQueue_.front();
-			teleportQueue_.pop_front();
-			teleportTimer_ = teleportInterval_;
-			ResolveMapEmbedding(); // 背が高いので床・天井にめり込んだら押し出す
-			UpdateModel(); // テレポート先の位置で即座にモデル行列を更新
-
-			// GPU雷霆エフェクトの発生
-			EmitTeleportLightning(lastTeleportStartPos_, worldTransform_.translate);
-			if (enableTeleportBlur_) {
-				teleportBlurTimer_ = teleportBlurMaxTime_; // テレポートブラーを開始
-			}
-
-			StartPostTeleportFloat(); // 速度リセット＋滞空開始
-
-			// カメラシェイク
-			if (enableTeleportShake_ && camera_) {
-				camera_->StartShake(lockonTeleportShakeIntensity_, lockonTeleportShakeDuration_);
-			}
-
-			// テレポート終了時（最後の敵）はフィニッシュヒットストップ、途中は短いヒットストップ
-			if (teleportQueue_.empty()) {
-				RequestHitStop(teleportFinishHitStopDuration_);
-			} else {
-				RequestHitStop(teleportMidHitStopDuration_);
-			}
-		}
+		ExecuteTeleport();
 	}
 
 	// 2段ジャンプのクールダウン
@@ -881,37 +851,7 @@ void Player::RemoveLockedOnEnemies(std::list<Bonjin::BaseEnemy*>& enemies) {
 
 	// 最初のテレポートを開始
 	if (!teleportQueue_.empty()) {
-		lastTeleportStartPos_ = worldTransform_.translate; // 開始位置を保存
-
-		worldTransform_.translate = teleportQueue_.front();
-		teleportQueue_.pop_front();
-		teleportTimer_ = teleportInterval_;
-		ResolveMapEmbedding(); // 背が高いので床・天井にめり込んだら押し出す
-		UpdateModel(); // テレポート先の位置で即座にモデル行列を更新
-
-		// GPU雷霆エフェクトの発生
-		EmitTeleportLightning(lastTeleportStartPos_, worldTransform_.translate);
-		if (enableTeleportBlur_) {
-			teleportBlurTimer_ = teleportBlurMaxTime_; // テレポートブラーを開始
-		}
-
-		StartPostTeleportFloat(); // 速度リセット＋滞空開始
-
-		// カメラシェイク
-		if (enableTeleportShake_ && camera_) {
-			camera_->StartShake(lockonTeleportShakeIntensity_, lockonTeleportShakeDuration_);
-		}
-
-		// 初回テレポート（敵が1体のみなら終了時フィニッシュ、まだ残っていれば途中）
-		if (teleportQueue_.empty()) {
-			RequestHitStop(teleportFinishHitStopDuration_);
-		} else {
-			RequestHitStop(teleportMidHitStopDuration_);
-		}
-
-		// 演出終了まで無敵状態にする
-		isInvincible_ = true;
-		invincibleTimer_ = teleportInterval_ * (teleportQueue_.size() + 2);
+		ExecuteTeleport();
 	}
 }
 
@@ -970,46 +910,6 @@ void Player::DrawImGui() {
 		ImGui::TreePop();
 	}
 #endif
-}
-
-void Player::EmitAnchorHitEffect(const Vector3& position) {
-	static std::mt19937 randomEngine(std::random_device{}());
-	ParticleManager* particleManager = ParticleManager::GetInstance();
-	
-	constexpr uint32_t kRayCount = 8;
-	std::uniform_real_distribution<float> rotateDistribution(
-		-std::numbers::pi_v<float>, std::numbers::pi_v<float>);
-	std::uniform_real_distribution<float> lengthDistribution(1.2f, 2.2f);
-
-	for (uint32_t index = 0; index < kRayCount; ++index) {
-		ParticleConfig ray{};
-		ray.position = position;
-		ray.rotate = {0.0f, 0.0f, rotateDistribution(randomEngine)};
-		ray.velocity = {0.0f, 0.0f, 0.0f};
-		ray.scale = {0.12f, lengthDistribution(randomEngine), 1.0f};
-		ray.color = {0.35f, 0.75f, 1.0f, 1.0f};
-		ray.lifeTime = 0.28f;
-		ray.updateFunc = [](ParticleData& particle, float deltaTime) {
-			particle.transform.scale.y += 4.0f * deltaTime;
-			particle.transform.scale.x -= 0.25f * deltaTime;
-			if (particle.transform.scale.x < 0.0f) {
-				particle.transform.scale.x = 0.0f;
-			}
-		};
-		particleManager->Emit("anchorHitRay", ray);
-	}
-
-	ParticleConfig flash{};
-	flash.position = position;
-	flash.scale = {0.9f, 0.9f, 1.0f};
-	flash.color = {0.65f, 0.9f, 1.0f, 1.0f};
-	flash.lifeTime = 0.18f;
-	flash.updateFunc = [](ParticleData& particle, float deltaTime) {
-		const float expansion = 4.0f * deltaTime;
-		particle.transform.scale.x += expansion;
-		particle.transform.scale.y += expansion;
-	};
-	particleManager->Emit("anchorHitFlash", flash);
 }
 
 void Player::ApplyDamage(int damage) {
@@ -1181,3 +1081,36 @@ void Player::EmitTeleportLightning(const Vector3& start, const Vector3& end) {
 	}
 }
 
+void Player::ExecuteTeleport() {
+	lastTeleportStartPos_ = worldTransform_.translate; // 開始位置を保存
+
+	worldTransform_.translate = teleportQueue_.front();
+	teleportQueue_.pop_front();
+	teleportTimer_ = teleportInterval_;
+	ResolveMapEmbedding(); // 背が高いので床・天井にめり込んだら押し出す
+	UpdateModel(); // テレポート先の位置で即座にモデル行列を更新
+
+	// GPU雷霆エフェクトの発生
+	EmitTeleportLightning(lastTeleportStartPos_, worldTransform_.translate);
+	if (enableTeleportBlur_) {
+		teleportBlurTimer_ = teleportBlurMaxTime_; // テレポートブラーを開始
+	}
+
+	StartPostTeleportFloat(); // 速度リセット＋滞空開始
+
+	// カメラシェイク
+	if (enableTeleportShake_ && camera_) {
+		camera_->StartShake(lockonTeleportShakeIntensity_, lockonTeleportShakeDuration_);
+	}
+
+	// 初回テレポート（敵が1体のみなら終了時フィニッシュ、まだ残っていれば途中）
+	if (teleportQueue_.empty()) {
+		RequestHitStop(teleportFinishHitStopDuration_);
+	} else {
+		RequestHitStop(teleportMidHitStopDuration_);
+	}
+
+	// 演出終了まで無敵状態にする
+	isInvincible_ = true;
+	invincibleTimer_ = teleportInterval_ * (teleportQueue_.size() + 2);
+}
