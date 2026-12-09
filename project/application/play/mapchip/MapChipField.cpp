@@ -5,6 +5,7 @@
 #include <sstream>
 #include <cassert>
 #include <algorithm> // std::max用
+#include <cctype>    // std::tolower用
 
 #include "../../../../externals/nlohmann/json.hpp"
 
@@ -30,18 +31,45 @@ void MapChipField::ResetMapChipData() {
     numBlockHorizontal_ = 0;
 }
 
+namespace {
+    // 末尾が suffix で終わるか (大文字小文字は区別しない)
+    bool EndsWith(const std::string& str, const std::string& suffix) {
+        if (str.length() < suffix.length()) {
+            return false;
+        }
+        return std::equal(suffix.rbegin(), suffix.rend(), str.rbegin(),
+            [](char a, char b) { return std::tolower(static_cast<unsigned char>(a)) == std::tolower(static_cast<unsigned char>(b)); });
+    }
+}
+
 void MapChipField::LoadStage(const std::string& filePath) {
     // 拡張子判定
-    if (filePath.length() >= 5 && 
-        (filePath.compare(filePath.length() - 5, 5, ".json") == 0 ||
-         filePath.compare(filePath.length() - 5, 5, ".JSON") == 0)) {
+    if (EndsWith(filePath, ".json")) {
         if (!LoadFromJson(filePath)) {
             // JSON読み込み失敗時はアサートまたはログ
             assert(false && "Failed to load stage json");
         }
-    } else {
+    } else if (EndsWith(filePath, ".csv")) {
         LoadmapChipCsv(filePath);
+    } else {
+        // 拡張子なし = ステージフォルダ (stage.csv + objects.json)
+        if (!LoadFromFolder(filePath)) {
+            assert(false && "Failed to load stage folder");
+        }
     }
+}
+
+bool MapChipField::LoadFromFolder(const std::string& folderPath) {
+    std::string dir = folderPath;
+    if (!dir.empty() && dir.back() != '/' && dir.back() != '\\') {
+        dir += '/';
+    }
+
+    // 1. マップの形 (オブジェクトの位置計算にマップサイズが要るので先に読む)
+    LoadmapChipCsv(dir + "stage.csv");
+
+    // 2. マップ上に置くもの
+    return LoadObjectsJson(dir + "objects.json");
 }
 
 bool MapChipField::LoadFromJson(const std::string& filePath) {
@@ -61,13 +89,7 @@ bool MapChipField::LoadFromJson(const std::string& filePath) {
     }
     file.close();
 
-    // 1. プレイヤースポーン位置
-    if (root.contains("player_spawn") && root["player_spawn"].is_object()) {
-        playerSpawn_.x = root["player_spawn"].value("x", playerSpawn_.x);
-        playerSpawn_.y = root["player_spawn"].value("y", playerSpawn_.y);
-    }
-
-    // 2. マップ構造
+    // マップ構造
     if (root.contains("map") && root["map"].is_array()) {
         const auto& mapArray = root["map"];
         for (uint32_t rowIndex = 0; rowIndex < mapArray.size(); ++rowIndex) {
@@ -110,9 +132,16 @@ bool MapChipField::LoadFromJson(const std::string& filePath) {
         }
     }
 
+    FinalizeMapChipData();
+
+    // マップ上に置くもの (プレイヤー・敵・ハイライト・飾り)
+    return LoadObjectsJson(filePath);
+}
+
+void MapChipField::FinalizeMapChipData() {
     numBlockVertical_ = static_cast<uint32_t>(mapChipData_.data.size());
 
-    // 各行の長さを最大幅に揃える
+    // 各行の長さがバラバラだとバグの原因になるため、一番長い行に合わせて空白で埋める
     for (auto& line : mapChipData_.data) {
         if (line.size() < numBlockHorizontal_) {
             line.resize(numBlockHorizontal_, MapChipType::kBlank);
@@ -130,8 +159,28 @@ bool MapChipField::LoadFromJson(const std::string& filePath) {
             }
         }
     }
+}
 
-    // 3. 敵の配置
+bool MapChipField::LoadObjectsJson(const std::string& filePath) {
+    std::ifstream file(filePath);
+    if (!file.is_open()) {
+        return false;
+    }
+
+    nlohmann::json root;
+    try {
+        file >> root;
+    } catch (const std::exception&) {
+        return false;
+    }
+
+    // 1. プレイヤースポーン位置
+    if (root.contains("player_spawn") && root["player_spawn"].is_object()) {
+        playerSpawn_.x = root["player_spawn"].value("x", playerSpawn_.x);
+        playerSpawn_.y = root["player_spawn"].value("y", playerSpawn_.y);
+    }
+
+    // 2. 敵の配置
     if (root.contains("enemies") && root["enemies"].is_array()) {
         for (const auto& item : root["enemies"]) {
             std::string type = item.value("type", "normalenemy");
@@ -141,7 +190,7 @@ bool MapChipField::LoadFromJson(const std::string& filePath) {
         }
     }
 
-    // 4. ハイライト演出データ
+    // 3. ハイライト演出データ
     if (root.contains("highlights") && root["highlights"].is_array()) {
         for (const auto& item : root["highlights"]) {
             StageHighlightData hl;
@@ -198,7 +247,7 @@ bool MapChipField::LoadFromJson(const std::string& filePath) {
         highlights_.push_back(hl);
     }
 
-    // 5. 見た目だけの飾りブロック (当たり判定なし)
+    // 4. 見た目だけの飾りブロック (当たり判定なし)
     //   "decorations": [ { "texture": "...", "z": 2.0, "scale": 1.0, "color": [r,g,b,a],
     //                      "fill": true か "map": ["0110", ...] (1 の所に置く) } ]
     if (root.contains("decorations") && root["decorations"].is_array()) {
@@ -254,97 +303,42 @@ bool MapChipField::LoadFromJson(const std::string& filePath) {
 void MapChipField::LoadmapChipCsv(const std::string& filePath) {
     ResetMapChipData();
 
-    std::ifstream file;
-    file.open(filePath);
+    std::ifstream file(filePath);
     assert(file.is_open());
 
+    // マップチップだけを読む (敵などは objects.json 側)
     std::string line;
-    bool readingTerrain = true;
-
-    // ファイルから1行ずつ読み込む（終端までループ）
     while (getline(file, line)) {
         // 改行コード(\r)が末尾に残る場合への対策（Windows環境などの安全策）
         if (!line.empty() && line.back() == '\r') {
             line.pop_back();
         }
-
-        // 空行があった場合
         if (line.empty()) {
-            // 地形読み込み中に空行が来たら、オブジェクト読み込みに移行
-            if (readingTerrain && !mapChipData_.data.empty()) {
-                readingTerrain = false;
-            }
             continue;
         }
 
-        if (readingTerrain) {
-            std::vector<MapChipType> mapChipLine;
-            std::istringstream line_stream(line);
-            std::string word;
+        std::vector<MapChipType> mapChipLine;
+        std::istringstream lineStream(line);
+        std::string word;
 
-            // カンマ区切りで各ブロックを読み込む
-            while (getline(line_stream, word, ',')) {
-                if (!word.empty() && word.back() == '\r') {
-                    word.pop_back();
-                }
+        // カンマ区切りで各ブロックを読み込む
+        while (getline(lineStream, word, ',')) {
+            // 前後の空白を除去
+            word.erase(std::remove_if(word.begin(), word.end(), ::isspace), word.end());
 
-                if (mapChipTable.contains(word)) {
-                    MapChipType chipType = mapChipTable[word];
-                    mapChipLine.push_back(chipType);
-                    if (chipType == MapChipType::kGoal) {
-                        hasGoal_ = true;
-                    }
-                } else {
-                    mapChipLine.push_back(MapChipType::kBlank);
-                }
-            }
-            mapChipData_.data.push_back(mapChipLine);
-            numBlockHorizontal_ = std::max(numBlockHorizontal_, static_cast<uint32_t>(mapChipLine.size()));
-        } else {
-            // オブジェクト読み込みフェーズ
-            // 期待するフォーマット： normalenemy(14,9) または nogravityenemy(3.5, 2.0)
-            size_t openParenthesis = line.find('(');
-            size_t closeParenthesis = line.find(')');
-            if (openParenthesis != std::string::npos && closeParenthesis != std::string::npos && closeParenthesis > openParenthesis) {
-                std::string type = line.substr(0, openParenthesis);
-                
-                // トリミング
-                type.erase(std::remove_if(type.begin(), type.end(), ::isspace), type.end());
-
-                std::string coordsStr = line.substr(openParenthesis + 1, closeParenthesis - openParenthesis - 1);
-                std::istringstream coordStream(coordsStr);
-                std::string xStr, yStr;
-                if (getline(coordStream, xStr, ',') && getline(coordStream, yStr)) {
-                    float x = std::stof(xStr);
-                    float y = std::stof(yStr);
-                    enemySpawns_.push_back({type, x, y});
-                }
+            auto it = mapChipTable.find(word);
+            const MapChipType chipType = (it != mapChipTable.end()) ? it->second : MapChipType::kBlank;
+            mapChipLine.push_back(chipType);
+            if (chipType == MapChipType::kGoal) {
+                hasGoal_ = true;
             }
         }
+
+        numBlockHorizontal_ = std::max(numBlockHorizontal_, static_cast<uint32_t>(mapChipLine.size()));
+        mapChipData_.data.push_back(mapChipLine);
     }
 
-    file.close();
-
-    // 縦幅（行数）を設定
-    numBlockVertical_ = static_cast<uint32_t>(mapChipData_.data.size());
-
-    // 各行の要素数がバラバラだとバグの原因になるため、一番長い行（列数）に合わせて空白で埋める
-    for (auto& mapChipLine : mapChipData_.data) {
-        if (mapChipLine.size() < numBlockHorizontal_) {
-            mapChipLine.resize(numBlockHorizontal_, MapChipType::kBlank);
-        }
-    }
-
-    if (hasGoal_) {
-        for (uint32_t y = 0; y < numBlockVertical_; ++y) {
-            for (uint32_t x = 0; x < numBlockHorizontal_; ++x) {
-                if (mapChipData_.data[y][x] == MapChipType::kGoal) {
-                    goalPosition_ = GetMapChipPositionByIndex(x, y);
-                    break;
-                }
-            }
-        }
-    }
+    FinalizeMapChipData();
 }
 
 MapChipType MapChipField::GetMapChipTypeByIndex(uint32_t xIndex, uint32_t yIndex) const {

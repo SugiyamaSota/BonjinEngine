@@ -20,14 +20,23 @@ void PlayerStatusRepository::Load(const std::string& filePath) {
 
 	statusTable_.clear();
 
-	// JSON配列をループ処理
+	// レベルに関係ない共通ステータス
+	PlayerStatusData common{};
+	if (jsonData.contains("base") && jsonData["base"].is_object()) {
+		const auto& base = jsonData["base"];
+		common.moveSpeed = base.value("move_speed", common.moveSpeed);
+		common.dashSpeed = base.value("dash_speed", common.dashSpeed);
+	}
+	defaultStatus_ = common;
+
+	// JSON配列をループ処理 (レベルごとのステータス)
 	if (jsonData.contains("status_table") && jsonData["status_table"].is_array()) {
 		for (const auto& item : jsonData["status_table"]) {
 			int level = item.value("level", 1);
-			PlayerStatusData status{};
-			status.maxHp = item.value("maxHp", item.value("max_hp", 3));
-			status.requiredExp = item.value("requiredExp", item.value("required_exp", 100));
-			status.anchorRechargeTime = item.value("anchor_recharge_time", item.value("anchorRechargeTime", 3.0f));
+			PlayerStatusData status = common; // 共通値を引き継ぐ
+			status.maxHp = item.value("maxHp", status.maxHp);
+			status.requiredExp = item.value("requiredExp", status.requiredExp);
+			status.anchorRechargeTime = item.value("anchor_recharge_time", status.anchorRechargeTime);
 
 			statusTable_[level] = status;
 		}

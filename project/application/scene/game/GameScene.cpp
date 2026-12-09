@@ -18,7 +18,7 @@ void GameScene::Initialize(Camera* camera)
 	battleController_ = std::make_unique<BattleController>();
 	// デモモードのときはデモ用のステージにする
 	const bool isDemoMode = DemoManager::GetInstance()->IsDemoMode();
-	battleController_->Initialize(camera_, isDemoMode ? "resources/maps/demo_stage.json" : "resources/maps/stage1.json");
+	battleController_->Initialize(camera_, isDemoMode ? "resources/maps/demo_stage.json" : "resources/maps/stage1");
 
 	// デモモードなら、プレイヤーへ命令を出す側を人の入力からデモのAIに差し替える
 	if (isDemoMode) {

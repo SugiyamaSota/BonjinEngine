@@ -59,6 +59,13 @@ private:
 	bool hasGoal_ = false;
 	Vector3 goalPosition_ = { 0.0f, 0.0f, 0.0f };
 
+	// マップチップを読み終えた後の共通処理 (行の長さ揃え・ゴール位置の計算)
+	void FinalizeMapChipData();
+
+	// JSONからマップ上に置くもの (player_spawn / enemies / highlights / decorations) を読む
+	// 位置計算にマップサイズを使うので、マップチップを読んだ後に呼ぶこと
+	bool LoadObjectsJson(const std::string& filePath);
+
 public:
 	/// <summary>
 	/// データリセット
@@ -66,13 +73,21 @@ public:
 	void ResetMapChipData();
 
 	/// <summary>
-	/// ステージファイルを読み込む（拡張子に応じてJSONまたはCSVを自動判定）
+	/// ステージを読み込む
+	/// .json → 1ファイル形式 / .csv → マップチップのみ / 拡張子なし → ステージフォルダ
 	/// </summary>
-	/// <param name="filePath">ステージファイルパス</param>
+	/// <param name="filePath">ステージファイル または ステージフォルダのパス</param>
 	void LoadStage(const std::string& filePath);
 
 	/// <summary>
-	/// CSVファイルから読み込む
+	/// ステージフォルダから読み込む (stage.csv: マップの形 / objects.json: プレイヤー・敵・ハイライト・飾り)
+	/// </summary>
+	/// <param name="folderPath">例: "resources/maps/stage1"</param>
+	/// <returns>読み込み成功可否</returns>
+	bool LoadFromFolder(const std::string& folderPath);
+
+	/// <summary>
+	/// CSVファイルからマップチップだけを読み込む
 	/// </summary>
 	/// <param name="filePath"></param>
 	void LoadmapChipCsv(const std::string& filePath);
