@@ -19,6 +19,7 @@
 #include "hud/HUD.h"
 #include "hud/GoSignalBanner.h"
 #include "hud/AnchorStockIndicator.h"
+#include "hud/ControlGuide.h"
 
 namespace Bonjin {
 
@@ -38,6 +39,7 @@ public:
 	void SetPlayerController(std::unique_ptr<IPlayerController> controller) { playerController_ = std::move(controller); }
 	MapChipField* GetMapChipField() const { return mapChipField_.get(); }
 	HUD* GetHUD() const { return hud_.get(); }
+	ControlGuide* GetControlGuide() const { return controlGuide_.get(); }
 	const std::list<std::unique_ptr<BaseEnemy>>& GetEnemies() const { return enemies_; }
 	void SetEnemyRespawnEnabled(bool enabled) { isEnemyRespawnEnabled_ = enabled; }
 	bool IsEnemyRespawnEnabled() const { return isEnemyRespawnEnabled_; }
@@ -95,6 +97,7 @@ private:
 
 	std::unique_ptr<HUD> hud_;
 	std::unique_ptr<AnchorStockIndicator> anchorStockIndicator_;
+	std::unique_ptr<ControlGuide> controlGuide_; // 画面右下の操作説明
 
 	bool isEnemyRespawnEnabled_ = false; // チュートリアルのみ有効化する
 	float enemyRespawnTime_ = 3.0f;

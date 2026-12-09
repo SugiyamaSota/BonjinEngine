@@ -108,6 +108,9 @@ void BattleController::Initialize(Camera* camera, const char* mapFilePath) {
 	anchorStockIndicator_ = std::make_unique<AnchorStockIndicator>();
 	anchorStockIndicator_->Initialize();
 
+	controlGuide_ = std::make_unique<ControlGuide>();
+	controlGuide_->Initialize();
+
 	goSignalBanner_ = std::make_unique<GoSignalBanner>();
 	goSignalBanner_->Initialize();
 
@@ -139,6 +142,7 @@ void BattleController::Unload() {
 	GpuParticleManager::GetInstance()->Clear();
 	hud_.reset();
 	anchorStockIndicator_.reset();
+	controlGuide_.reset();
 	lockedOnEnemies_.clear();
 	enemies_.clear();
 	enemyModels_.clear();
@@ -258,6 +262,10 @@ void BattleController::Update(float deltaTime) {
 		anchorStockIndicator_->Update(player_.get(), camera_, deltaTime);
 	}
 
+	if (controlGuide_) {
+		controlGuide_->Update(player_.get(), deltaTime);
+	}
+
 	if (goSignalBanner_) {
 		goSignalBanner_->Update(deltaTime);
 	}
@@ -298,6 +306,11 @@ void BattleController::Draw() {
 		anchorStockIndicator_->Draw();
 	}
 
+	// 画面右下の操作説明
+	if (isHudVisible_ && controlGuide_) {
+		controlGuide_->Draw();
+	}
+
 	// 「GO!」演出バナー描画
 	if (goSignalBanner_) {
 		goSignalBanner_->Draw();
@@ -317,6 +330,9 @@ void BattleController::DrawImGui() {
 	}
 	if (anchorStockIndicator_) {
 		anchorStockIndicator_->DrawImGui();
+	}
+	if (controlGuide_) {
+		controlGuide_->DrawImGui();
 	}
 	if (player_) {
 		player_->DrawImGui();

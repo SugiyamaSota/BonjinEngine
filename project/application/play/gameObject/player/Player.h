@@ -159,6 +159,11 @@ public:
 
 	bool GetIsInvincible() const { return isInvincible_; }
 
+	// 接地しているか
+	bool IsOnGround() const { return onGround_; }
+	// 空中ジャンプ(2段ジャンプ)がまだ残っているか (着地 / 空中で電撃撃破すると回復)
+	bool CanAirJump() const { return canAirJump_; }
+
 	bool GetIsGoalReached() const { return isGoalReached_; }
 	void SetIsGoalReached(bool reached) { isGoalReached_ = reached; }
 

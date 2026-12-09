@@ -14,6 +14,8 @@ void TutorialScene::Initialize(Camera* camera) {
 	battleController_->Initialize(camera_, "resources/maps/tutorial.json");
 	// チュートリアル中のみ敵のリスポーンを有効にする
 	battleController_->SetEnemyRespawnEnabled(true);
+	// チュートリアルは専用の案内があり、Tabもスキップに使うので操作説明は出さない
+	battleController_->GetControlGuide()->SetEnabled(false);
 
 	tutorialManager_ = std::make_unique<TutorialManager>();
 	tutorialManager_->Initialize("resources/data/tutorial.json");
