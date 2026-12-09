@@ -40,7 +40,7 @@ Matrix4x4 MakeRotateYMatrix(float radian);
 Matrix4x4 MakeRotateZMatrix(float radian);
 
 //XYZ軸
-Matrix4x4 MakeRotateMatrix(Vector3 rotate);
+Matrix4x4 MakeRotateMatrix(const Vector3& rotate);
 
 Matrix4x4 MakeRotateMatrix(const Quaternion& quaternion);
 

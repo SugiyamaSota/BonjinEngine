@@ -9,7 +9,7 @@ public:
     ~SkyBox() override;
 
     // 更新・描画処理関数
-    void Update(WorldTransform worldTransform, Camera* camera);
+    void Update(const WorldTransform& worldTransform, Camera* camera);
     void Draw() override;
 
     /// <summary>

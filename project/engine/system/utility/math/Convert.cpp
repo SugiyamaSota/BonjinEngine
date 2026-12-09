@@ -61,7 +61,7 @@ Matrix4x4 MakeRotateZMatrix(float radian) {
 	return result;
 }
 
-Matrix4x4 MakeRotateMatrix(Vector3 rotate) {
+Matrix4x4 MakeRotateMatrix(const Vector3& rotate) {
 	Matrix4x4 result = MakeIdentity4x4();
 	Matrix4x4 rotateXMatrix = MakeRotateXMatrix(rotate.x);
 	Matrix4x4 rotateYMatrix = MakeRotateYMatrix(rotate.y);

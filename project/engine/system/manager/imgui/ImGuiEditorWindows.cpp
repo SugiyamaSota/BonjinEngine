@@ -193,7 +193,7 @@ void ImGuiEditorWindows::DrawGameView(SceneManager* sceneManager) {
 			bool needForceSelect = (lastSceneType != currentType);
 			lastSceneType = currentType;
 
-			auto drawTab = [sceneManager, currentType, needForceSelect](const char* label, SceneType targetType) {
+			auto drawTab = [sceneManager, currentType, needForceSelect](const char* label, const SceneType& targetType) {
 				bool isCurrent = (currentType == targetType);
 				ImGuiTabItemFlags flags = (isCurrent && needForceSelect) ? ImGuiTabItemFlags_SetSelected : 0;
 				
