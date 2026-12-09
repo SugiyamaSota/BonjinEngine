@@ -28,6 +28,7 @@ public:
 
 
 private:
+
     void UpdateStatusFromRepository();
 
 	PlayerStatusData baseStatus_; // リポジトリから取得した基本ステータス
