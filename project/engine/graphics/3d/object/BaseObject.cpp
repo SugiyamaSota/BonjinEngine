@@ -49,65 +49,47 @@ void BaseObject::LoadModel(const std::string& directoryName, const std::string& 
     // ModelManagerから取得
     modelData_ = ModelManager::GetInstance()->LoadModel(directoryPath, objFilename);
 
-    // リソースのセットアップ
-	CreateVertexResource(modelData_.vertices);
-	CreateIndexResource(modelData_.indices);
-	CreateMaterialResource();
-
-	SetupResources();
-
-    // テクスチャのロード (ファイルモデル特有)
-    if (!modelData_.material.textureFilepath.empty()) {
-        bool isNew = !TextureManager::GetInstance()->IsLoaded(modelData_.material.textureFilepath);
-        textureHandle_ = TextureManager::GetInstance()->LoadTexture(modelData_.material.textureFilepath);
-        if (isNew) {
-            common_->WaitAndResetCommandList();
-            TextureManager::GetInstance()->ReleaseIntermediateResources();
-        }
-    }
+    CreateModelResources();
+    LoadTextureIfNeeded(modelData_.material.textureFilepath); // ファイルモデル特有
 }
 
 void BaseObject::SetModel(const std::string& modelKey) {
     // ModelManagerからキー指定で取得
     modelData_ = ModelManager::GetInstance()->GetModel(modelKey);
 
-    // リソースのセットアップ
-    CreateVertexResource(modelData_.vertices);
-    CreateIndexResource(modelData_.indices);
-    CreateMaterialResource();
-
-    SetupResources();
-
-    // テクスチャのロード (ファイルモデル特有)
-    if (!modelData_.material.textureFilepath.empty()) {
-        bool isNew = !TextureManager::GetInstance()->IsLoaded(modelData_.material.textureFilepath);
-        textureHandle_ = TextureManager::GetInstance()->LoadTexture(modelData_.material.textureFilepath);
-        if (isNew) {
-            common_->WaitAndResetCommandList();
-            TextureManager::GetInstance()->ReleaseIntermediateResources();
-        }
-    }
+    CreateModelResources();
+    LoadTextureIfNeeded(modelData_.material.textureFilepath); // ファイルモデル特有
 }
 
 
 void BaseObject::CreateModel(ModelBuilder::ModelType type, const std::string& textureFilepath) {
     modelData_ = ModelBuilder::CreateModel(type);
 
+    CreateModelResources();
+    LoadTextureIfNeeded(textureFilepath);
+}
+
+void BaseObject::CreateModelResources() {
     // 基底クラスのメソッドを利用してリソース作成
     CreateVertexResource(modelData_.vertices);
     CreateIndexResource(modelData_.indices);
     CreateMaterialResource();
 
-    // Object3D特有のリソース作成
+    // 派生クラス特有のリソース作成
     SetupResources();
+}
 
-    if (!textureFilepath.empty()) {
-        bool isNew = !TextureManager::GetInstance()->IsLoaded(textureFilepath);
-        textureHandle_ = TextureManager::GetInstance()->LoadTexture(textureFilepath);
-        if (isNew) {
-            common_->WaitAndResetCommandList();
-            TextureManager::GetInstance()->ReleaseIntermediateResources();
-        }
+void BaseObject::LoadTextureIfNeeded(const std::string& textureFilepath) {
+    if (textureFilepath.empty()) {
+        return;
+    }
+    TextureManager* textureManager = TextureManager::GetInstance();
+    const bool isNew = !textureManager->IsLoaded(textureFilepath);
+    textureHandle_ = textureManager->LoadTexture(textureFilepath);
+    if (isNew) {
+        // 初めて読んだテクスチャはGPUへの転送完了を待ってから中間リソースを解放する
+        common_->WaitAndResetCommandList();
+        textureManager->ReleaseIntermediateResources();
     }
 }
 
@@ -194,34 +176,63 @@ void BaseObject::DrawImGui(const std::string& label) {
 
     // オブジェクトごとに一意の折りたたみノードを作成
     if (ImGui::TreeNode(label.c_str())) {
+        DrawBaseMaterialImGui();
+        ImGui::TreePop();
+    }
+#endif
+}
 
-        if (ImGui::TreeNode("Base Material")) {
-            // カラー編集
-            ImGui::ColorEdit4("Color", &materialData_->color.x);
+void BaseObject::DrawBaseMaterialImGui() {
+#ifdef USE_IMGUI
+    if (!materialData_) return;
 
-            // ライティングON/OFF (int32_t を bool に安全にキャスト変換して操作)
-            bool enableLight = (materialData_->enableLighting != 0);
-            if (ImGui::Checkbox("Enable Lighting", &enableLight)) {
-                materialData_->enableLighting = enableLight ? 1 : 0;
-            }
+    if (ImGui::TreeNode("Base Material")) {
+        // カラー編集
+        ImGui::ColorEdit4("Color", &materialData_->color.x);
 
-            ImGui::Separator();
+        // ライティングON/OFF (int32_t を bool に安全にキャスト変換して操作)
+        bool enableLight = (materialData_->enableLighting != 0);
+        if (ImGui::Checkbox("Enable Lighting", &enableLight)) {
+            materialData_->enableLighting = enableLight ? 1 : 0;
+        }
 
-            // 環境マッピングON/OFF
-            bool enableEnv = (materialData_->enableEnvironmentMap != 0);
-            if (ImGui::Checkbox("Enable EnvMap", &enableEnv)) {
-                materialData_->enableEnvironmentMap = enableEnv ? 1 : 0;
-            }
+        ImGui::Separator();
 
-            // 環境マッピングの影響度 (0.0 ～ 1.0)
-            if (enableEnv) {
-                ImGui::SliderFloat("EnvMap Coefficient", &materialData_->environmentCoefficient, 0.0f, 1.0f);
-            }
+        // 環境マッピングON/OFF
+        bool enableEnv = (materialData_->enableEnvironmentMap != 0);
+        if (ImGui::Checkbox("Enable EnvMap", &enableEnv)) {
+            materialData_->enableEnvironmentMap = enableEnv ? 1 : 0;
+        }
 
-            ImGui::TreePop();
+        // 環境マッピングの影響度 (0.0 ～ 1.0)
+        if (enableEnv) {
+            ImGui::SliderFloat("EnvMap Coefficient", &materialData_->environmentCoefficient, 0.0f, 1.0f);
         }
 
         ImGui::TreePop();
     }
+#endif
+}
+
+void BaseObject::DrawSpecularImGui(const char* nodeLabel) {
+#ifdef USE_IMGUI
+    if (!materialData_) return;
+
+    if (ImGui::TreeNode(nodeLabel)) {
+        // 鏡面反射のON/OFF
+        bool enableSpecular = (materialData_->enableSpecular != 0);
+        if (ImGui::Checkbox("Enable Specular", &enableSpecular)) {
+            materialData_->enableSpecular = enableSpecular ? 1 : 0;
+        }
+
+        // 鏡面反射の輝度（シャイニネス）
+        if (enableSpecular) {
+            ImGui::DragFloat("Shininess", &materialData_->shininess, 0.1f, 0.1f, 100.0f);
+        }
+
+        ImGui::TreePop();
+    }
+#else
+    (void)nodeLabel;
 #endif
 }

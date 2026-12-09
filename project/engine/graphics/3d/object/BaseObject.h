@@ -49,6 +49,16 @@ protected:
 	virtual void SetupResources() = 0;
 	void ReleaseResources();
 
+	// modelData_ から頂点・インデックス・マテリアルと派生クラス固有のリソースを作る
+	void CreateModelResources();
+	// テクスチャを読み込んで textureHandle_ に設定する (空文字なら何もしない)
+	void LoadTextureIfNeeded(const std::string& textureFilepath);
+
+	// ImGui: 共通マテリアル項目 ("Base Material" ノード)
+	void DrawBaseMaterialImGui();
+	// ImGui: 鏡面反射の項目 (nodeLabel のノード)
+	void DrawSpecularImGui(const char* nodeLabel);
+
 	// 共通メンバ
 	DirectXCommon* common_ = nullptr;
 	ID3D12Device* device_ = nullptr;

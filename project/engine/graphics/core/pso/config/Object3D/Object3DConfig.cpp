@@ -1,6 +1,9 @@
 #include "Object3DConfig.h"
 
 #include "rootSignatureBuilder/RootSignatureBuilder.h"
+#include "../PipelineConfigHelper.h"
+
+using namespace PipelineConfigHelper;
 
 const wchar_t* Object3DConfig::GetShaderPath(ShaderStage stage) const {
 	if (stage == ShaderStage::kVertex) {
@@ -14,69 +17,19 @@ Microsoft::WRL::ComPtr<ID3D12RootSignature> Object3DConfig::CreateRootSignature(
 	RootSignatureBuilder rootSigBuilder;
 	rootSigBuilder.SetFlags(D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT);
 
-	D3D12_DESCRIPTOR_RANGE descriptorRangeT0[1] = {};
-	descriptorRangeT0[0].BaseShaderRegister = 0;
-	descriptorRangeT0[0].NumDescriptors = 1;
-	descriptorRangeT0[0].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
-	descriptorRangeT0[0].OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
+	const D3D12_DESCRIPTOR_RANGE descriptorRangeT0[] = { MakeSrvRange(0) }; // テクスチャ
+	const D3D12_DESCRIPTOR_RANGE descriptorRangeT1[] = { MakeSrvRange(1) }; // 環境マップ
 
-	D3D12_DESCRIPTOR_RANGE descriptorRangeT1[1] = {};
-	descriptorRangeT1[0].BaseShaderRegister = 1;
-	descriptorRangeT1[0].NumDescriptors = 1;
-	descriptorRangeT1[0].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
-	descriptorRangeT1[0].OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
+	rootSigBuilder.AddRootParameter(MakeCbvParam(0, D3D12_SHADER_VISIBILITY_PIXEL));             // 0: マテリアル
+	rootSigBuilder.AddRootParameter(MakeCbvParam(0, D3D12_SHADER_VISIBILITY_VERTEX));            // 1: WVP
+	rootSigBuilder.AddRootParameter(MakeTableParam(descriptorRangeT0, D3D12_SHADER_VISIBILITY_PIXEL)); // 2: テクスチャ
+	rootSigBuilder.AddRootParameter(MakeCbvParam(1, D3D12_SHADER_VISIBILITY_PIXEL));             // 3: ディレクショナルライト
+	rootSigBuilder.AddRootParameter(MakeCbvParam(2, D3D12_SHADER_VISIBILITY_PIXEL));             // 4: カメラ
+	rootSigBuilder.AddRootParameter(MakeCbvParam(3, D3D12_SHADER_VISIBILITY_PIXEL));             // 5: ポイントライト
+	rootSigBuilder.AddRootParameter(MakeCbvParam(4, D3D12_SHADER_VISIBILITY_PIXEL));             // 6: スポットライト
+	rootSigBuilder.AddRootParameter(MakeTableParam(descriptorRangeT1, D3D12_SHADER_VISIBILITY_PIXEL)); // 7: 環境マップ
 
-	D3D12_ROOT_PARAMETER rootParameters[8] = {};
-	rootParameters[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
-	rootParameters[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
-	rootParameters[0].Descriptor.ShaderRegister = 0;
-
-	rootParameters[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
-	rootParameters[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX;
-	rootParameters[1].Descriptor.ShaderRegister = 0;
-
-	rootParameters[2].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
-	rootParameters[2].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
-	rootParameters[2].DescriptorTable.pDescriptorRanges = descriptorRangeT0;
-	rootParameters[2].DescriptorTable.NumDescriptorRanges = _countof(descriptorRangeT0);
-
-	rootParameters[3].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV; // ディレクショナルライト
-	rootParameters[3].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
-	rootParameters[3].Descriptor.ShaderRegister = 1;
-	rootParameters[4].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV; // カメラ
-	rootParameters[4].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
-	rootParameters[4].Descriptor.ShaderRegister = 2;
-	rootParameters[5].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV; // ポイントライト
-	rootParameters[5].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
-	rootParameters[5].Descriptor.ShaderRegister = 3;
-	rootParameters[6].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV; // スポット
-	rootParameters[6].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
-	rootParameters[6].Descriptor.ShaderRegister = 4;
-
-
-	rootParameters[7].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
-	rootParameters[7].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
-	rootParameters[7].DescriptorTable.pDescriptorRanges = descriptorRangeT1; // ここで T1 を指定
-	rootParameters[7].DescriptorTable.NumDescriptorRanges = _countof(descriptorRangeT1);
-
-
-	for (int i = 0; i < _countof(rootParameters); ++i) {
-		rootSigBuilder.AddRootParameter(rootParameters[i]);
-	}
-
-	D3D12_STATIC_SAMPLER_DESC staticSamplers[1] = {};
-	staticSamplers[0].Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;
-	staticSamplers[0].AddressU = D3D12_TEXTURE_ADDRESS_MODE_WRAP;
-	staticSamplers[0].AddressV = D3D12_TEXTURE_ADDRESS_MODE_WRAP;
-	staticSamplers[0].AddressW = D3D12_TEXTURE_ADDRESS_MODE_WRAP;
-	staticSamplers[0].ComparisonFunc = D3D12_COMPARISON_FUNC_NEVER;
-	staticSamplers[0].MaxLOD = D3D12_FLOAT32_MAX;
-	staticSamplers[0].ShaderRegister = 0;
-	staticSamplers[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
-
-	for (int i = 0; i < _countof(staticSamplers); ++i) {
-		rootSigBuilder.AddStaticSampler(staticSamplers[i]);
-	}
+	rootSigBuilder.AddStaticSampler(MakeStaticSampler(0, D3D12_FILTER_MIN_MAG_MIP_LINEAR, D3D12_TEXTURE_ADDRESS_MODE_WRAP));
 
 	return  rootSigBuilder.Build(device);
 }
@@ -95,19 +48,7 @@ void Object3DConfig::CustomSetupPSO(
 	D3D12_FILL_MODE fillMode,
 	D3D12_CULL_MODE cullMode)
 {
-	// ⭐ CreatePSOInternal の switch 文にあった Model 用の設定をコピペ
 	psoBuilder.SetPrimitiveTopologyType(D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE);
-
-	// デプスステンシル設定（元コードの CreateDepthStencil より）
-	D3D12_DEPTH_STENCIL_DESC depthDesc{};
-	depthDesc.DepthEnable = true;
-	depthDesc.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;
-	depthDesc.DepthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;
-	psoBuilder.SetDepthStencilState(depthDesc);
-
-	// ラスタライザー設定（引数で貰ったモードを適用）
-	D3D12_RASTERIZER_DESC rasterizerDesc{};
-	rasterizerDesc.FillMode = fillMode;
-	rasterizerDesc.CullMode = cullMode;
-	psoBuilder.SetRasterizerState(rasterizerDesc);
+	psoBuilder.SetDepthStencilState(MakeDepthDesc(true, true));
+	psoBuilder.SetRasterizerState(MakeRasterizerDesc(fillMode, cullMode)); // 引数で貰ったモードを適用
 }

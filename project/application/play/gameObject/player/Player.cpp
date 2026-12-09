@@ -456,9 +456,12 @@ void Player::Update() {
 	HandleDefeatLockedOnRequest();
 	const bool wasOnGround = onGround_;
 
-	// テレポートキューの更新
+	// テレポートキューの更新 (2体目以降は teleportInterval_ ごとに次の敵へ)
 	if (!teleportQueue_.empty()) {
-		ExecuteTeleport();
+		teleportTimer_ -= 1.0f / 60.0f;
+		if (teleportTimer_ <= 0.0f) {
+			ExecuteTeleport();
+		}
 	}
 
 	// 2段ジャンプのクールダウン
@@ -852,6 +855,10 @@ void Player::RemoveLockedOnEnemies(std::list<Bonjin::BaseEnemy*>& enemies) {
 	// 最初のテレポートを開始
 	if (!teleportQueue_.empty()) {
 		ExecuteTeleport();
+
+		// 演出終了まで無敵状態にする (全テレポート分 + 余裕2回分)
+		isInvincible_ = true;
+		invincibleTimer_ = teleportInterval_ * (teleportQueue_.size() + 2);
 	}
 }
 
@@ -1103,14 +1110,10 @@ void Player::ExecuteTeleport() {
 		camera_->StartShake(lockonTeleportShakeIntensity_, lockonTeleportShakeDuration_);
 	}
 
-	// 初回テレポート（敵が1体のみなら終了時フィニッシュ、まだ残っていれば途中）
+	// 最後の敵ならフィニッシュヒットストップ、途中なら短いヒットストップ
 	if (teleportQueue_.empty()) {
 		RequestHitStop(teleportFinishHitStopDuration_);
 	} else {
 		RequestHitStop(teleportMidHitStopDuration_);
 	}
-
-	// 演出終了まで無敵状態にする
-	isInvincible_ = true;
-	invincibleTimer_ = teleportInterval_ * (teleportQueue_.size() + 2);
 }

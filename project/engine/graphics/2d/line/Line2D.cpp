@@ -8,33 +8,19 @@
 namespace Bonjin {
 
 Line2D::Line2D() {
-    dxCommon_ = DirectXCommon::GetInstance();
-    device_ = dxCommon_->GetDevice();
     // 既存のスプライトに合わせ、1280x720の正射影行列を作成
     projectionMatrix_ = MakeOrthographicMatrix(0.0f, 0.0f, 1280.0f, 720.0f, 0.0f, 100.0f);
 }
 
 Line2D::~Line2D() {
-    if (vertexResource_) {
-        vertexResource_->Unmap(0, nullptr);
-    }
-    if (matrixResource_) {
-        matrixResource_->Unmap(0, nullptr);
-    }
+    // バッファの解放は lineBuffer_ が行う
 }
 
 void Line2D::Initialize() {
     // 2頂点分のリソースを確保
-    vertexResource_ = CreateBufferResource(device_, sizeof(LineVertex) * 2);
-    vertexResource_->Map(0, nullptr, reinterpret_cast<void**>(&vertexData_));
-    
-    vertexBufferView_.BufferLocation = vertexResource_->GetGPUVirtualAddress();
-    vertexBufferView_.SizeInBytes = sizeof(LineVertex) * 2;
-    vertexBufferView_.StrideInBytes = sizeof(LineVertex);
-
-    // 行列用のリソースを確保
-    matrixResource_ = CreateBufferResource(device_, sizeof(Matrix4x4));
-    matrixResource_->Map(0, nullptr, reinterpret_cast<void**>(&matrixData_));
+    lineBuffer_.Initialize(2);
+    vertexData_ = lineBuffer_.GetVertexData();
+    matrixData_ = lineBuffer_.GetMatrixData();
     *matrixData_ = projectionMatrix_;
 }
 
@@ -50,22 +36,7 @@ void Line2D::Update(const Vector2& start, const Vector2& end, const Vector4& col
 }
 
 void Line2D::Draw() {
-    ID3D12GraphicsCommandList* commandList = dxCommon_->GetCommandList();
-    PSOManager* psoManager = dxCommon_->GetPSO();
-    
-    ID3D12PipelineState* pipelineState = psoManager->GetPipelineState(
-        device_,
-        PrimitiveType::kLine,
-        BlendMode::kNormal,
-        D3D12_FILL_MODE_SOLID,
-        D3D12_CULL_MODE_NONE);
-
-    commandList->SetGraphicsRootSignature(psoManager->GetRootSignature(PrimitiveType::kLine));
-    commandList->SetPipelineState(pipelineState);
-    commandList->IASetVertexBuffers(0, 1, &vertexBufferView_);
-    commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_LINELIST);
-    commandList->SetGraphicsRootConstantBufferView(0, matrixResource_->GetGPUVirtualAddress());
-    commandList->DrawInstanced(2, 1, 0, 0);
+    lineBuffer_.Draw(2);
 }
 
 }
