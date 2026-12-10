@@ -4,7 +4,9 @@
 
 #include "SceneManager.h"
 
-namespace Bonjin::TutorialPhase {
+using namespace Bonjin;
+
+namespace TutorialPhase {
 
 void Play::Update(TutorialScene* scene, float deltaTime) {
 	(void)deltaTime;

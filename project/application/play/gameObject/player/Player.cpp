@@ -210,9 +210,9 @@ void Player::UpdateClearPerformance() {
 	GameObject::Update();
 }
 
-void Player::OnCollision(Bonjin::Collider* other) {
+void Player::OnCollision(Collider* other) {
 	if (other->GetCategoryAttr() == kAttributeEnemy) {
-		Bonjin::BaseEnemy* enemy = static_cast<Bonjin::BaseEnemy*>(other->GetOwner());
+		BaseEnemy* enemy = static_cast<BaseEnemy*>(other->GetOwner());
 		OnCollision(enemy);
 	} else if (other->GetCategoryAttr() == kAttributeGoal) {
 		isGoalReached_ = true;
@@ -783,7 +783,6 @@ Vector3 Player::GetWorldPosition() {
 	return worldTransform_.translate;
 }
 
-
 AABB Player::GetAABB() {
 	AABB aabb;
 	Vector3 worldPos = GetWorldPosition();
@@ -792,7 +791,7 @@ AABB Player::GetAABB() {
 	return aabb;
 }
 
-void Player::OnCollision(Bonjin::BaseEnemy* enemy) {
+void Player::OnCollision(BaseEnemy* enemy) {
 	if (isInvincible_|| statusComponent_.GetRuntimeStatus().hp <= 0) {
 		return;
 	}
@@ -831,9 +830,9 @@ void Player::GainExp(int amount) {
 	}
 }
 
-void Player::RemoveLockedOnEnemies(std::list<Bonjin::BaseEnemy*>& enemies) {
+void Player::RemoveLockedOnEnemies(std::list<BaseEnemy*>& enemies) {
 	size_t defeatedCount = 0;
-	for (Bonjin::BaseEnemy* enemy : enemies) {
+	for (BaseEnemy* enemy : enemies) {
 		if (enemy != nullptr && !enemy->GetIsDead()) {
 			// 敵の左上をテレポートキューに追加
 			teleportQueue_.push_back(Add(enemy->GetWorldPosition(), teleportOffsetFromEnemy_));
@@ -953,7 +952,6 @@ void Player::ResetDamageEffect() {
 	sceneManager->SetFullScreenVignetteScale(origVignetteScale_);
 	sceneManager->SetFullScreenVignettePower(origVignettePower_);
 }
-
 
 void Player::UpdateStockGainEffect() {
 	const int gained = anchorStock_ - prevAnchorStockForFx_;

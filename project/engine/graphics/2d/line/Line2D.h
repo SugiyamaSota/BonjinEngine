@@ -4,9 +4,8 @@
 #include "Struct.h"
 #include "LineBuffer.h"
 
-class DirectXCommon;
-
 namespace Bonjin {
+	class DirectXCommon;
 
 class Line2D {
 public:

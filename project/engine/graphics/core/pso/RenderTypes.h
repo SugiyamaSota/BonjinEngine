@@ -1,6 +1,8 @@
 #pragma once
 #include <d3d12.h>
 
+namespace Bonjin {
+
 /// <summary>
 /// ポリゴンの塗りつぶしモード（DirectX12非依存）
 /// </summary>
@@ -45,3 +47,5 @@ inline D3D12_CULL_MODE ToD3D12(CullMode mode) {
         return D3D12_CULL_MODE_BACK;
     }
 }
+
+} // namespace Bonjin

@@ -7,6 +7,8 @@
 #include <xaudio2.h>
 #include "SoundData.h"
 
+namespace Bonjin {
+
 /// <summary>
 /// XAudio2エンジン基盤および音声リソース管理シングルトンクラス
 /// </summary>
@@ -90,3 +92,5 @@ private:
     std::unordered_map<uint32_t, SoundData> soundCache_;
     uint32_t nextSoundId_ = 1;
 };
+
+} // namespace Bonjin

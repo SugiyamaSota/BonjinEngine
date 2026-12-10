@@ -1,7 +1,5 @@
 #pragma once
 
-namespace Bonjin {
-
 /// <summary>
 /// 全ての敵に共通のステータス
 /// </summary>
@@ -34,5 +32,3 @@ struct NoGravityEnemyStatus {
 	float orbitRadius = 4.0f;          // 追跡中にプレイヤーのまわりを回る半径
 	float orbitSpeed = 1.2f;           // 追跡中に回る速さ (ラジアン/秒)
 };
-
-}

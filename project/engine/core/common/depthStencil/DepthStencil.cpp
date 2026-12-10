@@ -6,6 +6,8 @@
 #include "function/function.h"
 #include "SrvManager.h"
 
+namespace Bonjin {
+
 DepthStencil::DepthStencil(ID3D12Device* device) : device_(device) 
 {
 	
@@ -68,3 +70,5 @@ Microsoft::WRL::ComPtr<ID3D12Resource>  DepthStencil::CreateDepthStencilTextureR
 
 	return resource;
 }
+
+} // namespace Bonjin

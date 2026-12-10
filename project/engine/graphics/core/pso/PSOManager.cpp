@@ -11,7 +11,7 @@
 #include "config/line/LineConfig.h"
 #include "GpuLightningPSOConfig.h"
 
-
+namespace Bonjin {
 
 PSOManager::PSOManager() {
 	// dxcの初期化
@@ -77,7 +77,6 @@ void PSOManager::CreateRootSignature(ID3D12Device* device)
 			rootSignatures_[idx] = configs_[idx]->CreateRootSignature(device);
 		}
 	}
-
 
 }
 
@@ -171,7 +170,6 @@ Microsoft::WRL::ComPtr<ID3D12PipelineState> PSOManager::CreatePSOInternal(
 		.SetBlendMode(mode)
 		.SetSampleMask(D3D12_DEFAULT_SAMPLE_MASK);
 
-
 	// --- 2. ラスタライザーと深度/ステンシルステートのベース設定 ---
 	D3D12_RASTERIZER_DESC currentRasterizerDesc = rasterizerDesc_;
 	currentRasterizerDesc.FillMode = fillMode;
@@ -210,3 +208,5 @@ void PSOManager::WarmUpPSOs(ID3D12Device* device) {
 	GetPipelineState(device, PrimitiveType::kPostEffectDigitalDissolve, BlendMode::kNone, D3D12_FILL_MODE_SOLID, D3D12_CULL_MODE_NONE);
 	GetPipelineState(device, PrimitiveType::kPostEffectSimpleFade, BlendMode::kNone, D3D12_FILL_MODE_SOLID, D3D12_CULL_MODE_NONE);
 }
+
+} // namespace Bonjin

@@ -2,6 +2,8 @@
 #include "SoundManager.h"
 #include <cstring>
 
+namespace Bonjin {
+
 namespace {
     bool IsSameFormat(const WAVEFORMATEXTENSIBLE& a, const WAVEFORMATEXTENSIBLE& b) {
         return std::memcmp(&a, &b, sizeof(WAVEFORMATEXTENSIBLE)) == 0;
@@ -153,3 +155,5 @@ void BgmPlayer::SetVolume(float volume) {
         sourceVoice_->SetVolume(currentTrackVolume_ * bgmVolume_);
     }
 }
+
+} // namespace Bonjin

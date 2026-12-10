@@ -1,8 +1,6 @@
 #pragma once
 #include "BaseEnemy.h"
 
-namespace Bonjin {
-
 /// <summary>
 /// 空中の敵 (重力なし。巡回中はふわふわ飛び、追跡中はプレイヤーのまわりを円を描いて回りながら撃つ)
 /// </summary>
@@ -14,7 +12,7 @@ public:
     /// <summary>
     /// 初期化 (positionはマップチップの中心。少し高めに出現する)
     /// </summary>
-    void Initialize(Object3D* model, Camera* camera, const Vector3& position) override;
+    void Initialize(Bonjin::Object3D* model, Bonjin::Camera* camera, const Bonjin::Vector3& position) override;
 
     /// <summary>
     /// ImGui描画処理
@@ -29,8 +27,8 @@ protected:
     void UpdateMotion() override;
     void OnStartChase() override;
     void OnLoseChase() override;
-    Vector4 GetBaseColor() const override { return { 0.2f, 0.3f, 0.5f, 1.0f }; }        // 青みがかった色
-    Vector4 GetChargeRingColor() const override { return { 0.0f, 0.5f, 1.0f, 0.5f }; }  // 青の半透明
+    Bonjin::Vector4 GetBaseColor() const override { return { 0.2f, 0.3f, 0.5f, 1.0f }; }        // 青みがかった色
+    Bonjin::Vector4 GetChargeRingColor() const override { return { 0.0f, 0.5f, 1.0f, 0.5f }; }  // 青の半透明
 
 private:
     // 空中の敵だけのステータス (JSON から読んだ値)
@@ -49,5 +47,3 @@ private:
     float minOrbitAngle_ = 0.0f;       // 最小角度制限 (真右)
     float maxOrbitAngle_ = 3.14159f;   // 最大角度制限 (真左)
 };
-
-}

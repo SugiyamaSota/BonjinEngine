@@ -6,6 +6,7 @@
 #include "SrvManager.h"
 #include "time/Time.h"
 
+namespace Bonjin {
 
 Particle::Particle() :BaseObject() {
 
@@ -50,7 +51,6 @@ void Particle::Update(Camera* camera) {
 
 		// 時間を進める
 		particles_[index].currentTime += kDeltaTime;
-
 
 		// 寿命判定
 		if (particles_[index].currentTime >= particles_[index].lifeTime) {
@@ -174,8 +174,6 @@ uint32_t Particle::GetActiveCount() const {
 void Particle::DrawImGui()
 {
 
-
-
 }
 
 void Particle::SetupResources() {
@@ -200,3 +198,5 @@ void Particle::SetupResources() {
 	);
 	srvhandleGPU_ = SrvManager::GetInstance()->GetGPUHandle(srvIndex_);
 }
+
+} // namespace Bonjin

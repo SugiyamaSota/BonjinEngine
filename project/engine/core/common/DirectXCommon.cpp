@@ -14,6 +14,8 @@
 #include "time/Time.h"
 #include "Camera.h"
 
+namespace Bonjin {
+
 std::unique_ptr<DirectXCommon> DirectXCommon::instance_;
 
 DirectXCommon* DirectXCommon::GetInstance() {
@@ -68,7 +70,6 @@ void DirectXCommon::Initialize() {
 	tempRenderTexture_->GetResource()->SetName(L"tempRenderTexture_");
 	postEffectTexture_->GetResource()->SetName(L"postEffectTexture_");
 #endif
-
 
 	pso = std::make_unique<PSOManager>();
 
@@ -650,7 +651,6 @@ void DirectXCommon::CreateSwapChain() {
 	swapChainResources_[1]->SetName(L"swapChainResources_[1]");
 #endif
 
-
 	//ディスクリプタヒープの生成
 	//ディスクリプタサイズを取得する
 	descriptorSizeSRV_ = device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
@@ -711,3 +711,5 @@ void DirectXCommon::UpdateFixFPS()
 
 	reference_ = std::chrono::steady_clock::now();
 }
+
+} // namespace Bonjin

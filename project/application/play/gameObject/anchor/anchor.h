@@ -4,10 +4,10 @@
 
 class Player;
 
-class Anchor : public Bonjin::GameObject {
+class Anchor : public GameObject {
 public:
     // コンストラクタ
-	Anchor(const Vector3& position, const Vector3& velocity, MapChipField* mapChipField, Player* player, Camera* camera);
+	Anchor(const Bonjin::Vector3& position, const Bonjin::Vector3& velocity, MapChipField* mapChipField, Player* player, Bonjin::Camera* camera);
 	// デストラクタ
 	~Anchor() = default;
 
@@ -26,11 +26,11 @@ public:
 	void SetInstantResolved(bool flag) { isInstantResolved_ = flag; }
 
 	// 衝突コールバックのオーバーライド
-	void OnCollision(Bonjin::Collider* other) override;
+	void OnCollision(Collider* other) override;
 	void OnCollision();
 
 	// 敵に当たった位置を受け取る (当たっていなければ false)。1回読んだら消える
-	bool ConsumeEnemyHit(Vector3& outPosition) {
+	bool ConsumeEnemyHit(Bonjin::Vector3& outPosition) {
 		if (!hasEnemyHit_) {
 			return false;
 		}
@@ -42,7 +42,7 @@ public:
 private:
 	// 親プレイヤーへの参照
 	Player* player_ = nullptr;
-	std::unique_ptr<Object3D> anchorModel_;
+	std::unique_ptr<Bonjin::Object3D> anchorModel_;
 
 	// 当たり判定サイズ
 	static inline const float kWidth = 1.0f;
@@ -57,7 +57,7 @@ private:
 	};
 
 	// 角の座標を取得するヘルパーメソッド
-	Vector3 CornerPosition(const Vector3& center, Corner corner);
+	Bonjin::Vector3 CornerPosition(const Bonjin::Vector3& center, Corner corner);
 
 	// 待機状態
 	bool isStandBy = false;
@@ -65,5 +65,5 @@ private:
 
 	// 敵に当たったときの記録 (ヒットエフェクトは BattleController が出す)
 	bool hasEnemyHit_ = false;
-	Vector3 enemyHitPosition_{};
+	Bonjin::Vector3 enemyHitPosition_{};
 };

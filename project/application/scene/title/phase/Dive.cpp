@@ -5,7 +5,9 @@
 
 #include <algorithm>
 
-namespace Bonjin::TitlePhase {
+using namespace Bonjin;
+
+namespace TitlePhase {
 
 Dive::Dive(const std::string& targetSceneType)
 	: targetSceneType_(targetSceneType), timer_(0.0f) {

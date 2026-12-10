@@ -6,6 +6,8 @@
 #include <string>
 #include <vector>
 
+namespace Bonjin {
+
 template <typename tValue>
 struct Keyframe {
 	float time;
@@ -40,3 +42,5 @@ public:
 
 	static Quaternion CalculateValue(const std::vector<KeyframeQuaternion>& keyframes, float time);
 };
+
+} // namespace Bonjin

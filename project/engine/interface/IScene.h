@@ -6,10 +6,10 @@
 #include <memory>
 #include <vector>
 
-class BaseObject;
-
 namespace Bonjin
 {
+	class BaseObject;
+
 	// シーンの種類を識別するための型エイリアス
 	using SceneType = std::string;
 

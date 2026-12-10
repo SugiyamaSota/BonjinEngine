@@ -14,7 +14,9 @@
 #include "imgui.h"
 #endif
 
-namespace Bonjin::GamePhase {
+using namespace Bonjin;
+
+namespace GamePhase {
 
 /// <summary>
 /// ハイライト演出の段階を1フレーム進めた結果

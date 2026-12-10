@@ -23,8 +23,8 @@ struct EnemySpawnData {
 
 struct StageHighlightData {
 	std::string name;
-	Vector3 startWorldPos = { 0.0f, 0.0f, 0.0f };
-	Vector3 panDirection = { 0.0f, 0.0f, 0.0f };
+	Bonjin::Vector3 startWorldPos = { 0.0f, 0.0f, 0.0f };
+	Bonjin::Vector3 panDirection = { 0.0f, 0.0f, 0.0f };
 	float displayDuration = 2.0f;
 };
 
@@ -35,7 +35,7 @@ struct DecorationLayerData {
 	std::string texture = "resources/textures/block_metal.png";
 	float z = 2.0f;                               // 奥(+Z)へずらす量
 	float scale = 1.0f;                           // ブロックの大きさの倍率
-	Vector4 color = { 1.0f, 1.0f, 1.0f, 1.0f };   // 色 (暗くすると奥にある感じが出る)
+	Bonjin::Vector4 color = { 1.0f, 1.0f, 1.0f, 1.0f };   // 色 (暗くすると奥にある感じが出る)
 	int padding = 0;                              // マップの外側へ広げるマス数 (cells の[0][0]はマップの(-padding,-padding))
 	std::vector<std::vector<bool>> cells;         // [行][列] ブロックを置くマス
 };
@@ -52,12 +52,12 @@ private:
 
 	MapChipData mapChipData_;
 	std::vector<EnemySpawnData> enemySpawns_;
-	Vector2 playerSpawn_ = { 2.0f, 1.0f };
+	Bonjin::Vector2 playerSpawn_ = { 2.0f, 1.0f };
 	std::vector<StageHighlightData> highlights_;
 	std::vector<DecorationLayerData> decorations_;
 
 	bool hasGoal_ = false;
-	Vector3 goalPosition_ = { 0.0f, 0.0f, 0.0f };
+	Bonjin::Vector3 goalPosition_ = { 0.0f, 0.0f, 0.0f };
 
 	// マップチップを読み終えた後の共通処理 (行の長さ揃え・ゴール位置の計算)
 	void FinalizeMapChipData();
@@ -103,18 +103,18 @@ public:
 
 	//ゲッター
 	MapChipType GetMapChipTypeByIndex(uint32_t xIndex, uint32_t yIndex) const;
-	Vector3 GetMapChipPosition(float x, float y) const;
-	Vector3 GetMapChipPositionByIndex(uint32_t xIndex, uint32_t yIndex) const;
+	Bonjin::Vector3 GetMapChipPosition(float x, float y) const;
+	Bonjin::Vector3 GetMapChipPositionByIndex(uint32_t xIndex, uint32_t yIndex) const;
 	uint32_t GetNumBlockVirtical() const { return numBlockVertical_; };
 	uint32_t GetNumBlockHorizontal() const { return numBlockHorizontal_; };
-	IndexSet GetMapChipIndexSetByPosition(const Vector3& position) const;
+	IndexSet GetMapChipIndexSetByPosition(const Bonjin::Vector3& position) const;
 	Rect GetRectByIndex(uint32_t xIndex, uint32_t yIndex) const;
 	IndexSet GetMapChipIndexSetByCenter() const;
 
 	const std::vector<EnemySpawnData>& GetEnemySpawns() const { return enemySpawns_; }
 	const std::vector<StageHighlightData>& GetHighlights() const { return highlights_; }
 	const std::vector<DecorationLayerData>& GetDecorations() const { return decorations_; }
-	const Vector2& GetPlayerSpawn() const { return playerSpawn_; }
+	const Bonjin::Vector2& GetPlayerSpawn() const { return playerSpawn_; }
 	bool HasGoal() const { return hasGoal_; }
-	const Vector3& GetGoalPosition() const { return goalPosition_; }
+	const Bonjin::Vector3& GetGoalPosition() const { return goalPosition_; }
 };

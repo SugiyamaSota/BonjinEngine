@@ -1,6 +1,8 @@
 #pragma once
 #include "BaseObject.h" 
 
+namespace Bonjin {
+
 class SkyBox : public BaseObject
 {
 public:
@@ -35,3 +37,5 @@ private:
     Matrix4x4 projectionMatrix_;
     Matrix4x4 viewProjectionMatrix_;
 };
+
+} // namespace Bonjin

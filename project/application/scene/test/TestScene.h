@@ -11,77 +11,72 @@
 #include "TextSprite.h"
 #include "GpuParticleManager.h"
 
-namespace Bonjin
+enum class TestPhase {
+	kStart,
+	kPlay,
+	kGoal,
+};
+
+class TestScene : public Bonjin::LegacyBaseScene<TestPhase>
 {
+public:
+	// --- オーバーライド関数 --- 
+	virtual ~TestScene() = default;
 
-	enum class TestPhase {
-		kStart,
-		kPlay,
-		kGoal,
-	};
+	void Initialize(Bonjin::Camera* camera) override;
 
-	class TestScene : public LegacyBaseScene<TestPhase>
-	{
-	public:
-		// --- オーバーライド関数 --- 
-		virtual ~TestScene() = default;
+	void Unload()override;
 
-		void Initialize(Camera* camera) override;
+	void Update(float deltaTime) override;
 
-		void Unload()override;
+	void Draw() override;
 
-		void Update(float deltaTime) override;
+	Bonjin::SceneType GetNextScene() const override;
 
-		void Draw() override;
+	void DrawSceneImGui() override;
 
-		SceneType GetNextScene() const override;
+	const char* GetScenename()const override {
+		return "TestScene";
+	}
 
-		void DrawSceneImGui() override;
+private:
+	// --- ゲーム固有の変数 ---
+	// テストモデルspher
+	std::unique_ptr<Bonjin::Object3D> testModel_ = nullptr;
 
-		const char* GetScenename()const override {
-			return "TestScene";
-		}
+	// 
+	std::unique_ptr<Bonjin::SkyBox> testSkyBox_ = nullptr;
 
-	private:
-		// --- ゲーム固有の変数 ---
-		// テストモデルspher
-		std::unique_ptr<Object3D> testModel_ = nullptr;
+	// テストモデルcube
+	std::unique_ptr<Bonjin::Object3D> testCube_ = nullptr;
+	Bonjin::Animation cubeAnimation_{};
+	Bonjin::Skeleton cubeSkeleton_{};
+	std::unique_ptr<Bonjin::SkeletonDebugRenderer> skeletonDebugRenderer_ = nullptr;
+	Bonjin::Matrix4x4 animatedModelWorldMatrix_{};
+	float animationTime_ = 0.0f;
 
-		// 
-		std::unique_ptr<SkyBox> testSkyBox_ = nullptr;
+	std::unique_ptr<Bonjin::Sprite> testSprite_ = nullptr;
 
-		// テストモデルcube
-		std::unique_ptr<Object3D> testCube_ = nullptr;
-		Animation cubeAnimation_{};
-		Skeleton cubeSkeleton_{};
-		std::unique_ptr<SkeletonDebugRenderer> skeletonDebugRenderer_ = nullptr;
-		Matrix4x4 animatedModelWorldMatrix_{};
-		float animationTime_ = 0.0f;
+	Bonjin::ParticleManager* pm = nullptr;
+	Bonjin::ParticleConfig ringEffect;
 
-		std::unique_ptr<Sprite> testSprite_ = nullptr;
+	std::unique_ptr<Bonjin::TextSprite> testTextSprite_ = nullptr;
+	char textBuffer_[256] = {};
 
-		ParticleManager* pm = nullptr;
-		ParticleConfig ringEffect;
+private:	// デバッグ用ポストエフェクト変数
+	float damageTimer_ = 0.0f;
+	bool isLowHP_ = false;
+	bool isPaused_ = false;
+	bool isManualPostEffect_ = false;
 
-		std::unique_ptr<TextSprite> testTextSprite_ = nullptr;
-		char textBuffer_[256] = {};
+	// デジタルディゾルブ検証用
+	bool isDigitalDissolveActive_ = false;
+	bool isDigitalDissolveAuto_ = false;
+	float digitalTransitionTimer_ = -1.0f; // ワンショット遷移タイマー
+	float digitalDissolveThreshold_ = 0.5f;
+	float digitalDissolveEdgeWidth_ = Bonjin::kTransitionDissolveEdgeWidth;
+	Bonjin::Vector3 digitalDissolveEdgeColor_ = Bonjin::kTransitionEdgeColor; // 電子ネオンシアン
 
-
-	private:	// デバッグ用ポストエフェクト変数
-		float damageTimer_ = 0.0f;
-		bool isLowHP_ = false;
-		bool isPaused_ = false;
-		bool isManualPostEffect_ = false;
-
-		// デジタルディゾルブ検証用
-		bool isDigitalDissolveActive_ = false;
-		bool isDigitalDissolveAuto_ = false;
-		float digitalTransitionTimer_ = -1.0f; // ワンショット遷移タイマー
-		float digitalDissolveThreshold_ = 0.5f;
-		float digitalDissolveEdgeWidth_ = kTransitionDissolveEdgeWidth;
-		Vector3 digitalDissolveEdgeColor_ = kTransitionEdgeColor; // 電子ネオンシアン
-
-	private:
-		// --- ゲーム固有の関数 ---
-	};
-}
+private:
+	// --- ゲーム固有の関数 ---
+};

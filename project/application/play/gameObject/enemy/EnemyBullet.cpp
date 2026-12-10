@@ -28,7 +28,7 @@ EnemyBullet::EnemyBullet(const Vector3& position, const Vector3& velocity, Camer
 	worldTransform_.scale = { 0.3f, 0.3f, 0.3f };
 }
 
-void EnemyBullet::OnCollision(Bonjin::Collider* other) {
+void EnemyBullet::OnCollision(Collider* other) {
 	if (other->GetCategoryAttr() == kAttributePlayer) {
 		Player* player = static_cast<Player*>(other->GetOwner());
 		if (!player->GetIsInvincible()) {

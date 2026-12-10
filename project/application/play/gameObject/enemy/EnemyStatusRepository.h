@@ -3,8 +3,6 @@
 #include <string>
 #include <unordered_map>
 
-namespace Bonjin {
-
 /// <summary>
 /// 敵の種類ごとのステータスを JSON から読み込んで持っておくクラス
 /// JSON の "default" に全種類共通の値を書き、種類ごとには違う値だけを書く
@@ -40,5 +38,3 @@ private:
 	std::unordered_map<std::string, EnemyStatus> statusTable_;
 	std::unordered_map<std::string, NoGravityEnemyStatus> noGravityStatusTable_;
 };
-
-}

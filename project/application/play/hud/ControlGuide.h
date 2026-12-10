@@ -8,8 +8,6 @@
 
 class Player;
 
-namespace Bonjin {
-
 /// <summary>
 /// 画面右下に表示する操作説明パネル
 /// ・最後に触った入力デバイス (キーボード / ゲームパッド) に合わせて表記を自動で切り替える
@@ -47,23 +45,23 @@ private:
 		std::vector<int> buttons; // 押下判定に使うXINPUTボタン
 		int stickAxis = 0;        // 0:なし 1:左右 2:上下 (スティックでの押下判定)
 
-		std::unique_ptr<Sprite> keycap;
-		std::unique_ptr<TextSprite> keyText;
-		std::unique_ptr<TextSprite> actionText;
+		std::unique_ptr<Bonjin::Sprite> keycap;
+		std::unique_ptr<Bonjin::TextSprite> keyText;
+		std::unique_ptr<Bonjin::TextSprite> actionText;
 		float glow = 0.0f;        // 押下時の光 (0~1)
 	};
 
 	std::vector<Row> rows_;
-	std::unique_ptr<Sprite> panelSprite_;
-	std::unique_ptr<Sprite> accentSprite_;
-	std::unique_ptr<TextSprite> titleText_;
-	std::unique_ptr<TextSprite> deviceText_;
-	std::unique_ptr<TextSprite> hintText_;
+	std::unique_ptr<Bonjin::Sprite> panelSprite_;
+	std::unique_ptr<Bonjin::Sprite> accentSprite_;
+	std::unique_ptr<Bonjin::TextSprite> titleText_;
+	std::unique_ptr<Bonjin::TextSprite> deviceText_;
+	std::unique_ptr<Bonjin::TextSprite> hintText_;
 
 	// --- 2段ジャンプの状態表示 ---
 	int doubleJumpRowIndex_ = -1;
-	std::unique_ptr<Sprite> doubleJumpBadgeBg_;     // バッジの背景
-	std::unique_ptr<TextSprite> doubleJumpBadge_;   // 「使える」/「使えない」
+	std::unique_ptr<Bonjin::Sprite> doubleJumpBadgeBg_;     // バッジの背景
+	std::unique_ptr<Bonjin::TextSprite> doubleJumpBadge_;   // 「使える」/「使えない」
 	int appliedDoubleJumpState_ = -1;               // テキスト再生成の判定用 (0:使えない 1:使える)
 	bool prevCanAirJump_ = true;
 	float doubleJumpRecoverPop_ = 0.0f;             // 回復した瞬間のポップ
@@ -78,7 +76,7 @@ private:
 	float openRate_ = 1.0f; // 開閉アニメーション (0:閉 1:開)
 
 	// 配置・外観パラメータ
-	Vector2 margin_ = { 20.0f, 20.0f }; // 画面右下からの余白
+	Bonjin::Vector2 margin_ = { 20.0f, 20.0f }; // 画面右下からの余白
 	float panelWidth_ = 340.0f;
 	float rowHeight_ = 28.0f;
 	float headerHeight_ = 34.0f;
@@ -94,7 +92,5 @@ private:
 	bool IsJumpTriggered() const;
 	void UpdateDoubleJumpState(const Player* player, float deltaTime);
 	void ApplyDoubleJumpTexts(bool canAirJump);
-	Vector2 GetPanelSize() const;
+	Bonjin::Vector2 GetPanelSize() const;
 };
-
-}

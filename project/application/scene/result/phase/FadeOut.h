@@ -2,7 +2,7 @@
 
 #include "IResultPhase.h"
 
-namespace Bonjin::ResultPhase {
+namespace ResultPhase {
 
 /// <summary>
 /// タイトルへの遷移待ちフェーズ

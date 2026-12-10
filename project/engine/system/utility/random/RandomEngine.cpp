@@ -2,6 +2,8 @@
 #include <limits>
 #include <algorithm>
 
+namespace Bonjin {
+
 RandomEngine* RandomEngine::GetInstance() {
     static RandomEngine instance;
     return &instance;
@@ -13,7 +15,6 @@ RandomEngine::RandomEngine() {
     engine_ = std::mt19937(seed_gen());
 }
 
-
 Vector3 RandomEngine::RandVector3(const Vector3& range) {
     // 各軸に対して RandFloat を呼び出す
     Vector3 result = {
@@ -23,3 +24,5 @@ Vector3 RandomEngine::RandVector3(const Vector3& range) {
     };
     return result;
 }
+
+} // namespace Bonjin

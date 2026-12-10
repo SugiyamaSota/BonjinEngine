@@ -3,6 +3,8 @@
 #include <wrl/client.h>
 #include <vector>
 
+namespace Bonjin {
+
 class RootSignatureBuilder {
 public:
     RootSignatureBuilder();
@@ -25,3 +27,5 @@ private:
     std::vector<D3D12_DESCRIPTOR_RANGE> descriptorRanges_; // ディスクリプタテーブルで使用されるレンジ
     D3D12_ROOT_SIGNATURE_FLAGS flags_;
 };
+
+} // namespace Bonjin

@@ -9,6 +9,8 @@
 #include "vector.h"
 #include "Convert.h"
 
+namespace Bonjin {
+
 Animation AnimationBuilder::LoadAnimationFile(const std::string& directoryPath, const std::string& filename) {
 	Animation animation;
 	Assimp::Importer importer;
@@ -88,3 +90,5 @@ Quaternion AnimationBuilder::CalculateValue(const std::vector<KeyframeQuaternion
 
 	return keyframes.back().value;
 }
+
+} // namespace Bonjin

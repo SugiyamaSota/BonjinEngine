@@ -4,6 +4,8 @@
 #include"Struct.h"
 #include"Matrix.h"
 
+namespace Bonjin {
+
 Matrix4x4 MakeTranslateMatrix(const Vector3& translate) {
 	Matrix4x4 result = MakeIdentity4x4();
 	result.m[3][0] = translate.x;
@@ -208,3 +210,5 @@ Quaternion Slerp(const Quaternion& start, const Quaternion& end, float t) {
 	result.w = scale0 * start.w + scale1 * to.w;
 	return result;
 }
+
+} // namespace Bonjin

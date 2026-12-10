@@ -4,7 +4,9 @@
 
 #include "SceneManager.h"
 
-namespace Bonjin::ResultPhase {
+using namespace Bonjin;
+
+namespace ResultPhase {
 
 void FadeIn::Update(ResultScene* scene, float deltaTime) {
 	(void)deltaTime;

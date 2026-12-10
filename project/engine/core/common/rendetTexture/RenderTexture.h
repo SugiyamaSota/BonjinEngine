@@ -5,6 +5,8 @@
 
 #include "math/Struct.h"
 
+namespace Bonjin {
+
 class RenderTexture
 {
 public:
@@ -32,7 +34,6 @@ public:
 	uint32_t GetSrvIndex() const { return renderTextureSrvIndex_; }
 	D3D12_CPU_DESCRIPTOR_HANDLE GetRtvHandle() const { return rtvHandle_; }
 
-
 private:
 
 	//Vector4 clearColor_ = { 1.0f, 0.0f, 0.0f, 1.0f };
@@ -48,3 +49,5 @@ private:
 		ID3D12Device* device, uint32_t width, uint32_t height, DXGI_FORMAT format, const Vector4& clearColor);
 
 };
+
+} // namespace Bonjin

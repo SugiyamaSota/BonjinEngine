@@ -2,7 +2,7 @@
 #include <algorithm>
 #include "../graphics/3d/object/BaseObject.h"
 
-using namespace Bonjin;
+namespace Bonjin {
 
 IScene::~IScene() {
 	for (BaseObject* obj : sceneObjects_) {
@@ -41,3 +41,5 @@ void IScene::DrawImGui() {
 	ImGui::End();
 #endif
 }
+
+} // namespace Bonjin

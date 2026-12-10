@@ -7,6 +7,8 @@
 #include "Skeleton.h"
 #include "LineBuffer.h"
 
+namespace Bonjin {
+
 class Camera;
 
 class SkeletonDebugRenderer {
@@ -33,3 +35,5 @@ private:
 	uint32_t vertexCount_ = 0;
 	Vector4 color_{ 0.1f, 1.0f, 0.2f, 1.0f };
 };
+
+} // namespace Bonjin

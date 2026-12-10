@@ -5,8 +5,6 @@
 #include "vector.h"
 #include <memory>
 
-namespace Bonjin {
-
 class BattleController;
 
 namespace GamePhase {
@@ -37,9 +35,7 @@ private:
 
 	std::unique_ptr<IHighlightStep> step_;
 	float timer_ = 0.0f; // 今の段階に入ってからの経過時間
-	DissolveMode dissolveMode_ = DissolveMode::kRightToLeft;
+	Bonjin::DissolveMode dissolveMode_ = Bonjin::DissolveMode::kRightToLeft;
 };
-
-}
 
 }

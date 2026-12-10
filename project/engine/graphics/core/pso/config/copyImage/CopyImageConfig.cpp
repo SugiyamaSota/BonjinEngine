@@ -3,6 +3,8 @@
 #include "rootSignatureBuilder/RootSignatureBuilder.h"
 #include "../PipelineConfigHelper.h"
 
+namespace Bonjin {
+
 using namespace PipelineConfigHelper;
 
 CopyImageConfig::CopyImageConfig(const wchar_t* psPath) : psPath_(psPath) {}
@@ -52,3 +54,5 @@ void CopyImageConfig::CustomSetupPSO(
 	// ⭐ 全画面描画のため、カリングを完全に無効化 (引数のcullModeを無視してNONEにする)
 	psoBuilder.SetRasterizerState(MakeRasterizerDesc(fillMode, D3D12_CULL_MODE_NONE));
 }
+
+} // namespace Bonjin

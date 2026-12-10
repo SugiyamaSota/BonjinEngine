@@ -3,6 +3,8 @@
 #include <d3d12.h>
 #include <stdint.h>
 
+namespace Bonjin {
+
 class DepthStencil
 {
 public:
@@ -43,3 +45,5 @@ private:
 		ID3D12Device* device, int32_t width, int32_t height);
 
 };
+
+} // namespace Bonjin

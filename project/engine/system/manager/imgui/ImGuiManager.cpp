@@ -7,6 +7,8 @@
 #include "../../externals/imgui/imgui_internal.h"
 #endif
 
+namespace Bonjin {
+
 ImGuiManager* ImGuiManager::GetInstance() {
 	static ImGuiManager instance;
 	return &instance;
@@ -14,7 +16,6 @@ ImGuiManager* ImGuiManager::GetInstance() {
 
 ImGuiManager::ImGuiManager() {
 }
-
 
 ImGuiManager::~ImGuiManager() {
 
@@ -121,3 +122,5 @@ void ImGuiManager::Finalize() {
 	// シングルトンインスタンスをnullptrに戻す
 #endif
 }
+
+} // namespace Bonjin

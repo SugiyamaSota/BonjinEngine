@@ -1,5 +1,6 @@
 #pragma once
 
+namespace Bonjin {
 
 ///// 前方宣言 /////
 struct Vector3;
@@ -80,3 +81,5 @@ WorldTransform InitializeWorldTransform();
 
 // マテリアルの初期化
 Material InitializeMaterial();
+
+} // namespace Bonjin

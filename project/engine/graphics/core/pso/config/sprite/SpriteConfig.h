@@ -1,6 +1,8 @@
 #pragma once
 #include "../IPipelineConfig.h"
 
+namespace Bonjin {
+
 class SpriteConfig : public IPipelineConfig {
 public:
 	const wchar_t* GetShaderPath(ShaderStage stage) const override;
@@ -14,3 +16,5 @@ public:
 		D3D12_FILL_MODE fillMode,
 		D3D12_CULL_MODE cullMode) override;
 };
+
+} // namespace Bonjin

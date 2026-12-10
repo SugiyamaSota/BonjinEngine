@@ -1,8 +1,6 @@
 #pragma once
 #include "DemoPlayerController.h"
 
-namespace Bonjin {
-
 /// <summary>
 /// 勝手にループするデモ (展示用)
 /// デモモードの間は「タイトル → 一定時間で自動でゲームへ → プレイヤーが自動でゴールまで進む → クリア演出 → タイトル」をくり返す
@@ -54,5 +52,3 @@ private:
 	float playTimer_ = 0.0f;
 	bool isGiveUpRequested_ = false;
 };
-
-}

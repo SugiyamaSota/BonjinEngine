@@ -6,7 +6,7 @@
 #include "DirectXCommon.h"
 #include "../../externals/imgui/imgui.h"
 
-using namespace Bonjin;
+namespace Bonjin {
 
 void ImGuiEditorWindows::DrawSystemSettings(SceneManager* sceneManager) {
 #ifdef USE_IMGUI
@@ -241,3 +241,5 @@ void ImGuiEditorWindows::DrawHierarchy(IScene* currentScene) {
 	ImGui::End();
 #endif
 }
+
+} // namespace Bonjin

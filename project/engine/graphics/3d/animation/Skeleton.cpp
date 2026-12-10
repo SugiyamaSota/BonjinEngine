@@ -5,6 +5,12 @@
 #include "Convert.h"
 #include "Matrix.h"
 
+#include "SrvManager.h"
+#include "function/function.h"
+#include <algorithm>
+
+namespace Bonjin {
+
 Skeleton SkeletonBuilder::CreateSkeleton(const Node& rootNode) {
 	Skeleton skeleton;
 	skeleton.root = CreateJoint(rootNode, std::nullopt, skeleton.joints);
@@ -81,10 +87,6 @@ int32_t SkeletonBuilder::CreateJoint(
 	return joint.index;
 }
 
-#include "SrvManager.h"
-#include "function/function.h"
-#include <algorithm>
-
 SkinCluster SkeletonBuilder::CreateSkinCluster(
 	ID3D12Device* device,
 	const Skeleton& skeleton,
@@ -155,3 +157,5 @@ void SkeletonBuilder::Update(
 			Transpose(Inverse(skinCluster.mappedPalette[jointIndex].skeletonSpaceMatrix));
 	}
 }
+
+} // namespace Bonjin

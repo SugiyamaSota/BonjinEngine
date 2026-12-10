@@ -7,52 +7,47 @@
 
 #include <memory>
 
-namespace Bonjin
+class TitleScene : public Bonjin::BaseScene<TitleScene>
 {
+public:
+    virtual ~TitleScene() = default;
 
-    class TitleScene : public BaseScene<TitleScene>
+    void Initialize(Bonjin::Camera* camera) override;
+
+    void Unload() override;
+
+    void Update(float deltaTime) override;
+
+    void Draw() override;
+    void DrawImGui() override;
+
+    Bonjin::SceneType GetNextScene() const override;
+
+    const char* GetScenename() const override
     {
-    public:
-        virtual ~TitleScene() = default;
+        return "TitleScene";
+    }
 
-        void Initialize(Camera* camera) override;
+    Bonjin::TransitionType GetTransitionOutType() const override { return Bonjin::TransitionType::kCRTShutDown; }
+    float GetTransitionOutDuration() const override { return 0.24f; }
+    float GetTransitionWaitDuration() const override { return 0.50f; } // パチンコ風の息を呑む静寂のタメ（ブラックアウト）
+    Bonjin::DissolveMode GetTransitionDissolveMode() const override { return Bonjin::DissolveMode::kRandom; }
 
-        void Unload() override;
+    // --- フェーズから参照するアクセサ ---
+    TitleWorld* GetWorld() const { return world_.get(); }
+    TitleUI* GetUI() const { return ui_.get(); }
+    Bonjin::Camera* GetCamera() const { return camera_; }
+    uint32_t GetShutdownSEId() const { return shutdownSEId; }
 
-        void Update(float deltaTime) override;
+private:
+    // --- 3D背景ワールド ---
+    std::unique_ptr<TitleWorld> world_ = nullptr;
 
-        void Draw() override;
-        void DrawImGui() override;
+    // --- 2D UI / HUD ---
+    std::unique_ptr<TitleUI> ui_ = nullptr;
 
-        SceneType GetNextScene() const override;
+    // --- タイマー ---
+    float timer_ = 0.0f;
 
-        const char* GetScenename() const override
-        {
-            return "TitleScene";
-        }
-
-        TransitionType GetTransitionOutType() const override { return TransitionType::kCRTShutDown; }
-        float GetTransitionOutDuration() const override { return 0.24f; }
-        float GetTransitionWaitDuration() const override { return 0.50f; } // パチンコ風の息を呑む静寂のタメ（ブラックアウト）
-        DissolveMode GetTransitionDissolveMode() const override { return DissolveMode::kRandom; }
-
-        // --- フェーズから参照するアクセサ ---
-        TitleWorld* GetWorld() const { return world_.get(); }
-        TitleUI* GetUI() const { return ui_.get(); }
-        Camera* GetCamera() const { return camera_; }
-        uint32_t GetShutdownSEId() const { return shutdownSEId; }
-
-    private:
-        // --- 3D背景ワールド ---
-        std::unique_ptr<TitleWorld> world_ = nullptr;
-
-        // --- 2D UI / HUD ---
-        std::unique_ptr<TitleUI> ui_ = nullptr;
-
-        // --- タイマー ---
-        float timer_ = 0.0f;
-
-        uint32_t shutdownSEId = 0;
-    };
-
-}
+    uint32_t shutdownSEId = 0;
+};

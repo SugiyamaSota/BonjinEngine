@@ -4,6 +4,8 @@
 #include <xaudio2.h>
 #include "SoundData.h"
 
+namespace Bonjin {
+
 /// <summary>
 /// SE（効果音）専用プレイヤー
 /// 多重再生（ボイスプール）に対応し、同一音や複数音の重奏を実現
@@ -83,3 +85,5 @@ private:
     uint64_t nextPlayTimestamp_ = 1;
     bool isInitialized_ = false;
 };
+
+} // namespace Bonjin

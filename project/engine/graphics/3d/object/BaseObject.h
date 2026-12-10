@@ -6,8 +6,8 @@
 #include "RenderTypes.h"
 
 namespace Bonjin {
-	class IScene;
-}
+
+class IScene;
 
 class BaseObject {
 public:
@@ -87,5 +87,7 @@ protected:
 	PrimitiveType primitiveType_ = PrimitiveType::kObject3D;
 
 	std::string name_ = "Object3D";
-	Bonjin::IScene* parentScene_ = nullptr;
+	IScene* parentScene_ = nullptr;
 };
+
+} // namespace Bonjin

@@ -3,6 +3,8 @@
 #include "windows/WinApp.h"
 #include "SrvManager.h"
 
+namespace Bonjin {
+
 RenderTexture::RenderTexture(ID3D12Device* device, D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle)
 	: rtvHandle_(rtvHandle)
 {
@@ -86,3 +88,5 @@ Microsoft::WRL::ComPtr<ID3D12Resource> RenderTexture::CreateRenderTextureResourc
 
 	return resource;
 }
+
+} // namespace Bonjin

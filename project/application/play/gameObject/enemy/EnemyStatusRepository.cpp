@@ -5,8 +5,6 @@
 
 #include "../../../externals/nlohmann/json.hpp"
 
-namespace Bonjin {
-
 namespace {
 
 // JSON に書かれている項目だけを base に上書きしたものを返す
@@ -87,6 +85,4 @@ NoGravityEnemyStatus EnemyStatusRepository::GetNoGravityStatus(const std::string
 		return it->second;
 	}
 	return defaultNoGravityStatus_;
-}
-
 }

@@ -7,6 +7,8 @@
 
 #include"../math/Struct.h"
 
+namespace Bonjin {
+
 class RandomEngine
 {
 public:
@@ -66,3 +68,5 @@ private:
     std::mt19937 engine_;
 
 };
+
+} // namespace Bonjin

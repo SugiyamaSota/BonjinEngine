@@ -3,7 +3,7 @@
 #include "ITitlePhase.h"
 #include <string>
 
-namespace Bonjin::TitlePhase {
+namespace TitlePhase {
 
 /// <summary>
 /// ズーム＆激震シェイク突入ダイブフェーズ

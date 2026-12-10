@@ -11,6 +11,8 @@
 #include "../../externals/DirectXTex/d3dx12.h"
 #include "../../externals/DirectXTex/DirectXTex.h"
 
+namespace Bonjin {
+
 class TextureManager {
 public:
     /// --- インスタンス関連 ---
@@ -136,3 +138,5 @@ private:
     Microsoft::WRL::ComPtr<ID3D12Resource> UploadTextureDataInternal(
         ID3D12Resource* texture, const DirectX::ScratchImage& mipImages, ID3D12Device* device, ID3D12GraphicsCommandList* commandList);
 };
+
+} // namespace Bonjin

@@ -1,6 +1,8 @@
 #pragma once
 #include <d3d12.h>
 
+namespace Bonjin {
+
 /// <summary>
 /// PSO Config で毎回書いていたルートシグネチャ・PSO設定の部品を作るヘルパー
 /// </summary>
@@ -102,3 +104,5 @@ inline D3D12_RASTERIZER_DESC MakeRasterizerDesc(D3D12_FILL_MODE fillMode, D3D12_
 }
 
 }
+
+} // namespace Bonjin

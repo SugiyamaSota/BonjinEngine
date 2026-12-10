@@ -8,7 +8,7 @@
 #include <algorithm>
 #include <string>
 
-namespace Bonjin {
+using namespace Bonjin;
 
 void NoGravityEnemy::Initialize(Object3D* model, Camera* camera, const Vector3& position) {
 	GameObjectInitConfig config;
@@ -152,5 +152,3 @@ void NoGravityEnemy::DrawImGui(int index) {
 	(void)index;
 #endif
 }
-
-} // namespace Bonjin

@@ -5,7 +5,10 @@
 #include "SrvManager.h"
 #include "ImGuiEditorWindows.h"
 
-using namespace Bonjin;
+#include <chrono>
+#include <sstream>
+
+namespace Bonjin {
 
 SceneManager* SceneManager::GetInstance() {
 	static SceneManager instance;
@@ -128,9 +131,6 @@ void SceneManager::DrawImGui() {
 	currentScene_->DrawImGui();
 #endif
 }
-
-#include <chrono>
-#include <sstream>
 
 void SceneManager::ChangeScene(const SceneType& nextSceneType) {
 	if (transition_) {
@@ -428,3 +428,5 @@ void SceneManager::SetCRTShutDownProgress(float progress) {
 float SceneManager::GetCRTShutDownProgress() const {
 	return DirectXCommon::GetInstance()->GetCRTShutDownProgress();
 }
+
+} // namespace Bonjin

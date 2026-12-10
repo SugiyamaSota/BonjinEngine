@@ -7,6 +7,8 @@
 #include "../srv/SrvManager.h"
 #include "Particle.h"
 
+namespace Bonjin {
+
 class ParticleManager {
 public:
     static ParticleManager* GetInstance();
@@ -58,3 +60,5 @@ private:
     // グループ名をキーにしてパーティクルを管理
     std::map<std::string, std::unique_ptr<Particle>> particleGroups_;
 };
+
+} // namespace Bonjin

@@ -8,6 +8,8 @@
 #include "PSOManager.h"
 #include "function/function.h"
 
+namespace Bonjin {
+
 namespace {
 Vector4 GetJointPosition(const Joint& joint) {
 	return {
@@ -53,3 +55,5 @@ void SkeletonDebugRenderer::Draw() {
 
 	lineBuffer_.Draw(vertexCount_, BlendMode::kNone);
 }
+
+} // namespace Bonjin

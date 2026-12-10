@@ -10,7 +10,7 @@
 #include "ImGuiManager.h"
 #endif
 
-namespace Bonjin {
+using namespace Bonjin;
 
 HUD::HUD() = default;
 HUD::~HUD() = default;
@@ -216,6 +216,4 @@ void HUD::DrawImGui() {
 		ImGui::TreePop();
 	}
 #endif
-}
-
 }
