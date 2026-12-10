@@ -12,7 +12,7 @@
 #include "ImGuiManager.h"
 #endif
 
-namespace Bonjin {
+using namespace Bonjin;
 
 namespace {
 	const float kScreenWidth = static_cast<float>(WinApp::kClientWidth);
@@ -405,6 +405,4 @@ void ControlGuide::DrawImGui() {
 		ImGui::TreePop();
 	}
 #endif
-}
-
 }

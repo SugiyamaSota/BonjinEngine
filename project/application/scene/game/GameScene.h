@@ -3,15 +3,13 @@
 #include "../interface/BaseScene.h"
 #include "battle/BattleController.h"
 
-namespace Bonjin {
-
-class GameScene : public BaseScene<GameScene>
+class GameScene : public Bonjin::BaseScene<GameScene>
 	{
 	public:
 		// --- オーバーライド関数 --- 
 		virtual ~GameScene() = default;
 
-		void Initialize(Camera* camera) override;
+		void Initialize(Bonjin::Camera* camera) override;
 
 		void Unload() override;
 
@@ -19,7 +17,7 @@ class GameScene : public BaseScene<GameScene>
 
 		void Draw() override;
 
-		SceneType GetNextScene() const override;
+		Bonjin::SceneType GetNextScene() const override;
 
 		void DrawSceneImGui() override;
 
@@ -28,7 +26,7 @@ class GameScene : public BaseScene<GameScene>
 		}
 
 		// ハイライト演出などのため、入場演出はカスタム（GameScene側で制御）
-		TransitionType GetTransitionInType() const override { return TransitionType::kCustom; }
+		Bonjin::TransitionType GetTransitionInType() const override { return Bonjin::TransitionType::kCustom; }
 		bool HasCustomTransitionIn() const override { return true; }
 
 		// フェーズから参照するアクセサ
@@ -38,5 +36,3 @@ class GameScene : public BaseScene<GameScene>
 		// --- ゲーム固有の変数 ---
 		std::unique_ptr<BattleController> battleController_;
 	};
-
-}

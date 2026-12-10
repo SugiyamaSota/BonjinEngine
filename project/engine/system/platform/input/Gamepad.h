@@ -4,6 +4,8 @@
 #include <XInput.h>
 #include <cstdint>
 
+namespace Bonjin {
+
 class Gamepad {
 private:
     // GetInstance() の中でしか作れないようにするための鍵
@@ -59,3 +61,5 @@ public:
     // パッドの入力を無視するか (デモの自動操作用)
     void SetIgnoreInput(bool ignore);
 };
+
+} // namespace Bonjin

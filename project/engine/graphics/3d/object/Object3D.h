@@ -3,6 +3,8 @@
 #include "Skeleton.h"
 #include <optional>
 
+namespace Bonjin {
+
 class Object3D : public BaseObject
 {
 public:
@@ -56,3 +58,5 @@ private:
     std::optional<Skeleton> skeleton_;
     std::optional<SkinCluster> skinCluster_;
 };
+
+} // namespace Bonjin

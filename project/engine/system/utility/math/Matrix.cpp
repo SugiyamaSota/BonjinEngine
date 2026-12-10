@@ -2,6 +2,8 @@
 #include<math.h>
 #include"Struct.h"
 
+namespace Bonjin {
+
 Matrix4x4 Add(const  Matrix4x4& matrix1, const  Matrix4x4& matrix2) {
 	Matrix4x4 result = {};
 	for (int i = 0; i < 4; i++) {
@@ -103,3 +105,5 @@ Matrix4x4 MakeIdentity4x4() {
 	}
 	return result;
 }
+
+} // namespace Bonjin

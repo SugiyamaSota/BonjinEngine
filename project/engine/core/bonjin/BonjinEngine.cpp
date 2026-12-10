@@ -12,6 +12,8 @@
 #pragma comment(lib,"dxcompiler.lib")
 #pragma comment(lib,"Dbghelp.lib")
 
+namespace Bonjin {
+
 // 現在時刻を取得
 std::chrono::system_clock::time_point now = std::chrono::system_clock::now();
 // ログファイルの名前にコンマ何秒はいらないので、削って秒にする
@@ -83,3 +85,5 @@ void Bonjin::EndFrame() {
 void Bonjin::WaitGPU() {
 	DirectXCommon::GetInstance()->WaitAndResetCommandList();
 }
+
+} // namespace Bonjin

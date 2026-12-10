@@ -4,10 +4,9 @@
 #include "Struct.h"
 #include "LineBuffer.h"
 
-class Camera;
-class DirectXCommon;
-
 namespace Bonjin {
+	class Camera;
+	class DirectXCommon;
 
 /// <summary>
 /// アンカーの糸のテンション振動・ほつれ切断エフェクトを描画するクラス

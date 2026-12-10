@@ -57,7 +57,7 @@ void Anchor::Update() {
 	GameObject::Update();
 }
 
-void Anchor::OnCollision(Bonjin::Collider* other) {
+void Anchor::OnCollision(Collider* other) {
 	// 役目を終えたアンカー (即着弾で敵に当たった/外れた) はもう反応しない
 	if (IsDead()) {
 		return;

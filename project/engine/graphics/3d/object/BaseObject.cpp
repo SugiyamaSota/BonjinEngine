@@ -3,6 +3,8 @@
 #include "SceneManager.h"
 #include <cassert>
 
+namespace Bonjin {
+
 BaseObject::~BaseObject() {
 	ReleaseResources();
 	if (parentScene_) {
@@ -61,7 +63,6 @@ void BaseObject::SetModel(const std::string& modelKey) {
     LoadTextureIfNeeded(modelData_.material.textureFilepath); // ファイルモデル特有
 }
 
-
 void BaseObject::CreateModel(ModelBuilder::ModelType type, const std::string& textureFilepath) {
     modelData_ = ModelBuilder::CreateModel(type);
 
@@ -116,7 +117,6 @@ void BaseObject::CopyModelResourceFrom(const BaseObject& other, bool shareMateri
     // 固有リソース（WVP・カメラバッファ）のみ生成
     SetupResources();
 }
-
 
 void BaseObject::CreateVertexResource(const std::vector<VertexData>& vertices) {
     // 頂点バッファの生成
@@ -236,3 +236,5 @@ void BaseObject::DrawSpecularImGui(const char* nodeLabel) {
     (void)nodeLabel;
 #endif
 }
+
+} // namespace Bonjin

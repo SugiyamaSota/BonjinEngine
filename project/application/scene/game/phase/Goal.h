@@ -2,7 +2,7 @@
 
 #include "IGamePhase.h"
 
-namespace Bonjin::GamePhase {
+namespace GamePhase {
 
 /// <summary>
 /// ゴール後のクリア演出フェーズ

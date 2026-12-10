@@ -11,8 +11,6 @@
 
 class Player;
 
-namespace Bonjin {
-
 /// <summary>
 /// 敵の基底クラス
 /// 1フレームの流れ (状態遷移 -> 巡回/追跡 -> 弾 -> 移動 -> 向き -> モーション) はここで決め、
@@ -25,7 +23,7 @@ public:
     /// <summary>
     /// 初期化 (種類ごとの設定は派生クラスで決める)
     /// </summary>
-    virtual void Initialize(Object3D* model, Camera* camera, const Vector3& position) = 0;
+    virtual void Initialize(Bonjin::Object3D* model, Bonjin::Camera* camera, const Bonjin::Vector3& position) = 0;
 
     /// <summary>
     /// 更新 (流れは全ての敵で共通。派生クラスでは上書きしない)
@@ -66,7 +64,7 @@ public:
 
     const EnemyStatus& GetStatus() const { return status_; }
 
-    Vector3 GetWorldPosition() const { return worldTransform_.translate; }
+    Bonjin::Vector3 GetWorldPosition() const { return worldTransform_.translate; }
 
     virtual void DrawImGui(int index) = 0; // ImGui表示
 
@@ -85,7 +83,7 @@ protected:
     /// <summary>
     /// 共通の初期化 (派生クラスの Initialize から呼ぶ)
     /// </summary>
-    void Initialize(Object3D* model, Camera* camera, const Vector3& position, const GameObjectInitConfig& config) override;
+    void Initialize(Bonjin::Object3D* model, Bonjin::Camera* camera, const Bonjin::Vector3& position, const GameObjectInitConfig& config) override;
 
     // --- 敵の種類ごとに違う部分 (派生クラスで上書きする) ---
 
@@ -100,9 +98,9 @@ protected:
     // 追跡をやめて巡回に戻ったとき
     virtual void OnLoseChase() = 0;
     // ふだんの色 (ロックオンが外れたとき・リスポーンしたときもこの色に戻す)
-    virtual Vector4 GetBaseColor() const = 0;
+    virtual Bonjin::Vector4 GetBaseColor() const = 0;
     // 弾を撃つ前のチャージリングの色
-    virtual Vector4 GetChargeRingColor() const = 0;
+    virtual Bonjin::Vector4 GetChargeRingColor() const = 0;
 
     // --- 派生クラスから使う共通処理 ---
 
@@ -116,7 +114,7 @@ protected:
     void DrawStatusImGui();
 
     // 巡回を始めるときの速度 (向いている方へ moveSpeed で進む。moveSpeed が0なら止まったまま)
-    Vector3 MakePatrolVelocity() const;
+    Bonjin::Vector3 MakePatrolVelocity() const;
 
     // ステータス (JSON から読んだ値。ImGui で書き換えてもよい)
     EnemyStatus status_;
@@ -125,11 +123,11 @@ protected:
 
     Player* player_ = nullptr;
 
-    std::unique_ptr<DebugCircle3D> searchRangeCircle_;
+    std::unique_ptr<Bonjin::DebugCircle3D> searchRangeCircle_;
 
     bool isLockedOn_ = false;
     bool defeatEffectRequested_ = false;
-    Vector3 spawnPosition_{};
+    Bonjin::Vector3 spawnPosition_{};
     float respawnTimer_ = 0.0f;
 
     // 弾関連の共通メンバ
@@ -160,5 +158,3 @@ private:
     // モデルの向きを左右の向きに合わせる
     void TurningControl();
 };
-
-}

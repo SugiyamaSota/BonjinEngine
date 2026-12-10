@@ -1,6 +1,8 @@
 #pragma once
 #include <cstdint>
 
+namespace Bonjin {
+
 /// <summary>
 /// ポストエフェクトの種類（DirectXCommonから独立した型）
 /// </summary>
@@ -29,3 +31,5 @@ enum class DissolveMode : int32_t {
 	kLeftToRight = 3, // 左から右
 	kRightToLeft = 4, // 右から左
 };
+
+} // namespace Bonjin

@@ -6,6 +6,8 @@
 #include"math/vector.h"
 #include <cmath>
 
+namespace Bonjin {
+
 LightManager* LightManager::GetInstance() 
 {
 	static LightManager instance;
@@ -89,3 +91,5 @@ void LightManager::DrawImGui() {
 	}
 #endif
 }
+
+} // namespace Bonjin

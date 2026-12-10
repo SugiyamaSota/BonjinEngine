@@ -9,7 +9,7 @@
 #include "ImGuiManager.h"
 #endif
 
-namespace Bonjin {
+using namespace Bonjin;
 
 namespace {
 
@@ -408,5 +408,3 @@ void TutorialEditor::DrawImGui() {
 	}
 #endif
 }
-
-} // namespace Bonjin

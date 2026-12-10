@@ -5,6 +5,8 @@
 #include<stdint.h>
 #include<string>
 
+namespace Bonjin {
+
 std::wstring ConvertString(const std::string& str);
 
 std::string ConvertString(const std::wstring& str);
@@ -18,3 +20,4 @@ D3D12_GPU_DESCRIPTOR_HANDLE GetGPUDescriptorHandle(ID3D12DescriptorHeap* descrip
 
 Microsoft::WRL::ComPtr<ID3D12Resource> CreateBufferResource(ID3D12Device* device, size_t sizeInBytes);
 
+} // namespace Bonjin

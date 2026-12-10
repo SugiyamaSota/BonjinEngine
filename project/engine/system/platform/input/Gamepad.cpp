@@ -5,6 +5,8 @@
 
 #pragma comment(lib, "xinput.lib")
 
+namespace Bonjin {
+
 static std::unique_ptr<Gamepad> sGamepadInstance;
 
 Gamepad* Gamepad::GetInstance() {
@@ -96,3 +98,5 @@ void Gamepad::SetIgnoreInput(bool ignore) {
         }
     }
 }
+
+} // namespace Bonjin

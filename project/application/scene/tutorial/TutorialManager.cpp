@@ -15,7 +15,7 @@
 #include "ImGuiManager.h"
 #endif
 
-namespace Bonjin {
+using namespace Bonjin;
 
 TutorialManager::TutorialManager() = default;
 TutorialManager::~TutorialManager() = default;
@@ -497,5 +497,3 @@ void TutorialManager::DrawImGui() {
 	}
 #endif
 }
-
-} // namespace Bonjin

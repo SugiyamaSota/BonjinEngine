@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-class Camera;
+namespace Bonjin { class Camera; }
 class MapChipField;
 
 /// <summary>
@@ -19,7 +19,7 @@ public:
 	void Clear();
 
 	// 映っているブロックを選び、そのブロックのカメラ行列だけ更新する
-	void Update(Camera* camera);
+	void Update(Bonjin::Camera* camera);
 	// 映っているブロックだけ描画する
 	void Draw();
 
@@ -27,21 +27,21 @@ public:
 
 private:
 	struct Block {
-		std::unique_ptr<Object3D> model;
-		Vector3 center{};    // カリング用の中心
+		std::unique_ptr<Bonjin::Object3D> model;
+		Bonjin::Vector3 center{};    // カリング用の中心
 		float radius = 0.0f; // カリング用の半径 (ブロックがすっぽり入る球)
 	};
 
 	// 同じ見た目 (テクスチャと色) のブロックはモデルを共有して作る
-	std::unique_ptr<Object3D> CreateModel(const std::string& texture, const Vector4& color);
-	void AddBlock(const std::string& texture, const Vector4& color, const Vector3& position, float scale);
+	std::unique_ptr<Bonjin::Object3D> CreateModel(const std::string& texture, const Bonjin::Vector4& color);
+	void AddBlock(const std::string& texture, const Bonjin::Vector4& color, const Bonjin::Vector3& position, float scale);
 
 	std::vector<Block> blocks_;
-	std::vector<Object3D*> visibleBlocks_;
+	std::vector<Bonjin::Object3D*> visibleBlocks_;
 	struct ModelTemplate {
 		std::string texture;
-		Vector4 color{};
-		Object3D* model = nullptr;
+		Bonjin::Vector4 color{};
+		Bonjin::Object3D* model = nullptr;
 	};
 	std::vector<ModelTemplate> templates_;
 

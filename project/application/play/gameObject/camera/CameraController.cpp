@@ -3,7 +3,7 @@
 #include "ImGuiManager.h"
 #include <cmath>
 
-namespace Bonjin {
+using namespace Bonjin;
 
 void CameraController::Initialize(Camera* camera, const Vector3& initialTarget) {
 	camera_ = camera;
@@ -76,6 +76,4 @@ void CameraController::DrawImGui() {
 		ImGui::TreePop();
 	}
 #endif
-}
-
 }

@@ -3,6 +3,8 @@
 #include <random>
 #include <functional>
 
+namespace Bonjin {
+
 class Camera;
 struct ParticleData;
 using ParticleUpdateFunc = std::function<void(ParticleData&, float deltaTime)>;
@@ -65,3 +67,5 @@ private:
 	ParticleData particles_[kNumInstance_];
 	bool useBillboard_ = true;
 };
+
+} // namespace Bonjin

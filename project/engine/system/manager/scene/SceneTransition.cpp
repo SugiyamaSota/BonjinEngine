@@ -3,7 +3,7 @@
 #include "math/MathConstants.h"
 #include <algorithm>
 
-using namespace Bonjin;
+namespace Bonjin {
 
 void SceneTransition::Initialize() {
     Reset();
@@ -214,3 +214,5 @@ void SceneTransition::CleanupEffects() {
     sm->RemovePostEffect(DirectXCommon::PostEffect::kCRTShutDown);
     sm->SetCRTShutDownProgress(0.0f);
 }
+
+} // namespace Bonjin

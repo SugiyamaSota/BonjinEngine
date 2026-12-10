@@ -9,7 +9,7 @@
 #include <cmath>
 #include <numbers>
 
-namespace Bonjin {
+using namespace Bonjin;
 
 void BaseEnemy::Update() {
 	if (player_) {
@@ -323,5 +323,3 @@ bool BaseEnemy::ConsumeDefeatEffectRequest() {
 	defeatEffectRequested_ = false;
 	return true;
 }
-
-} // namespace Bonjin

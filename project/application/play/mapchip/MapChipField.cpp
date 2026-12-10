@@ -9,6 +9,8 @@
 
 #include "../../../../externals/nlohmann/json.hpp"
 
+using namespace Bonjin;
+
 namespace {
     std::map<std::string, MapChipType> mapChipTable = {
         {"0", MapChipType::kBlank},

@@ -4,6 +4,8 @@
 #include <xaudio2.h>
 #include "SoundData.h"
 
+namespace Bonjin {
+
 /// <summary>
 /// BGM専用プレイヤー
 /// シームレスループ再生、一時停止、再開、BGM音量制御を提供
@@ -83,3 +85,5 @@ private:
     bool isLoop_ = true;
     bool isInitialized_ = false;
 };
+
+} // namespace Bonjin

@@ -5,6 +5,8 @@
 
 #include "Convert.h"
 
+namespace Bonjin {
+
 ModelData ModelBuilder::LoadModelFile(const std::string& directoryPath, const std::string& filename) {
 	Assimp::Importer importer;
 	std::string fullPath = directoryPath + '/' + filename;
@@ -149,13 +151,11 @@ ModelData ModelBuilder::CreateSphereModel(uint32_t subdivision) {
 			uint32_t p2 = start + (subdivision + 1);
 			uint32_t p3 = start + (subdivision + 1) + 1;
 
-
 			// 外側が表面になるよう、時計回りで三角形を構成
 			// 三角形1 (p0, p2, p1)
 			modelData.vertices.push_back(GetSphereVertex(p0, subdivision));
 			modelData.vertices.push_back(GetSphereVertex(p2, subdivision));
 			modelData.vertices.push_back(GetSphereVertex(p1, subdivision));
-
 
 			// 三角形2 (p1, p2, p3)
 			modelData.vertices.push_back(GetSphereVertex(p1, subdivision));
@@ -445,7 +445,6 @@ ModelData ModelBuilder::CreateCylinderModel() {
 		modelData.vertices.push_back(v3);
 		modelData.vertices.push_back(v2);
 
-
 		// 2つ目の三角形
 		VertexData v4, v5, v6;
 		v4.position = { -sin * kBottomRadius, kHeight, cos * kBottomRadius, 1.0f }; // 0.0f から kHeight に
@@ -546,3 +545,4 @@ Node ModelBuilder::ReadNode(aiNode* node) {
 
 }
 
+} // namespace Bonjin

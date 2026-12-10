@@ -2,6 +2,8 @@
 #include <cassert>
 #include <format>
 
+namespace Bonjin {
+
 ShaderCompiler::ShaderCompiler() {}
 
 ShaderCompiler::~ShaderCompiler() {}
@@ -62,3 +64,5 @@ Microsoft::WRL::ComPtr<IDxcBlob> ShaderCompiler::CompileShader(
 
     return shaderBlob;
 }
+
+} // namespace Bonjin

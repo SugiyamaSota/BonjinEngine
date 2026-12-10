@@ -6,6 +6,8 @@
 #include <array>
 #include <cmath>
 
+using namespace Bonjin;
+
 namespace {
 constexpr float kCollisionInset = 0.01f;
 // 横方向の判定で側面を調べる間隔 (マップのブロック高さ2.0より十分細かく)

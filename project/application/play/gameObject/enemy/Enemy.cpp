@@ -6,7 +6,7 @@
 #include <cmath>
 #include <string>
 
-namespace Bonjin {
+using namespace Bonjin;
 
 void Enemy::Initialize(Object3D* model, Camera* camera, const Vector3& position) {
 	GameObjectInitConfig config;
@@ -95,5 +95,3 @@ void Enemy::DrawImGui(int index) {
 	(void)index;
 #endif
 }
-
-} // namespace Bonjin

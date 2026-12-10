@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace Bonjin {
+using namespace Bonjin;
 
 void DemoPlayerController::Update(const BattleController& battleController, float deltaTime, PlayerCommandList& commands) {
 	// デモモードをOFFにしたら人の操作に戻す
@@ -152,6 +152,4 @@ const BaseEnemy* DemoPlayerController::FindEnemyInFront(const BattleController& 
 		nearestDistance = distance;
 	}
 	return nearestEnemy;
-}
-
 }

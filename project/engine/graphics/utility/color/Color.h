@@ -2,6 +2,8 @@
 
 #include "math/Struct.h"
 
+namespace Bonjin {
+
 enum class Color : uint32_t {
     White = 0xFFFFFFFF,
     Black = 0x000000FF,
@@ -42,3 +44,5 @@ namespace ColorUtils {
         {"Favorite (Light Purple)", Color::Favorite},
     };
 }
+
+} // namespace Bonjin

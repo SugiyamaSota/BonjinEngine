@@ -2,6 +2,8 @@
 #include "rootSignatureBuilder/RootSignatureBuilder.h"
 #include "../PipelineConfigHelper.h"
 
+namespace Bonjin {
+
 using namespace PipelineConfigHelper;
 
 const wchar_t* GpuLightningPSOConfig::GetShaderPath(ShaderStage stage) const {
@@ -46,3 +48,5 @@ void GpuLightningPSOConfig::CustomSetupPSO(
     psoBuilder.SetDepthStencilState(MakeDepthDesc(true, false)); // 深度テストはするが書き込まない
     psoBuilder.SetRasterizerState(MakeRasterizerDesc(fillMode, D3D12_CULL_MODE_NONE));
 }
+
+} // namespace Bonjin

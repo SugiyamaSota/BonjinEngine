@@ -33,7 +33,7 @@ public:
 	/// <summary>
 	/// 初期化。skeletonは描画モデルのもの（レストポーズの記録に使う）
 	/// </summary>
-	void Initialize(const Skeleton& skeleton);
+	void Initialize(const Bonjin::Skeleton& skeleton);
 
 	/// <summary>
 	/// 状態の切り替えと時間経過
@@ -43,7 +43,7 @@ public:
 	/// <summary>
 	/// 現在のポーズをスケルトンに書き込む（何度呼んでも同じ結果）
 	/// </summary>
-	void Apply(Skeleton& skeleton) const;
+	void Apply(Bonjin::Skeleton& skeleton) const;
 
 	void DrawImGui();
 
@@ -57,8 +57,8 @@ public:
 private:
 	// ワールド(スケルトン空間)での姿勢
 	struct GlobalPose {
-		Quaternion rotate{ 0.0f, 0.0f, 0.0f, 1.0f };
-		Vector3 position{};
+		Bonjin::Quaternion rotate{ 0.0f, 0.0f, 0.0f, 1.0f };
+		Bonjin::Vector3 position{};
 		float scale = 1.0f;
 	};
 
@@ -66,16 +66,16 @@ private:
 	struct SourceBone {
 		std::string name;
 		int32_t parent = -1;
-		QuaternionTransform rest{};
+		Bonjin::QuaternionTransform rest{};
 	};
 
 	struct Clip {
-		Animation animation;
+		Bonjin::Animation animation;
 		std::vector<SourceBone> bones;               // 親が先に来る順
 		std::map<std::string, int32_t> boneIndex;
 		std::vector<GlobalPose> restGlobal;          // 元データのレストポーズ(ワールド)
 		std::vector<int32_t> targetToSource;         // プレイヤーのジョイント -> 元データのボーン (-1:対応なし)
-		std::vector<Quaternion> align;               // プレイヤーのジョイントごとのレスト向き補正
+		std::vector<Bonjin::Quaternion> align;               // プレイヤーのジョイントごとのレスト向き補正
 		float heightRatio = 0.0f;                    // プレイヤーの腰の高さ / 元データの腰の高さ
 		bool loop = true;
 		bool applyRootTranslation = true; // Hipsの上下移動を使うか
@@ -98,7 +98,7 @@ private:
 	void BindClip(Clip& clip) const;
 
 	// 1クリップ分のポーズ(プレイヤーのジョイントごとのローカル)を計算する
-	void SamplePose(const Playback& playback, std::vector<QuaternionTransform>& outLocal) const;
+	void SamplePose(const Playback& playback, std::vector<Bonjin::QuaternionTransform>& outLocal) const;
 
 	void AdvanceTime(Playback& playback, float deltaTime) const;
 
@@ -110,7 +110,7 @@ private:
 	// プレイヤーのスケルトン情報
 	std::vector<std::string> targetNames_;
 	std::vector<int32_t> targetParents_;
-	std::vector<QuaternionTransform> targetRestLocal_;
+	std::vector<Bonjin::QuaternionTransform> targetRestLocal_;
 	std::vector<GlobalPose> targetRestGlobal_;
 
 	Playback current_{};
@@ -122,6 +122,6 @@ private:
 	bool useAlign_ = true; // Tポーズ/Aポーズの差を補正するか
 
 	// SamplePose用の作業バッファ
-	mutable std::vector<QuaternionTransform> poseBuffer_;
-	mutable std::vector<QuaternionTransform> previousPoseBuffer_;
+	mutable std::vector<Bonjin::QuaternionTransform> poseBuffer_;
+	mutable std::vector<Bonjin::QuaternionTransform> previousPoseBuffer_;
 };

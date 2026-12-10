@@ -1,5 +1,7 @@
 #pragma once
 
+namespace Bonjin {
+
 ///// 前方宣言 /////
 struct Matrix4x4;
 
@@ -21,3 +23,5 @@ Matrix4x4 Transpose(const Matrix4x4& matrix);
 
 // 単位行列
 Matrix4x4 MakeIdentity4x4();
+
+} // namespace Bonjin

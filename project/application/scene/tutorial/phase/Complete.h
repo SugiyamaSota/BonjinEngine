@@ -2,7 +2,7 @@
 
 #include "ITutorialPhase.h"
 
-namespace Bonjin::TutorialPhase {
+namespace TutorialPhase {
 
 /// <summary>
 /// チュートリアル完了後の遷移待ちフェーズ

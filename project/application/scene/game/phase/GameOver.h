@@ -7,7 +7,7 @@
 #include <memory>
 #include <random>
 
-namespace Bonjin::GamePhase {
+namespace GamePhase {
 
 /// <summary>
 /// ゲームオーバー演出フェーズ（赤いエラーウィンドウが出現して画面が暗転）
@@ -22,8 +22,8 @@ public:
 private:
 	// エラーウィンドウ1枚分のデータ
 	struct ErrorWindow {
-		std::unique_ptr<Sprite> body;       // 赤い本体
-		std::unique_ptr<Sprite> titleBar;   // 少し暗い赤のタイトルバー
+		std::unique_ptr<Bonjin::Sprite> body;       // 赤い本体
+		std::unique_ptr<Bonjin::Sprite> titleBar;   // 少し暗い赤のタイトルバー
 		float spawnTime = 0.0f;             // 出現開始時刻
 		float alpha = 0.0f;                 // 現在アルファ値
 		float scaleAnim = 0.0f;             // ポップイン用スケール (0→1)
@@ -46,8 +46,8 @@ private:
 	uint32_t shutdownSEId_   = 0;
 
 	// 画面解像度
-	static constexpr float kScreenW = static_cast<float>(WinApp::kClientWidth);
-	static constexpr float kScreenH = static_cast<float>(WinApp::kClientHeight);
+	static constexpr float kScreenW = static_cast<float>(Bonjin::WinApp::kClientWidth);
+	static constexpr float kScreenH = static_cast<float>(Bonjin::WinApp::kClientHeight);
 
 	// グリッド分割数
 	static constexpr int   kGridCols          = 5;     // 横分割数

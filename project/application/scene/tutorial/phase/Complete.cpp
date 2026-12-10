@@ -1,7 +1,9 @@
 #include "Complete.h"
 #include "../TutorialScene.h"
 
-namespace Bonjin::TutorialPhase {
+using namespace Bonjin;
+
+namespace TutorialPhase {
 
 void Complete::Update(TutorialScene* scene, float deltaTime) {
 	(void)scene;

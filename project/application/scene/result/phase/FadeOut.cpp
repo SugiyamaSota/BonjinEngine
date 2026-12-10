@@ -1,7 +1,9 @@
 #include "FadeOut.h"
 #include "../ResultScene.h"
 
-namespace Bonjin::ResultPhase {
+using namespace Bonjin;
+
+namespace ResultPhase {
 
 void FadeOut::Update(ResultScene* scene, float deltaTime) {
 	(void)scene;

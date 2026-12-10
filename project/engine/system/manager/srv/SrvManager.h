@@ -2,6 +2,8 @@
 #include "DirectXCommon.h"
 #include <vector>
 
+namespace Bonjin {
+
 enum class SrvType {
     Texture2D,
     TextureCube,
@@ -31,3 +33,5 @@ private:
     uint32_t useCount_ = 0; // 現在どこまで使っているか
     const uint32_t kMaxSRVCount = 512; // 最大数
 };
+
+} // namespace Bonjin

@@ -1,6 +1,8 @@
 #include "TextureManager.h"
 #include"../srv/SrvManager.h"
 
+namespace Bonjin {
+
 namespace {
 DirectX::ScratchImage ConvertHorizontalCrossToCube(const DirectX::ScratchImage& source) {
 	const DirectX::TexMetadata& sourceMetadata = source.GetMetadata();
@@ -240,3 +242,5 @@ Microsoft::WRL::ComPtr<ID3D12Resource> TextureManager::UploadTextureDataInternal
 
 	return intermediateResource;
 }
+
+} // namespace Bonjin

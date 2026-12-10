@@ -3,6 +3,8 @@
 #include "rootSignatureBuilder/RootSignatureBuilder.h"
 #include "../PipelineConfigHelper.h"
 
+namespace Bonjin {
+
 using namespace PipelineConfigHelper;
 
 const wchar_t* SkinningObject3DConfig::GetShaderPath(ShaderStage stage) const {
@@ -55,3 +57,5 @@ void SkinningObject3DConfig::CustomSetupPSO(
 	psoBuilder.SetDepthStencilState(MakeDepthDesc(true, true));
 	psoBuilder.SetRasterizerState(MakeRasterizerDesc(fillMode, cullMode));
 }
+
+} // namespace Bonjin

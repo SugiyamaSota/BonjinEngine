@@ -3,6 +3,8 @@
 #include "Camera.h"
 #include "windows/WinApp.h"
 
+namespace Bonjin {
+
 SkyBox::SkyBox() : BaseObject() {
     primitiveType_ = PrimitiveType::kSkyBox;
     cullMode_ = CullMode::kNone;
@@ -89,3 +91,5 @@ void SkyBox::DrawImGui(const std::string& label) {
     }
 #endif
 }
+
+} // namespace Bonjin

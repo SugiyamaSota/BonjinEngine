@@ -1,6 +1,8 @@
 #include "Camera.h"
 #include"../bonjin/BonjinEngine.h"
 
+namespace Bonjin {
+
 const float PI = 3.1415926535f;
 
 float DegToRad(float deg) {
@@ -81,7 +83,6 @@ void Camera::Move() {
 		long mouseDeltaX = input->GetMouseDeltaX();
 		long mouseDeltaY = input->GetMouseDeltaY();
 
-
 		Vector3 moveLocal = {
 			// multiSpeed_ -> moveSpeed_ に変更
 			static_cast<float>(-mouseDeltaX) * moveSpeed_, // X軸方向 (左右)
@@ -89,7 +90,6 @@ void Camera::Move() {
 			static_cast<float>(mouseDeltaY) * moveSpeed_,  // Y軸方向 (上下)
 			0.0f
 		};
-
 
 		// ローカル移動ベクトルをワールド座標系に変換
 		Matrix4x4 cameraWorldMatrix = Inverse(viewMatrix_);
@@ -201,3 +201,5 @@ Vector3 Camera::Project(const Vector3& worldPos) {
 Vector3 Camera::GetWorldPosition() const{
 	return translation_;
 }
+
+} // namespace Bonjin

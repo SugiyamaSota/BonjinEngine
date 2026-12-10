@@ -6,6 +6,8 @@
 #include<array>
 #include<span>
 
+namespace Bonjin {
+
 struct Vector2 {
 	float x, y;
 };
@@ -148,8 +150,6 @@ struct SpotLight{
 	float padding[2];
 };
 
-
-
 struct ParticleForGPU {
 	Matrix4x4 WVP;
 	Matrix4x4 World;
@@ -164,3 +164,5 @@ struct AABB {
 struct CameraForGPU {
 	Vector3 worldPosition;
 };
+
+} // namespace Bonjin

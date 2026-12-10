@@ -3,8 +3,6 @@
 #include <filesystem>
 #include <memory>
 
-namespace Bonjin {
-
 class TutorialManager;
 
 /// <summary>
@@ -67,5 +65,3 @@ private:
 	void CheckHotReload();
 	void SetStatus(const std::string& msg, float duration = 3.0f);
 };
-
-}

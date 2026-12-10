@@ -10,14 +10,14 @@
 #include <cmath>
 #include <numbers>
 
+using namespace Bonjin;
+
 namespace {
     // 中央の帯の高さ
     constexpr float kBarHeight = 150.0f;
     // 文字の影をずらす量
     constexpr float kShadowOffset = 3.0f;
 }
-
-namespace Bonjin {
 
 GoSignalBanner::GoSignalBanner() = default;
 GoSignalBanner::~GoSignalBanner() = default;
@@ -270,6 +270,4 @@ void GoSignalBanner::Draw() {
     accentLineBtmSprite_->Draw();
     shadowTextSprite_->Draw();
     mainTextSprite_->Draw();
-}
-
 }

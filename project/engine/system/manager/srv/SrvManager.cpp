@@ -1,6 +1,8 @@
 #include "SrvManager.h"
 #include<cassert>
 
+namespace Bonjin {
+
 SrvManager* SrvManager::GetInstance() {
 	static SrvManager instance;
 	return &instance;
@@ -71,3 +73,5 @@ D3D12_GPU_DESCRIPTOR_HANDLE SrvManager::GetGPUHandle(uint32_t index) {
 	handle.ptr += (index * DirectXCommon::GetInstance()->GetSRVSize());
 	return handle;
 }
+
+} // namespace Bonjin

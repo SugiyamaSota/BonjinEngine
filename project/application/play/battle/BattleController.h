@@ -21,14 +21,12 @@
 #include "hud/AnchorStockIndicator.h"
 #include "hud/ControlGuide.h"
 
-namespace Bonjin {
-
 /// <summary>
 /// GameSceneとTutorialSceneがそれぞれ所有するバトル進行処理
 /// </summary>
 class BattleController {
 public:
-	void Initialize(Camera* camera, const char* mapFilePath);
+	void Initialize(Bonjin::Camera* camera, const char* mapFilePath);
 	void Unload();
 	void Update(float deltaTime);
 	void Draw();
@@ -46,10 +44,10 @@ public:
 	bool IsGoalReached() const { return isGoalReached_; }
 	bool IsHitStopActive() const { return hitStopTimer_ > 0.0f; }
 	// ゴールの位置 (ゴールが無ければ原点)
-	Vector3 GetGoalPosition() const { return goal_ ? goal_->GetPosition() : Vector3{}; }
+	Bonjin::Vector3 GetGoalPosition() const { return goal_ ? goal_->GetPosition() : Bonjin::Vector3{}; }
 
 	CameraController* GetCameraController() const { return cameraController_.get(); }
-	Camera* GetCamera() const { return camera_; }
+	Bonjin::Camera* GetCamera() const { return camera_; }
 	void UpdateVisuals(float deltaTime);
 
 	/// <summary>
@@ -67,17 +65,17 @@ public:
 
 private:
 	bool isHudVisible_ = true;
-	Camera* camera_ = nullptr;
+	Bonjin::Camera* camera_ = nullptr;
 	std::unique_ptr<CameraController> cameraController_;
 	std::unique_ptr<GoSignalBanner> goSignalBanner_;
 
 	std::unique_ptr<Player> player_;
 	std::unique_ptr<IPlayerController> playerController_; // プレイヤーへの命令を出す側
 	PlayerCommandList playerCommands_;                    // このフレームの命令
-	std::unique_ptr<Object3D> playerModel_;
+	std::unique_ptr<Bonjin::Object3D> playerModel_;
 
 	std::list<std::unique_ptr<BaseEnemy>> enemies_;
-	std::list<std::unique_ptr<Object3D>> enemyModels_;
+	std::list<std::unique_ptr<Bonjin::Object3D>> enemyModels_;
 	std::list<BaseEnemy*> lockedOnEnemies_;
 
 	std::unique_ptr<MapChipField> mapChipField_;
@@ -90,9 +88,9 @@ private:
 	float GetGoalLightningBlend() const;
 	// Flairループ中にカメラが寄る回数の合計
 	int GetClearPulseTotal() const;
-	std::unique_ptr<SkyBox> skyBox_;
+	std::unique_ptr<Bonjin::SkyBox> skyBox_;
 
-	ParticleManager* particleManager_ = nullptr;
+	Bonjin::ParticleManager* particleManager_ = nullptr;
 	std::mt19937 randomEngine_{std::random_device{}()};
 
 	std::unique_ptr<HUD> hud_;
@@ -140,13 +138,13 @@ private:
 	};
 	int previewEffect_ = 0;
 	bool previewFollowPlayer_ = true;        // プレイヤー位置を基準にするか
-	Vector3 previewOffset_ = { 4.0f, 0.0f, 0.0f }; // 基準位置からのずらし
-	Vector3 previewPosition_ = {};           // 基準位置を固定するときの座標
+	Bonjin::Vector3 previewOffset_ = { 4.0f, 0.0f, 0.0f }; // 基準位置からのずらし
+	Bonjin::Vector3 previewPosition_ = {};           // 基準位置を固定するときの座標
 	bool previewAutoEmit_ = false;           // 一定間隔で出し続ける
 	float previewInterval_ = 0.5f;
 	float previewTimer_ = 0.0f;
 
-	Vector3 GetPreviewPosition() const;
+	Bonjin::Vector3 GetPreviewPosition() const;
 	void EmitPreviewEffect(PreviewEffect effect);
 	void UpdateParticlePreview(float deltaTime);
 	void DrawParticlePreviewImGui();
@@ -158,10 +156,8 @@ private:
 
 	void GenerateBlocksAndGoal();
 	void ResolveAnchorInstantLanding(class Anchor& anchor);
-	void EmitAnchorHitEffect(const Vector3& position);
+	void EmitAnchorHitEffect(const Bonjin::Vector3& position);
 	// tilt: エフェクト全体の傾き(ラジアン, XYZ)。リングの面と火花の飛ぶ面が一緒に傾く
-	void EmitEnemyDefeatEffect(const Vector3& position, const Vector3& tilt = { 0.0f, 0.0f, 0.0f });
-	void EmitLandingDustEffect(const Vector3& position);
+	void EmitEnemyDefeatEffect(const Bonjin::Vector3& position, const Bonjin::Vector3& tilt = { 0.0f, 0.0f, 0.0f });
+	void EmitLandingDustEffect(const Bonjin::Vector3& position);
 };
-
-}

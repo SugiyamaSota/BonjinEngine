@@ -1,8 +1,6 @@
 #pragma once
 #include "gameObject/player/PlayerController.h"
 
-namespace Bonjin {
-
 class BaseEnemy;
 
 /// <summary>
@@ -56,5 +54,3 @@ private:
 	float lockOnTimer_ = 0.0f;       // ロックオンしてからの時間
 	bool wasAnchorHeld_ = false;     // 前のフレームにアンカーのボタンを押していたか (押した瞬間を作る用)
 };
-
-}

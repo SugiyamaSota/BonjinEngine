@@ -6,25 +6,27 @@
 #include <array>
 #include <cmath>
 
+using namespace Bonjin;
+
 namespace {
 
 constexpr const char* kBlockTexture = "resources/textures/block_metal.png";
 constexpr float kCubeHalfSize = 1.0f; // キューブモデルの半分の大きさ (マップの1マス = 2.0)
 
 // 視錐台の面 (ax + by + cz + d >= 0 が内側)
-struct Plane {
+struct FrustumPlane {
 	float a, b, c, d;
 };
 
 // ビュープロジェクション行列から視錐台の左右上下と手前の5面を取り出す
 // (行ベクトル × 行列 の形なので、行列の列を組み合わせる)
-std::array<Plane, 5> ExtractFrustumPlanes(const Matrix4x4& m) {
+std::array<FrustumPlane, 5> ExtractFrustumPlanes(const Matrix4x4& m) {
 	auto column = [&m](int c) { return std::array<float, 4>{ m.m[0][c], m.m[1][c], m.m[2][c], m.m[3][c] }; };
 	const auto c0 = column(0), c1 = column(1), c2 = column(2), c3 = column(3);
 	auto make = [](const std::array<float, 4>& p) {
 		const float length = std::sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]);
 		const float inv = length > 0.0f ? 1.0f / length : 0.0f;
-		return Plane{ p[0] * inv, p[1] * inv, p[2] * inv, p[3] * inv };
+		return FrustumPlane{ p[0] * inv, p[1] * inv, p[2] * inv, p[3] * inv };
 	};
 	return {
 		make({ c3[0] + c0[0], c3[1] + c0[1], c3[2] + c0[2], c3[3] + c0[3] }), // 左
@@ -35,8 +37,8 @@ std::array<Plane, 5> ExtractFrustumPlanes(const Matrix4x4& m) {
 	};
 }
 
-bool IsSphereVisible(const std::array<Plane, 5>& planes, const Vector3& center, float radius) {
-	for (const Plane& p : planes) {
+bool IsSphereVisible(const std::array<FrustumPlane, 5>& planes, const Vector3& center, float radius) {
+	for (const FrustumPlane& p : planes) {
 		if (p.a * center.x + p.b * center.y + p.c * center.z + p.d < -radius) {
 			return false;
 		}

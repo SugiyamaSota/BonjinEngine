@@ -17,6 +17,8 @@
 #include "../../externals/imgui/imgui_impl_win32.h"
 #endif
 
+namespace Bonjin {
+
 class ImGuiManager
 {
 public:
@@ -51,3 +53,5 @@ private:
 	ImGuiManager& operator=(const ImGuiManager&) = delete;
 
 };
+
+} // namespace Bonjin

@@ -1,7 +1,8 @@
 #include "Time.h"
 #include <iostream> // デバッグ用など (必要に応じて)
 
-using namespace Bonjin;
+namespace Bonjin {
+
 using namespace std::chrono;
 
 // 1. シングルトンインスタンスの実体
@@ -46,3 +47,5 @@ void Time::Update() {
         deltaTime_ = kMaxDeltaTime;
     }
 }
+
+} // namespace Bonjin

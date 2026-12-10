@@ -6,6 +6,8 @@
 #include <wrl/client.h>
 #include <XInput.h>
 
+namespace Bonjin {
+
 class Input {
 private:
     // GetInstance() の中でしか作れないようにするための鍵
@@ -32,8 +34,6 @@ private:
     Microsoft::WRL::ComPtr<IDirectInputDevice8> mouse_; // マウスデバイス
     DIMOUSESTATE2 mouseState_; // 現在のマウス状態
     DIMOUSESTATE2 prevMouseState_; // 1フレーム前のマウス状態
-
-
 
     // マウス固定関連
     bool isMouseLocked_ = false;
@@ -80,3 +80,5 @@ public:
     // 今のフレームの仮想キーを設定する (Updateの後に呼ぶ。毎フレーム離した状態に戻る)
     void SetVirtualKey(int DIK_KEY, bool pressed);
 };
+
+} // namespace Bonjin

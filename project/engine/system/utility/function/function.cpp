@@ -3,6 +3,8 @@
 #include<strsafe.h>
 #include<sstream>
 
+namespace Bonjin {
+
 void Log(std::ostream& os, const std::string& message) {
 	os << message << std::endl;
 	OutputDebugStringA(message.c_str());
@@ -84,3 +86,5 @@ Microsoft::WRL::ComPtr<ID3D12Resource> CreateBufferResource(ID3D12Device* device
 
 	return Resource;
 }
+
+} // namespace Bonjin

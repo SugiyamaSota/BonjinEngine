@@ -3,6 +3,8 @@
 #include "rootSignatureBuilder/RootSignatureBuilder.h"
 #include "../PipelineConfigHelper.h"
 
+namespace Bonjin {
+
 using namespace PipelineConfigHelper;
 
 const wchar_t* LineConfig::GetShaderPath(ShaderStage stage) const {
@@ -40,3 +42,5 @@ void LineConfig::CustomSetupPSO(
 	rasterizerDesc.DepthClipEnable = true;
 	psoBuilder.SetRasterizerState(rasterizerDesc);
 }
+
+} // namespace Bonjin

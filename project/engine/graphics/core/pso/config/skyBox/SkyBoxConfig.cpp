@@ -3,6 +3,8 @@
 #include "rootSignatureBuilder/RootSignatureBuilder.h"
 #include "../PipelineConfigHelper.h"
 
+namespace Bonjin {
+
 using namespace PipelineConfigHelper;
 
 const wchar_t* SkyBoxConfig::GetShaderPath(ShaderStage stage) const {
@@ -51,3 +53,5 @@ void SkyBoxConfig::CustomSetupPSO(
 	psoBuilder.SetDepthStencilState(MakeDepthDesc(true, false));
 	psoBuilder.SetRasterizerState(MakeRasterizerDesc(fillMode, cullMode));
 }
+
+} // namespace Bonjin

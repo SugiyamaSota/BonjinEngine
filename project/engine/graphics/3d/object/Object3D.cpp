@@ -3,6 +3,8 @@
 #include "Camera.h"
 #include "windows/WinApp.h"
 
+namespace Bonjin {
+
 Object3D::Object3D() : BaseObject() {
     transform_ = InitializeWorldTransform();
     viewMatrix_ = MakeIdentity4x4();
@@ -153,3 +155,5 @@ void Object3D::DrawImGui(const std::string& label) {
     }
 #endif
 }
+
+} // namespace Bonjin

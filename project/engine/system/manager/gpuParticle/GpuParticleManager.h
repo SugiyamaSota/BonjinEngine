@@ -5,10 +5,9 @@
 #include <random>
 #include "GpuParticleStructs.h"
 
-class Camera;
-class DirectXCommon;
-
 namespace Bonjin {
+	class Camera;
+	class DirectXCommon;
 
 class GpuParticleManager {
 public:

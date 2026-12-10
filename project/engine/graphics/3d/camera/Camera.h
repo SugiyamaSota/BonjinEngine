@@ -4,6 +4,7 @@
 
 #include"math/Struct.h"
 
+namespace Bonjin {
 
 class Camera {
 
@@ -45,7 +46,6 @@ private:
 
 	// 遠クリップ距離 
 	float farZ_;
-
 
 	///// --- 関数 --- /////
 	// 移動処理
@@ -118,3 +118,5 @@ public:
 		shakeDuration_ = duration;
 	}
 };
+
+} // namespace Bonjin

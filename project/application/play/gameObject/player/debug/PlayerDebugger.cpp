@@ -5,6 +5,8 @@
 #include "ImGuiManager.h"
 #endif
 
+using namespace Bonjin;
+
 void PlayerDebugger::DrawImGui(Player& player) {
 #ifdef USE_IMGUI
 	DrawTransformInfo(player);
@@ -25,12 +27,12 @@ void PlayerDebugger::DrawTransformInfo(const Player& player) {
 
 	// サイズ (GameObject の width_ / height_ から作られる AABB の大きさ)
 	// (Player::GetAABB は const でないため、GameObject 側の const 版を明示して呼ぶ)
-	const AABB aabb = player.Bonjin::GameObject::GetAABB();
+	const AABB aabb = player.GameObject::GetAABB();
 	ImGui::Text("Size         : (%.2f, %.2f, %.2f)",
 		aabb.max.x - aabb.min.x, aabb.max.y - aabb.min.y, aabb.max.z - aabb.min.z);
 
 	// 当たり判定のサイズ (Collider に登録されている AABB の大きさ)
-	if (const Bonjin::Collider* collider = player.GetCollider()) {
+	if (const Collider* collider = player.GetCollider()) {
 		const AABB& col = collider->GetAABB();
 		ImGui::Text("Collision Size: (%.2f, %.2f, %.2f)",
 			col.max.x - col.min.x, col.max.y - col.min.y, col.max.z - col.min.z);

@@ -6,7 +6,7 @@ struct CollisionMapInfo {
 	bool isHotTop_ = false;
 	bool isLandin_ = false;
 	bool isHitWall_ = false;
-	Vector3 movement_;
+	Bonjin::Vector3 movement_;
 };
 
 // オブジェクトの４隅

@@ -1,8 +1,6 @@
 #pragma once
 #include <vector>
 
-namespace Bonjin {
-
 class Collider;
 
 class CollisionManager {
@@ -23,5 +21,3 @@ public:
 	void Clear();
 	void CheckAllCollisions();
 };
-
-}

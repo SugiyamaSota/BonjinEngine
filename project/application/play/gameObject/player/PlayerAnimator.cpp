@@ -10,6 +10,8 @@
 #include "imgui.h"
 #endif
 
+using namespace Bonjin;
+
 namespace {
 
 const char* const kHipsName = "mixamorig:Hips";

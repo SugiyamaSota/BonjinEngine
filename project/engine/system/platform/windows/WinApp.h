@@ -4,6 +4,8 @@
 #include<filesystem>
 #include<memory>
 
+namespace Bonjin {
+
 class WinApp {
 public:
 	// クライアント領域（ゲーム画面）の大きさ
@@ -55,7 +57,6 @@ public:
 	/// </summary>
 	/// <returns>ウィンドウの有無</returns>
 	bool ProcessMessage();
-
 
 	/// --- 取得関数 ---
 	/// <summary>
@@ -109,3 +110,5 @@ private:
 	/// </summary>
 	static LONG WINAPI ExportDump(EXCEPTION_POINTERS* exception);
 };
+
+} // namespace Bonjin

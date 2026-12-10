@@ -2,7 +2,7 @@
 
 #include "IResultPhase.h"
 
-namespace Bonjin::ResultPhase {
+namespace ResultPhase {
 
 /// <summary>
 /// 入場フェーズ（入場トランジション終了後に操作フェーズへ）
