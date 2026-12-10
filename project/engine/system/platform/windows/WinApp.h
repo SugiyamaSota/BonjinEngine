@@ -2,8 +2,17 @@
 #include<Windows.h>
 #include<stdint.h>
 #include<filesystem>
+#include<memory>
 
 class WinApp {
+private:
+	// GetInstance() の中でしか作れないようにするための鍵
+	struct ConstructorKey { explicit ConstructorKey() = default; };
+
+public:
+	// make_unique で生成するためのコンストラクタ（鍵がないと呼べない）
+	explicit WinApp(ConstructorKey);
+
 public:
 	/// --- インスタンス関連 ---
 	/// <summary>
@@ -68,7 +77,7 @@ public:
 private:
 	/// --- 変数 --- 
 	// シングルトンインスタンス
-	static WinApp* instance_;
+	static std::unique_ptr<WinApp> instance_;
 
 	// クライアント領域
 	const int32_t kClientWidth = 1280;
@@ -81,11 +90,6 @@ private:
 	HINSTANCE hInstance_ = nullptr;
 
 	/// --- 関数 ---
-	/// <summary>
-	/// 空のコンストラクタ
-	/// </summary>
-	WinApp();
-
 	/// <summary>
 	/// 初期化処理
 	/// </summary>

@@ -12,7 +12,7 @@ static std::unique_ptr<Input> sInputInstance;
 
 Input* Input::GetInstance() {
 	if (!sInputInstance) {
-		sInputInstance = std::unique_ptr<Input>(new Input());
+		sInputInstance = std::make_unique<Input>(ConstructorKey{});
 	}
 	return sInputInstance.get();
 }

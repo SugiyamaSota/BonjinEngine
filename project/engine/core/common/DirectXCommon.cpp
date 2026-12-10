@@ -13,22 +13,21 @@
 #include "SceneManager.h"
 #include "time/Time.h"
 
-DirectXCommon* DirectXCommon::instance_ = nullptr;
+std::unique_ptr<DirectXCommon> DirectXCommon::instance_;
 
 DirectXCommon* DirectXCommon::GetInstance() {
 	if (instance_ == nullptr) {
 		// 初回呼び出し時のみインスタンスを生成
-		instance_ = new DirectXCommon();
+		instance_ = std::make_unique<DirectXCommon>(ConstructorKey{});
 		instance_->Initialize(); // 必要であればInitializeを呼び出す
 	}
-	return instance_;
+	return instance_.get();
 }
 void DirectXCommon::DestroyInstance() {
-	delete instance_;
-	instance_ = nullptr;
+	instance_.reset();
 }
 
-DirectXCommon::DirectXCommon() {
+DirectXCommon::DirectXCommon(ConstructorKey) {
 }
 
 void DirectXCommon::Initialize() {

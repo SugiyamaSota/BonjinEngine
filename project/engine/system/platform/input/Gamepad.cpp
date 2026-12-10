@@ -9,7 +9,7 @@ static std::unique_ptr<Gamepad> sGamepadInstance;
 
 Gamepad* Gamepad::GetInstance() {
     if (!sGamepadInstance) {
-        sGamepadInstance = std::unique_ptr<Gamepad>(new Gamepad());
+        sGamepadInstance = std::make_unique<Gamepad>(ConstructorKey{});
     }
     return sGamepadInstance.get();
 }

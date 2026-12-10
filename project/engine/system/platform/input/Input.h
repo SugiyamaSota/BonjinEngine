@@ -8,7 +8,14 @@
 
 class Input {
 private:
-    Input() = default;
+    // GetInstance() の中でしか作れないようにするための鍵
+    struct ConstructorKey { explicit ConstructorKey() = default; };
+
+public:
+    // make_unique で生成するためのコンストラクタ（鍵がないと呼べない）
+    explicit Input(ConstructorKey) {}
+
+private:
     Input(const Input&) = delete;
     Input& operator=(const Input&) = delete;
 

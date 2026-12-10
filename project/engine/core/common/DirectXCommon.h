@@ -4,6 +4,7 @@
 #include <dxgi1_6.h>
 #include <wrl/client.h>
 #include<vector>
+#include<memory>
 #include<chrono>
 
 #include"PSOManager.h"
@@ -14,6 +15,14 @@
 #include "PostEffectTypes.h"
 
 class DirectXCommon {
+private:
+	// GetInstance() の中でしか作れないようにするための鍵
+	struct ConstructorKey { explicit ConstructorKey() = default; };
+
+public:
+	// make_unique で生成するためのコンストラクタ（鍵がないと呼べない）
+	explicit DirectXCommon(ConstructorKey);
+
 public:
 	using PostEffect = ::PostEffect;
 
@@ -134,11 +143,8 @@ public:
 	RenderTexture* GetPostEffectTexture() const { return postEffectTexture_.get(); }
 
 private:
-	// コンストラクタ
-	DirectXCommon();
-
 	// シングルトンインスタンス
-	static DirectXCommon* instance_;
+	static std::unique_ptr<DirectXCommon> instance_;
 
 	/// --- 変数 ---
 	// デバイス関連
