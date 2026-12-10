@@ -1,9 +1,23 @@
 #pragma once
 #include <chrono>
+#include <memory>
 
 namespace Bonjin {
 
     class Time {
+    private:
+        // GetInstance() の中でしか作れないようにするための鍵
+        struct ConstructorKey { explicit ConstructorKey() = default; };
+
+    public:
+        // make_unique で生成するためのコンストラクタ（鍵がないと呼べない）
+        explicit Time(ConstructorKey) {}
+        ~Time() = default;
+
+        // コピー禁止
+        Time(const Time&) = delete;
+        Time& operator=(const Time&) = delete;
+
     public:
         // シングルトン: インスタンスの取得
         static Time* GetInstance();
@@ -21,12 +35,7 @@ namespace Bonjin {
         float GetElapsedTime() const { return elapsedTime_; }
 
     private:
-        static Time* instance;
-
-        // シングルトン関連の禁止
-        Time() = default;
-        ~Time() = default;
-        // ... (コピー禁止など)
+        static std::unique_ptr<Time> instance;
 
         // 💡 デルタタイム (秒)
         float deltaTime_ = 0.0f;

@@ -5,22 +5,21 @@ using namespace Bonjin;
 using namespace std::chrono;
 
 // 1. シングルトンインスタンスの実体
-Time* Time::instance = nullptr;
+std::unique_ptr<Time> Time::instance;
 
 // 2. シングルトン: インスタンスの取得と初期化
 Time* Time::GetInstance() {
     if (instance == nullptr) {
-        instance = new Time();
+        instance = std::make_unique<Time>(ConstructorKey{});
         // 💡 最初のフレームの基準時間を設定
         instance->prevTime_ = steady_clock::now();
     }
-    return instance;
+    return instance.get();
 }
 
 // 3. シングルトン: インスタンスの破棄
 void Time::DestroyInstance() {
-    delete instance;
-    instance = nullptr;
+    instance.reset();
 }
 
 // 4. 毎フレームの更新処理

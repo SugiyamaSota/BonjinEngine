@@ -6,7 +6,14 @@
 
 class Gamepad {
 private:
-    Gamepad() = default;
+    // GetInstance() の中でしか作れないようにするための鍵
+    struct ConstructorKey { explicit ConstructorKey() = default; };
+
+public:
+    // make_unique で生成するためのコンストラクタ（鍵がないと呼べない）
+    explicit Gamepad(ConstructorKey) {}
+
+private:
     Gamepad(const Gamepad&) = delete;
     Gamepad& operator=(const Gamepad&) = delete;
 
