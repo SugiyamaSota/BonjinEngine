@@ -5,16 +5,16 @@
 namespace Bonjin {
 
 enum class Color : uint32_t {
-    White = 0xFFFFFFFF,
-    Black = 0x000000FF,
-    Red = 0xFF0000FF,
-    Green = 0x00FF00FF,
-    Blue = 0x0000FFFF,
-    Yellow = 0xFFFF00FF,
-    Cyan = 0x00FFFFFF,
-    Magenta = 0xFF00FFFF,
-    Transparent = 0x00000000,
-    Favorite = 0xDDA0DDFF,
+    kWhite = 0xFFFFFFFF,
+    kBlack = 0x000000FF,
+    kRed = 0xFF0000FF,
+    kGreen = 0x00FF00FF,
+    kBlue = 0x0000FFFF,
+    kYellow = 0xFFFF00FF,
+    kCyan = 0x00FFFFFF,
+    kMagenta = 0xFF00FFFF,
+    kTransparent = 0x00000000,
+    kFavorite = 0xDDA0DDFF,
 };
 
 // enum Color から Vector4 に変換するユーティリティ関数
@@ -32,16 +32,16 @@ inline Vector4 ToVector4(Color color) {
 //imgui::comboで使うための配列
 namespace ColorUtils {
     const std::vector<std::pair<const char*, Color>> ColorList = {
-        {"White", Color::White},
-        {"Black", Color::Black},
-        {"Red", Color::Red},
-        {"Green", Color::Green},
-        {"Blue", Color::Blue},
-        {"Yellow", Color::Yellow},
-        {"Cyan", Color::Cyan},
-        {"Magenta", Color::Magenta},
-        {"Transparent", Color::Transparent},
-        {"Favorite (Light Purple)", Color::Favorite},
+        {"White", Color::kWhite},
+        {"Black", Color::kBlack},
+        {"Red", Color::kRed},
+        {"Green", Color::kGreen},
+        {"Blue", Color::kBlue},
+        {"Yellow", Color::kYellow},
+        {"Cyan", Color::kCyan},
+        {"Magenta", Color::kMagenta},
+        {"Transparent", Color::kTransparent},
+        {"Favorite (Light Purple)", Color::kFavorite},
     };
 }
 

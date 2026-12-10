@@ -192,7 +192,7 @@ void Particle::SetupResources() {
 	SrvManager::GetInstance()->CreateSrv(
 		srvIndex_,
 		instancingResource_.Get(),
-		SrvType::StructuredBuffer,
+		SrvType::kStructuredBuffer,
 		kNumInstance_,
 		sizeof(ParticleForGPU)
 	);

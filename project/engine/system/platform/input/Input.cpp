@@ -10,13 +10,13 @@ namespace Bonjin {
 // シングルトンインスタンスを保持する静的ポインタ
 // スレッドセーフなシングルトンのために std::call_once や std::mutex を使用することも検討できますが、
 // ここではシンプルな実装としています。
-static std::unique_ptr<Input> sInputInstance;
+std::unique_ptr<Input> Input::instance_;
 
 Input* Input::GetInstance() {
-	if (!sInputInstance) {
-		sInputInstance = std::make_unique<Input>(ConstructorKey{});
+	if (!instance_) {
+		instance_ = std::make_unique<Input>(ConstructorKey{});
 	}
-	return sInputInstance.get();
+	return instance_.get();
 }
 
 void Input::Initialize(HINSTANCE hInstance, HWND hwnd) {

@@ -3,6 +3,7 @@
 #include <Windows.h>
 #include <XInput.h>
 #include <cstdint>
+#include <memory>
 
 namespace Bonjin {
 
@@ -18,6 +19,9 @@ public:
 private:
     Gamepad(const Gamepad&) = delete;
     Gamepad& operator=(const Gamepad&) = delete;
+
+    // シングルトンインスタンス
+    static std::unique_ptr<Gamepad> instance_;
 
     static constexpr uint32_t kMaxGamepadCount = 4;
     XINPUT_STATE gamepadStates_[kMaxGamepadCount]{};

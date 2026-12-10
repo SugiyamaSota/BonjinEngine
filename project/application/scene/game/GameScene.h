@@ -21,7 +21,7 @@ class GameScene : public Bonjin::BaseScene<GameScene>
 
 		void DrawSceneImGui() override;
 
-		const char* GetScenename() const override {
+		const char* GetSceneName() const override {
 			return "GameScene";
 		}
 

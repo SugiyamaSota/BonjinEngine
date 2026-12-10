@@ -199,7 +199,7 @@ void BattleController::Update(float deltaTime) {
 	// アンカーの即着地処理
 	if (player_->HasAnchor()) {
 		Anchor& anchor = player_->GetAnchor();
-		if (!anchor.GetStandBy() && !anchor.IsInstantResolved()) {
+		if (!anchor.IsStandBy() && !anchor.IsInstantResolved()) {
 			ResolveAnchorInstantLanding(anchor);
 		}
 	}
@@ -225,7 +225,7 @@ void BattleController::Update(float deltaTime) {
 	}
 
 	// プレイヤーのゴール到達フラグチェック
-	if (player_ && player_->GetIsGoalReached()) {
+	if (player_ && player_->IsGoalReached()) {
 		isGoalReached_ = true;
 	}
 
@@ -234,7 +234,7 @@ void BattleController::Update(float deltaTime) {
 			EmitEnemyDefeatEffect(enemy->GetWorldPosition());
 		}
 
-		if (enemy->GetIsDead()) {
+		if (enemy->IsDead()) {
 			enemy->UpdateRespawn(deltaTime, enemyRespawnTime_, isEnemyRespawnEnabled_);
 		} else {
 			enemy->Update();
@@ -292,7 +292,7 @@ void BattleController::Draw() {
 
 	player_->Draw();
 	for (const auto& enemy : enemies_) {
-		if (!enemy->GetIsDead()) {
+		if (!enemy->IsDead()) {
 			enemy->Draw();
 		}
 	}
@@ -804,7 +804,7 @@ void BattleController::ResolveAnchorInstantLanding(Anchor& anchor) {
 
 		BaseEnemy* hitEnemy = nullptr;
 		for (const auto& enemy : enemies_) {
-			if (enemy->GetIsDead() || enemy->GetIsLockedOn()) {
+			if (enemy->IsDead() || enemy->IsLockedOn()) {
 				continue;
 			}
 			if (IsCollision(tempAABB, enemy->GetAABB())) {
@@ -902,7 +902,7 @@ void BattleController::UpdateVisuals(float deltaTime) {
 
 	// 敵やプレイヤーの描画用モデル（カメラ追従WVP行列）を更新
 	for (const auto& enemy : enemies_) {
-		if (!enemy->GetIsDead()) {
+		if (!enemy->IsDead()) {
 			enemy->UpdateModel();
 		}
 	}

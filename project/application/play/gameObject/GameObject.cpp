@@ -67,11 +67,11 @@ AABB GameObject::GetAABB() const {
 }
 
 void GameObject::UpdatePhysicsAndMapCollision() {
-	if (physicsType_ == PhysicsType::None) {
+	if (physicsType_ == PhysicsType::kNone) {
 		return;
 	}
 
-	if (physicsType_ == PhysicsType::Gravity && !isGravitySuspended_) {
+	if (physicsType_ == PhysicsType::kGravity && !isGravitySuspended_) {
 		// 重力適用
 		velocity_.y -= kGravityAcceleration;
 		if (velocity_.y < -kLimitFallSpeed) {
@@ -85,7 +85,7 @@ void GameObject::UpdatePhysicsAndMapCollision() {
 			ResolveMapCollision(*mapChipField_, worldTransform_.translate, velocity_, width_, height_);
 
 		// 2. 移動反映
-		worldTransform_.translate = Add(collisionMapinfo.movement_, worldTransform_.translate);
+		worldTransform_.translate = Add(collisionMapinfo.movement, worldTransform_.translate);
 
 		// 3. 衝突結果に応じたステート適用
 		OnMapCollision(collisionMapinfo);
@@ -95,14 +95,14 @@ void GameObject::UpdatePhysicsAndMapCollision() {
 }
 
 void GameObject::OnMapCollision(const CollisionMapInfo& collisionMapinfo) {
-	if (physicsType_ == PhysicsType::Gravity) {
+	if (physicsType_ == PhysicsType::kGravity) {
 		// 天井に当たっている場合
-		if (collisionMapinfo.isHotTop_) {
+		if (collisionMapinfo.isHitTop) {
 			velocity_.y = 0.0f;
 		}
 
 		// 接地判定
-		if (collisionMapinfo.isLandin_) {
+		if (collisionMapinfo.isLanding) {
 			onGround_ = true;
 			velocity_.y = 0.0f;
 		} else if (velocity_.y > 0.0f ||

@@ -40,7 +40,7 @@ void Goal::Initialize(Camera* camera, const Vector3& position) {
 	goalModel_->SetCullMode(CullMode::kNone); // 閉じた立体なので両面描画でも見た目は同じ (面の向きの違いに左右されない)
 
 	GameObjectInitConfig config;
-	config.physicsType = PhysicsType::None;
+	config.physicsType = PhysicsType::kNone;
 	config.hasCollider = true;
 	config.categoryAttr = kAttributeGoal;
 	config.collisionMask = kAttributePlayer;

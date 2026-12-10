@@ -13,7 +13,7 @@ public:
 	void Update(float deltaTime) override;
 	void Draw() override;
 	Bonjin::SceneType GetNextScene() const override;
-	const char* GetScenename() const override { return "ResultScene"; }
+	const char* GetSceneName() const override { return "ResultScene"; }
 
 	// フェードイン・フェードアウトはシンプルな暗転（SimpleFade）
 	Bonjin::TransitionType GetTransitionInType() const override { return Bonjin::TransitionType::kFadeBlack; }

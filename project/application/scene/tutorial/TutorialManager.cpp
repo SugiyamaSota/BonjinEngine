@@ -361,7 +361,7 @@ bool TutorialManager::CheckCondition(BattleController* battleController, float d
 		bool anyDefeated = false;
 		if (battleController) {
 			for (const auto& enemy : battleController->GetEnemies()) {
-				if (enemy->GetIsDead()) {
+				if (enemy->IsDead()) {
 					anyDefeated = true;
 					break;
 				}

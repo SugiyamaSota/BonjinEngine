@@ -32,7 +32,7 @@ void IScene::DrawImGui() {
 	// 各シーンでドッキング位置やウィンドウサイズの設定を共有するため、共通のウィンドウ名を使用します
 	ImGui::Begin("Scene Settings");
 
-	ImGui::Text("Active Scene: %s", GetScenename());
+	ImGui::Text("Active Scene: %s", GetSceneName());
 	ImGui::Text("FPS: %.1f", ImGui::GetIO().Framerate);
 	ImGui::Separator();
 

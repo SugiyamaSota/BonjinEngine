@@ -28,19 +28,19 @@ void SrvManager::CreateSrv(uint32_t index, ID3D12Resource* resource, SrvType typ
 	srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
 
 	switch (type) {
-	case SrvType::Texture2D:
+	case SrvType::kTexture2D:
 		srvDesc.Format = desc.Format;
 		srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
 		srvDesc.Texture2D.MipLevels = desc.MipLevels;
 		break;
 
-	case SrvType::TextureCube:
+	case SrvType::kTextureCube:
 		srvDesc.Format = desc.Format;
 		srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURECUBE;
 		srvDesc.TextureCube.MipLevels = desc.MipLevels; // または UINT_MAX
 		break;
 
-	case SrvType::StructuredBuffer:
+	case SrvType::kStructuredBuffer:
 		srvDesc.Format = DXGI_FORMAT_UNKNOWN;
 		srvDesc.ViewDimension = D3D12_SRV_DIMENSION_BUFFER;
 		srvDesc.Buffer.FirstElement = 0;
@@ -48,7 +48,7 @@ void SrvManager::CreateSrv(uint32_t index, ID3D12Resource* resource, SrvType typ
 		srvDesc.Buffer.StructureByteStride = stride;
 		break;
 
-	case SrvType::DepthTexture:
+	case SrvType::kDepthTexture:
 		srvDesc.Format = DXGI_FORMAT_R24_UNORM_X8_TYPELESS;
 		srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
 		srvDesc.Texture2D.MipLevels = 1;

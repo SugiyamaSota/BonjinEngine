@@ -3,10 +3,10 @@
 
 // 衝突情報
 struct CollisionMapInfo {
-	bool isHotTop_ = false;
-	bool isLandin_ = false;
-	bool isHitWall_ = false;
-	Bonjin::Vector3 movement_;
+	bool isHitTop = false;
+	bool isLanding = false;
+	bool isHitWall = false;
+	Bonjin::Vector3 movement;
 };
 
 // オブジェクトの４隅

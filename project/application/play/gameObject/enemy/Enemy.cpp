@@ -10,7 +10,7 @@ using namespace Bonjin;
 
 void Enemy::Initialize(Object3D* model, Camera* camera, const Vector3& position) {
 	GameObjectInitConfig config;
-	config.physicsType = PhysicsType::Gravity;
+	config.physicsType = PhysicsType::kGravity;
 	config.hasCollider = true;
 	config.categoryAttr = kAttributeEnemy;
 	config.collisionMask = kAttributePlayer | kAttributeAnchor;
@@ -56,7 +56,7 @@ void Enemy::OnLoseChase() {
 void Enemy::OnMapCollision(const CollisionMapInfo& collisionMapinfo) {
 	GameObject::OnMapCollision(collisionMapinfo);
 
-	if (collisionMapinfo.isHitWall_) {
+	if (collisionMapinfo.isHitWall) {
 		if (state_ == State::kPatrol) {
 			velocity_.x *= -1.0f;
 			lrDirection_ =

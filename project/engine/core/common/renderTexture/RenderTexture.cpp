@@ -23,7 +23,7 @@ RenderTexture::RenderTexture(ID3D12Device* device, D3D12_CPU_DESCRIPTOR_HANDLE r
 	// 2. SRVの割り当てと生成
 	SrvManager* srvManager = SrvManager::GetInstance();
 	renderTextureSrvIndex_ = srvManager->Allocate();
-	srvManager->CreateSrv(renderTextureSrvIndex_, renderTextureResource_.Get(), SrvType::Texture2D);
+	srvManager->CreateSrv(renderTextureSrvIndex_, renderTextureResource_.Get(), SrvType::kTexture2D);
 
 	// 3. RTVの生成
 	D3D12_RENDER_TARGET_VIEW_DESC rtvDesc{};

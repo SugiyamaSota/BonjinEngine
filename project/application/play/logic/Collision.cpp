@@ -46,13 +46,13 @@ CollisionMapInfo ResolveMapCollision(
 	float width,
 	float height) {
 	CollisionMapInfo info{};
-	info.movement_ = movement;
+	info.movement = movement;
 
 	// 横方向を先に解決し、その結果を使って縦方向を調べる。
-	if (info.movement_.x != 0.0f) {
-		const Vector3 nextPosition = Add(position, Vector3{info.movement_.x, 0.0f, 0.0f});
-		const Corner topCorner = info.movement_.x > 0.0f ? kRightTop : kLeftTop;
-		const Corner bottomCorner = info.movement_.x > 0.0f ? kRightBottom : kLeftBottom;
+	if (info.movement.x != 0.0f) {
+		const Vector3 nextPosition = Add(position, Vector3{info.movement.x, 0.0f, 0.0f});
+		const Corner topCorner = info.movement.x > 0.0f ? kRightTop : kLeftTop;
+		const Corner bottomCorner = info.movement.x > 0.0f ? kRightBottom : kLeftBottom;
 		// 床や天井との境界を横壁として拾わないよう、上下端から少し内側を調べる。
 		const Vector3 top = Add(
 			GetCornerPosition(nextPosition, width, height, topCorner),
@@ -82,29 +82,29 @@ CollisionMapInfo ResolveMapCollision(
 			const Rect rect = mapChipField.GetRectByIndex(index.xIndex, index.yIndex);
 			bool resolved = false;
 
-			if (info.movement_.x > 0.0f) {
+			if (info.movement.x > 0.0f) {
 				const float correction = rect.right - (position.x + width / 2.0f);
 				// 既にわずかにめり込んでいる場合は負の補正で押し戻す。
-				if (correction < info.movement_.x) {
-					info.movement_.x = correction;
+				if (correction < info.movement.x) {
+					info.movement.x = correction;
 					resolved = true;
 				}
 			} else {
 				const float correction = rect.left - (position.x - width / 2.0f);
 				// 既にわずかにめり込んでいる場合は正の補正で押し戻す。
-				if (correction > info.movement_.x) {
-					info.movement_.x = correction;
+				if (correction > info.movement.x) {
+					info.movement.x = correction;
 					resolved = true;
 				}
 			}
-			info.isHitWall_ = resolved;
+			info.isHitWall = resolved;
 		}
 	}
 
-	if (info.movement_.y != 0.0f) {
-		const Vector3 nextPosition = Add(position, info.movement_);
-		const Corner leftCorner = info.movement_.y > 0.0f ? kLeftTop : kLeftBottom;
-		const Corner rightCorner = info.movement_.y > 0.0f ? kRightTop : kRightBottom;
+	if (info.movement.y != 0.0f) {
+		const Vector3 nextPosition = Add(position, info.movement);
+		const Corner leftCorner = info.movement.y > 0.0f ? kLeftTop : kLeftBottom;
+		const Corner rightCorner = info.movement.y > 0.0f ? kRightTop : kRightBottom;
 		// 壁との境界を床や天井として拾わないよう、左右端から少し内側を調べる。
 		const Vector3 left = Add(
 			GetCornerPosition(nextPosition, width, height, leftCorner),
@@ -118,19 +118,19 @@ CollisionMapInfo ResolveMapCollision(
 			const IndexSet index = mapChipField.GetMapChipIndexSetByPosition(hitPosition);
 			const Rect rect = mapChipField.GetRectByIndex(index.xIndex, index.yIndex);
 
-			if (info.movement_.y > 0.0f) {
+			if (info.movement.y > 0.0f) {
 				const float correction = rect.bottom - (position.y + height / 2.0f);
 				// 浮動小数点誤差などで天井へ少しめり込んでも、下へ押し戻す。
-				if (correction < info.movement_.y) {
-					info.movement_.y = correction;
-					info.isHotTop_ = true;
+				if (correction < info.movement.y) {
+					info.movement.y = correction;
+					info.isHitTop = true;
 				}
 			} else {
 				const float correction = rect.top - (position.y - height / 2.0f);
 				// 床へ少しめり込んだ状態も上へ押し戻す。
-				if (correction > info.movement_.y) {
-					info.movement_.y = correction;
-					info.isLandin_ = true;
+				if (correction > info.movement.y) {
+					info.movement.y = correction;
+					info.isLanding = true;
 				}
 			}
 		}

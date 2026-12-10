@@ -13,7 +13,7 @@ public:
 	void Draw() override;
 	Bonjin::SceneType GetNextScene() const override;
 	void DrawSceneImGui() override;
-	const char* GetScenename() const override { return "TutorialScene"; }
+	const char* GetSceneName() const override { return "TutorialScene"; }
 
 	// フェーズから参照するアクセサ
 	TutorialManager* GetTutorialManager() const { return tutorialManager_.get(); }

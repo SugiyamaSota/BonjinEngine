@@ -71,10 +71,10 @@ void DirectXCommon::Initialize() {
 	postEffectTexture_->GetResource()->SetName(L"postEffectTexture_");
 #endif
 
-	pso = std::make_unique<PSOManager>();
+	psoManager_ = std::make_unique<PSOManager>();
 
 	// PSOクラスを使用
-	pso->Initialize(
+	psoManager_->Initialize(
 		device_.Get(),
 		DXGI_FORMAT_R8G8B8A8_UNORM_SRGB,
 		DXGI_FORMAT_D24_UNORM_S8_UINT
@@ -321,8 +321,8 @@ void DirectXCommon::PostDraw()
 		}
 
 		// 描画実行
-		commandList_->SetGraphicsRootSignature(pso->GetRootSignature(postEffectType));
-		commandList_->SetPipelineState(pso->GetPipelineState(
+		commandList_->SetGraphicsRootSignature(psoManager_->GetRootSignature(postEffectType));
+		commandList_->SetPipelineState(psoManager_->GetPipelineState(
 			device_.Get(), postEffectType, BlendMode::kNone, D3D12_FILL_MODE_SOLID, D3D12_CULL_MODE_NONE
 		));
 		commandList_->SetGraphicsRootDescriptorTable(0, SrvManager::GetInstance()->GetGPUHandle(currentInput->GetSrvIndex()));

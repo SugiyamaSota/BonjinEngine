@@ -10,13 +10,13 @@ class MapChipField;
 namespace Bonjin { class Camera; }
 
 enum class PhysicsType {
-    None,     // 物理更新なし
-    Linear,   // 直線運動（重力なし）
-    Gravity,  // 重力あり
+    kNone,     // 物理更新なし
+    kLinear,   // 直線運動（重力なし）
+    kGravity,  // 重力あり
 };
 
 struct GameObjectInitConfig {
-	PhysicsType physicsType = PhysicsType::None;
+	PhysicsType physicsType = PhysicsType::kNone;
 	bool hasCollider = false;
 	uint32_t categoryAttr = 0;
 	uint32_t collisionMask = 0;
@@ -51,7 +51,7 @@ protected:
 	LRDirection lrDirection_ = LRDirection::kRight;
 
 	// 物理設定
-	PhysicsType physicsType_ = PhysicsType::None;
+	PhysicsType physicsType_ = PhysicsType::kNone;
 
 	// 重力の一時停止フラグ（trueの間は重力加速度を適用しない）
 	bool isGravitySuspended_ = false;

@@ -10,7 +10,7 @@
 #include"PSOManager.h"
 #include"math/Struct.h"
 
-#include "rendetTexture/RenderTexture.h"
+#include "renderTexture/RenderTexture.h"
 #include "depthStencil/DepthStencil.h"
 #include "PostEffectTypes.h"
 
@@ -143,7 +143,7 @@ public:
 	ID3D12DescriptorHeap* GetDSVDescriptorHeap() { return depthStencil_->GetDescriptorHeap(); }
 
 	// PSO
-	PSOManager* GetPSO()const { return pso.get(); }
+	PSOManager* GetPSO()const { return psoManager_.get(); }
 
 	// RenderTexture
 	RenderTexture* GetRenderTexture() const { return renderTexture_.get(); }
@@ -186,7 +186,7 @@ private:
 	HANDLE fenceEvent_;
 
 	// PSO
-	std::unique_ptr<PSOManager> pso = nullptr;
+	std::unique_ptr<PSOManager> psoManager_ = nullptr;
 
 	// ビューポート
 	D3D12_VIEWPORT viewport_{};

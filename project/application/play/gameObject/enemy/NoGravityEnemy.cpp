@@ -12,7 +12,7 @@ using namespace Bonjin;
 
 void NoGravityEnemy::Initialize(Object3D* model, Camera* camera, const Vector3& position) {
 	GameObjectInitConfig config;
-	config.physicsType = PhysicsType::Linear; // 重力なし
+	config.physicsType = PhysicsType::kLinear; // 重力なし
 	config.hasCollider = true;
 	config.categoryAttr = kAttributeEnemy;
 	config.collisionMask = kAttributePlayer | kAttributeAnchor;
@@ -109,7 +109,7 @@ void NoGravityEnemy::OnMapCollision(const CollisionMapInfo& collisionMapinfo) {
 	GameObject::OnMapCollision(collisionMapinfo);
 
 	// 壁に当たったら反転
-	if (collisionMapinfo.isHitWall_ || collisionMapinfo.isHotTop_ || collisionMapinfo.isLandin_) {
+	if (collisionMapinfo.isHitWall || collisionMapinfo.isHitTop || collisionMapinfo.isLanding) {
 		if (state_ == State::kPatrol) {
 			lrDirection_ = (lrDirection_ == LRDirection::kRight) ? LRDirection::kLeft : LRDirection::kRight;
 		} else if (state_ == State::kChase) {

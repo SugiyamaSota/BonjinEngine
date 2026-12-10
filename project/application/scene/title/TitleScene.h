@@ -23,7 +23,7 @@ public:
 
     Bonjin::SceneType GetNextScene() const override;
 
-    const char* GetScenename() const override
+    const char* GetSceneName() const override
     {
         return "TitleScene";
     }
@@ -37,7 +37,7 @@ public:
     TitleWorld* GetWorld() const { return world_.get(); }
     TitleUI* GetUI() const { return ui_.get(); }
     Bonjin::Camera* GetCamera() const { return camera_; }
-    uint32_t GetShutdownSEId() const { return shutdownSEId; }
+    uint32_t GetShutdownSEId() const { return shutdownSEId_; }
 
 private:
     // --- 3D背景ワールド ---
@@ -49,5 +49,5 @@ private:
     // --- タイマー ---
     float timer_ = 0.0f;
 
-    uint32_t shutdownSEId = 0;
+    uint32_t shutdownSEId_ = 0;
 };

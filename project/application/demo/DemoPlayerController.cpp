@@ -88,7 +88,7 @@ bool DemoPlayerController::UpdateAttack(const BattleController& battleController
 			lockOnTimer_ = 0.0f;
 		}
 		shouldStop = true;
-	} else if (player->HasAnchor() && player->GetAnchor().GetStandBy() && !player->GetAnchor().IsDead()) {
+	} else if (player->HasAnchor() && player->GetAnchor().IsStandBy() && !player->GetAnchor().IsDead()) {
 		// 外れて壁に刺さったアンカーが残っていると次が撃てないので、長押しで回収する
 		isHoldingAnchor = true;
 		shouldStop = hasTarget;
@@ -119,7 +119,7 @@ const BaseEnemy* DemoPlayerController::FindEnemyInFront(const BattleController& 
 	const BaseEnemy* nearestEnemy = nullptr;
 	float nearestDistance = settings_.attackRange;
 	for (const auto& enemy : battleController.GetEnemies()) {
-		if (enemy->GetIsDead() || enemy->GetIsLockedOn()) {
+		if (enemy->IsDead() || enemy->IsLockedOn()) {
 			continue;
 		}
 		// 向いている側の近くにいるか

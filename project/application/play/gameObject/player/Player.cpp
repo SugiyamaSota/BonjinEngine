@@ -18,7 +18,7 @@ void Player::Initialize(Object3D* model, Camera* camera, const Vector3& position
 	height_ = kHeight;
 
 	GameObjectInitConfig config;
-	config.physicsType = PhysicsType::Gravity;
+	config.physicsType = PhysicsType::kGravity;
 	config.hasCollider = true;
 	config.categoryAttr = kAttributePlayer;
 	config.collisionMask = kAttributeEnemy | kAttributeGoal | kAttributeEnemyBullet;
@@ -594,7 +594,7 @@ void Player::Update() {
 		anchorHoldTimer_ = 0.0f;
 		if (isAnchorKeyTriggered) {
 			if (!isKnockedBack_) {
-				shootAnchor();
+				ShootAnchor();
 			}
 		}
 	}
@@ -658,8 +658,8 @@ void Player::Update() {
 	// テレポートの命令
 	if (request_.teleport) {
 		if (!isKnockedBack_) {
-			// アンカーが存在し、isStandByがtrueの場合
-			if (anchor_ && anchor_->GetStandBy()) {
+			// アンカーが存在し、IsStandBy() が trueの場合
+			if (anchor_ && anchor_->IsStandBy()) {
 				// アンカーの座標からテレポート先座標を取得
 				Vector3 anchorPos = anchor_->GetPosition();
 				Vector3 teleportPosition = anchorPos;
@@ -743,7 +743,7 @@ void Player::DrawAnchorLine() {
 	}
 }
 
-void Player::shootAnchor() {
+void Player::ShootAnchor() {
 	// アンカーがすでに存在する場合、またはストックが0の場合は何もしない
 	if (anchor_ != nullptr || anchorStock_ <= 0) {
 		return;
@@ -833,7 +833,7 @@ void Player::GainExp(int amount) {
 void Player::RemoveLockedOnEnemies(std::list<BaseEnemy*>& enemies) {
 	size_t defeatedCount = 0;
 	for (BaseEnemy* enemy : enemies) {
-		if (enemy != nullptr && !enemy->GetIsDead()) {
+		if (enemy != nullptr && !enemy->IsDead()) {
 			// 敵の左上をテレポートキューに追加
 			teleportQueue_.push_back(Add(enemy->GetWorldPosition(), teleportOffsetFromEnemy_));
 
@@ -906,7 +906,7 @@ void Player::HandleDefeatLockedOnRequest() {
 void Player::OnMapCollision(const CollisionMapInfo& collisionMapinfo) {
 	GameObject::OnMapCollision(collisionMapinfo);
 
-	if (collisionMapinfo.isHitWall_) {
+	if (collisionMapinfo.isHitWall) {
 		velocity_.x *= (1.0f - kAttenuationWall);
 	}
 }

@@ -7,13 +7,13 @@
 
 namespace Bonjin {
 
-static std::unique_ptr<Gamepad> sGamepadInstance;
+std::unique_ptr<Gamepad> Gamepad::instance_;
 
 Gamepad* Gamepad::GetInstance() {
-    if (!sGamepadInstance) {
-        sGamepadInstance = std::make_unique<Gamepad>(ConstructorKey{});
+    if (!instance_) {
+        instance_ = std::make_unique<Gamepad>(ConstructorKey{});
     }
-    return sGamepadInstance.get();
+    return instance_.get();
 }
 
 void Gamepad::Update() {

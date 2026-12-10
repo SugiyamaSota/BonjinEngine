@@ -35,7 +35,7 @@ public:
 
 	void DrawSceneImGui() override;
 
-	const char* GetScenename()const override {
+	const char* GetSceneName()const override {
 		return "TestScene";
 	}
 
@@ -57,8 +57,8 @@ private:
 
 	std::unique_ptr<Bonjin::Sprite> testSprite_ = nullptr;
 
-	Bonjin::ParticleManager* pm = nullptr;
-	Bonjin::ParticleConfig ringEffect;
+	Bonjin::ParticleManager* particleManager_ = nullptr;
+	Bonjin::ParticleConfig ringEffect_;
 
 	std::unique_ptr<Bonjin::TextSprite> testTextSprite_ = nullptr;
 	char textBuffer_[256] = {};
