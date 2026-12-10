@@ -19,10 +19,10 @@ void Camera::Initialize(uint32_t clientWidth, uint32_t clientHeight) {
 	phi_ = DegToRad(75.0f);
 	targetPosition_ = { 0,0,0 };
 	isTargeting_ = true;
-	farZ_ = 1000.0f;
+	farZ_ = kDefaultFarZ;
 
 	viewMatrix_ = MakeIdentity4x4();
-	projectionMatrix_ = MakePerspectiveFovMatrix(0.45f, float(clientWidth) / float(clientHeight), 0.1f, farZ_);
+	projectionMatrix_ = MakePerspectiveFovMatrix(kDefaultFovY, float(clientWidth) / float(clientHeight), kDefaultNearZ, farZ_);
 }
 
 void Camera::Update(CameraType type) {
@@ -52,7 +52,7 @@ void Camera::Update(CameraType type) {
 		shakeOffset_.y = ((float)rand() / RAND_MAX * 2.0f - 1.0f) * shakeIntensity_;
 
 		// 時間を減衰させる (deltaTimeが引数にない場合は固定値 1/60等)
-		shakeDuration_ -= 1.0f / 60.0f;
+		shakeDuration_ -= Bonjin::Time::kFixedDeltaTime;
 	}
 
 	// --- 行列生成 ---

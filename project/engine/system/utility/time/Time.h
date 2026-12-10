@@ -19,6 +19,12 @@ namespace Bonjin {
         Time& operator=(const Time&) = delete;
 
     public:
+        // ゲームの想定フレームレート
+        static constexpr float kTargetFps = 60.0f;
+        // 1 フレームを固定の時間として進めるときの経過時間 (秒)
+        static constexpr float kFixedDeltaTime = 1.0f / kTargetFps;
+
+    public:
         // シングルトン: インスタンスの取得
         static Time* GetInstance();
         // シングルトン: インスタンスの破棄

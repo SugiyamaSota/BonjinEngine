@@ -94,6 +94,10 @@ public:
 	Vector3 Project(const Vector3& worldPos);
 
 	static constexpr float kDefaultRadius = 50.0f;
+	// 透視投影の既定値（縦の視野角[rad]、ニア、ファー）
+	static constexpr float kDefaultFovY = 0.45f;
+	static constexpr float kDefaultNearZ = 0.1f;
+	static constexpr float kDefaultFarZ = 1000.0f;
 
 	///// --- ゲッター関数 --- /////
 	Matrix4x4 GetViewMatrix()const { return viewMatrix_; }

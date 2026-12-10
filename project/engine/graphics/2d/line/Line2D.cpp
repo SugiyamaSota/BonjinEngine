@@ -4,12 +4,13 @@
 #include "PSOManager.h"
 #include "Convert.h"
 #include "Matrix.h"
+#include "windows/WinApp.h"
 
 namespace Bonjin {
 
 Line2D::Line2D() {
-    // 既存のスプライトに合わせ、1280x720の正射影行列を作成
-    projectionMatrix_ = MakeOrthographicMatrix(0.0f, 0.0f, 1280.0f, 720.0f, 0.0f, 100.0f);
+    // 既存のスプライトに合わせ、画面サイズの正射影行列を作成
+    projectionMatrix_ = MakeOrthographicMatrix(0.0f, 0.0f, float(WinApp::kClientWidth), float(WinApp::kClientHeight), 0.0f, 100.0f);
 }
 
 Line2D::~Line2D() {

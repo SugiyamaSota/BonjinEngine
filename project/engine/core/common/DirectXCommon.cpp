@@ -12,6 +12,7 @@
 #include "math/Matrix.h"
 #include "SceneManager.h"
 #include "time/Time.h"
+#include "Camera.h"
 
 std::unique_ptr<DirectXCommon> DirectXCommon::instance_;
 
@@ -105,8 +106,8 @@ void DirectXCommon::Initialize() {
 	fullScreenMaterial_.hsvSaturationMultiplier = 1.0f;
 	fullScreenMaterial_.hsvValueMultiplier = 1.0f;
 	fullScreenMaterial_.vignetteColor = { 0.0f, 0.0f, 0.0f };
-	fullScreenMaterial_.vignetteScale = 16.0f;
-	fullScreenMaterial_.vignettePower = 0.8f;
+	fullScreenMaterial_.vignetteScale = kDefaultVignetteScale;
+	fullScreenMaterial_.vignettePower = kDefaultVignettePower;
 	fullScreenMaterial_.dissolveMode = static_cast<int32_t>(DissolveMode::kBottomToTop);
 	fullScreenCB_ = CreateBufferResource(device_.Get(), sizeof(FullScreenMaterial));
 	fullScreenCB_->Map(0, nullptr, reinterpret_cast<void**>(&fullScreenData_));
@@ -204,7 +205,7 @@ void DirectXCommon::PostDraw()
 	SrvManager::GetInstance()->PreDraw();
 
 	// 定数バッファの更新
-	Matrix4x4 projectionMatrix_ = MakePerspectiveFovMatrix(0.45f, float(WinApp::GetInstance()->GetClientWidth()) / float(WinApp::GetInstance()->GetClientHeight()), 0.1f, 1000.0f);
+	Matrix4x4 projectionMatrix_ = MakePerspectiveFovMatrix(Camera::kDefaultFovY, float(WinApp::kClientWidth) / float(WinApp::kClientHeight), Camera::kDefaultNearZ, Camera::kDefaultFarZ);
 	fullScreenMaterial_.projectionInverse = Inverse(projectionMatrix_);
 	fullScreenMaterial_.time = Bonjin::Time::GetInstance()->GetElapsedTime();
 	*fullScreenData_ = fullScreenMaterial_;
@@ -272,8 +273,7 @@ void DirectXCommon::PostDraw()
 		if (outputTexture) {
 			outputTexture->ClearView(commandList_.Get());
 		} else {
-			float clearColor[] = { 0.1f, 0.25f, 0.5f, 1.0f };
-			commandList_->ClearRenderTargetView(rtvHandle, clearColor, 0, nullptr);
+			commandList_->ClearRenderTargetView(rtvHandle, kClearColor, 0, nullptr);
 		}
 
 		// エフェクトに対応するPSOの選択
@@ -362,8 +362,7 @@ void DirectXCommon::PostDraw()
 			// ImGui描画ターゲットとしてバックバッファを設定
 			commandList_->OMSetRenderTargets(1, &rtvHandles_[backBufferIndex], false, nullptr);
 			// バックバッファをクリア（ImGui UI の背景になる）
-			float clearColor[] = { 0.1f, 0.25f, 0.5f, 1.0f };
-			commandList_->ClearRenderTargetView(rtvHandles_[backBufferIndex], clearColor, 0, nullptr);
+			commandList_->ClearRenderTargetView(rtvHandles_[backBufferIndex], kClearColor, 0, nullptr);
 #endif
 		}
 	}
@@ -693,7 +692,7 @@ void DirectXCommon::InitializeFixFPS()
 
 void DirectXCommon::UpdateFixFPS()
 {
-	const std::chrono::microseconds kMinTime(uint64_t(1000000.0f / 60.f));
+	const std::chrono::microseconds kMinTime(uint64_t(1000000.0f / Bonjin::Time::kTargetFps));
 
 	const std::chrono::microseconds kMinCheckTime(uint64_t(1000000.0f / 65.f));
 

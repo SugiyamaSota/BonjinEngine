@@ -1,5 +1,6 @@
 #include "NoGravityEnemy.h"
 #include "ImGuiManager.h"
+#include "time/Time.h"
 #include "../../logic/Collision.h"
 #include "../player/Player.h"
 #include <cmath>
@@ -55,7 +56,7 @@ void NoGravityEnemy::ChaseBehavior() {
 	}
 
 	// 2. 角度の更新
-	chaseAngle_ += orbitDirection_ * noGravityStatus_.orbitSpeed * (1.0f / 60.0f);
+	chaseAngle_ += orbitDirection_ * noGravityStatus_.orbitSpeed * Bonjin::Time::kFixedDeltaTime;
 
 	// 3. 限界角度に達したら反転
 	if (chaseAngle_ >= maxOrbitAngle_) {
@@ -88,7 +89,7 @@ void NoGravityEnemy::ChaseBehavior() {
 
 void NoGravityEnemy::UpdateMotion() {
 	// 浮遊アニメーション (緩やかに傾く)
-	floatingTimer_ += 1.0f / 60.0f;
+	floatingTimer_ += Bonjin::Time::kFixedDeltaTime;
 	float param = std::sin(kPi * 2 * floatingTimer_ / 1.5f);
 	worldTransform_.rotate.z = param * 0.1f;
 }

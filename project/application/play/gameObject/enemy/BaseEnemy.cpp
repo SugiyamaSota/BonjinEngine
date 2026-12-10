@@ -5,6 +5,7 @@
 #include "../../logic/Collision.h"
 #include "Struct.h"
 #include "ImGuiManager.h"
+#include "time/Time.h"
 #include <cmath>
 #include <numbers>
 
@@ -102,7 +103,7 @@ void BaseEnemy::UpdateChaseAttack() {
 	if (isCharging_) {
 		return;
 	}
-	shootTimer_ -= 1.0f / 60.0f; // 60fps想定
+	shootTimer_ -= Bonjin::Time::kFixedDeltaTime; // 60fps想定
 	if (shootTimer_ > 0.0f) {
 		return;
 	}
@@ -164,10 +165,10 @@ Vector3 BaseEnemy::MakePatrolVelocity() const {
 void BaseEnemy::UpdateChargeAndBullets() {
 	// チャージ更新
 	if (isCharging_ && player_) {
-		chargeTimer_ -= 1.0f / 60.0f; // 60fps想定
+		chargeTimer_ -= Bonjin::Time::kFixedDeltaTime; // 60fps想定
 
 		// UVスクロール・スケールアニメーションの更新
-		uvScrollTimer_ += 1.0f / 60.0f;
+		uvScrollTimer_ += Bonjin::Time::kFixedDeltaTime;
 		Vector3 uvScale = Vector3(10.0f, 1.0f, 1.0f); // U方向に10倍スケール
 		Vector3 uvTranslate = Vector3(-uvScrollTimer_ * 1.5f, 0.0f, 0.0f); // U方向スクロール
 		Matrix4x4 uvTransform = MakeAffineMatrix(uvScale, Vector3(0.0f, 0.0f, 0.0f), uvTranslate);

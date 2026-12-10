@@ -1,6 +1,7 @@
 #include "SceneManager.h"
 #include "time/Time.h" // デルタタイムを取得するため（Timeクラスのパスは適宜修正）
 #include "DirectXCommon.h"
+#include "windows/WinApp.h"
 #include "SrvManager.h"
 #include "ImGuiEditorWindows.h"
 
@@ -31,7 +32,7 @@ void SceneManager::Finalize() {
 
 void SceneManager::Initialize() {
 	camera_ = std::make_unique<Camera>();
-	camera_->Initialize(1280, 720);
+	camera_->Initialize(WinApp::kClientWidth, WinApp::kClientHeight);
 	transition_ = std::make_unique<SceneTransition>();
 	transition_->Initialize();
 }
@@ -271,8 +272,8 @@ void SceneManager::ClearPostEffects() {
 void SceneManager::ResetPostEffects() {
 	SetFullScreenVignette(false);
 	SetFullScreenVignetteColor({ 0.0f, 0.0f, 0.0f });
-	SetFullScreenVignetteScale(16.0f);
-	SetFullScreenVignettePower(0.8f);
+	SetFullScreenVignetteScale(DirectXCommon::kDefaultVignetteScale);
+	SetFullScreenVignettePower(DirectXCommon::kDefaultVignettePower);
 	SetCRTShutDownProgress(0.0f);
 }
 

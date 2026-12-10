@@ -26,6 +26,12 @@ public:
 public:
 	using PostEffect = ::PostEffect;
 
+	// 画面クリア色
+	static constexpr float kClearColor[4] = { 0.1f, 0.25f, 0.5f, 1.0f };
+	// ビネットの既定値（ResetPostEffects でもこの値に戻す）
+	static constexpr float kDefaultVignetteScale = 16.0f;
+	static constexpr float kDefaultVignettePower = 0.8f;
+
 
 	/// --- インスタンス関連 ---
 	// 生成、取得

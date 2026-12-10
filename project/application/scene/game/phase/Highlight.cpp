@@ -245,8 +245,8 @@ void Highlight::SetupHighlightDissolve() {
 	sm->AddPostEffect(PostEffect::kDigitalDissolve);
 	sm->SetDissolveMode(dissolveMode_);
 	sm->SetDissolveThreshold(0.0f); // 真っ黒から実体化スタート
-	sm->SetDissolveEdgeWidth(0.06f); // サイバー発光エッジ
-	sm->SetDissolveEdgeColor({ 0.0f, 1.5f, 2.0f }); // サイバーブルー
+	sm->SetDissolveEdgeWidth(Bonjin::kTransitionDissolveEdgeWidth); // サイバー発光エッジ
+	sm->SetDissolveEdgeColor(Bonjin::kTransitionEdgeColor); // サイバーブルー
 }
 
 void Highlight::ChangeStep(std::unique_ptr<IHighlightStep> next, BattleController& battleController) {

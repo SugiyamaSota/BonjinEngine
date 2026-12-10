@@ -2,6 +2,7 @@
 
 #include "IGamePhase.h"
 #include "Sprite.h"
+#include "windows/WinApp.h"
 #include <vector>
 #include <memory>
 #include <random>
@@ -45,8 +46,8 @@ private:
 	uint32_t shutdownSEId_   = 0;
 
 	// 画面解像度
-	static constexpr float kScreenW = 1280.0f;
-	static constexpr float kScreenH = 720.0f;
+	static constexpr float kScreenW = static_cast<float>(WinApp::kClientWidth);
+	static constexpr float kScreenH = static_cast<float>(WinApp::kClientHeight);
 
 	// グリッド分割数
 	static constexpr int   kGridCols          = 5;     // 横分割数

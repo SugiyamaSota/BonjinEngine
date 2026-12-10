@@ -515,6 +515,9 @@
     <ClInclude Include="engine\system\utility\math\Struct.h">
       <Filter>engine\math\ヘッダー</Filter>
     </ClInclude>
+    <ClInclude Include="engine\system\utility\math\MathConstants.h">
+      <Filter>engine\math\ヘッダー</Filter>
+    </ClInclude>
     <ClInclude Include="engine\graphics\2d\sprite\BaseSprite.h">
       <Filter>engine\sprite</Filter>
     </ClInclude>

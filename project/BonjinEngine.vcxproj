@@ -393,6 +393,7 @@
     <ClInclude Include="engine\system\utility\math\Convert.h" />
     <ClInclude Include="engine\system\utility\math\Matrix.h" />
     <ClInclude Include="engine\system\utility\math\Struct.h" />
+    <ClInclude Include="engine\system\utility\math\MathConstants.h" />
     <ClInclude Include="engine\system\utility\math\vector.h" />
     <ClInclude Include="engine\graphics\2d\sprite\BaseSprite.h" />
     <ClInclude Include="engine\graphics\2d\sprite\Sprite.h" />

@@ -3,6 +3,8 @@
 #include "GpuParticleManager.h"
 #include "../enemy/BaseEnemy.h"
 #include "SceneManager.h"
+#include "time/Time.h"
+#include "math/MathConstants.h"
 #include "ImGuiManager.h"
 #include "../../mapchip/MapChipField.h"
 #include <algorithm>
@@ -175,11 +177,11 @@ void Player::UpdateClearPerformance() {
 	if (!clearPerformance_.IsActive()) {
 		return;
 	}
-	const float deltaTime = 1.0f / 60.0f;
+	const float deltaTime = Time::kFixedDeltaTime;
 
 	// 入力は受け付けず、横の勢いだけ止めて重力と地形判定は続ける
 	velocity_.x *= 0.8f;
-	if (std::abs(velocity_.x) < 0.001f) {
+	if (std::abs(velocity_.x) < kEpsilon) {
 		velocity_.x = 0.0f;
 	}
 
@@ -253,7 +255,7 @@ void Player::UpdateDash() {
 
 	// 踏み込み中
 	if (dashBurstTimer_ > 0.0f) {
-		dashBurstTimer_ -= 1.0f / 60.0f;
+		dashBurstTimer_ -= Time::kFixedDeltaTime;
 		if (dashBurstTimer_ <= 0.0f) {
 			dashBurstTimer_ = 0.0f;
 			// 踏み込みが終わった時にまだ押していればダッシュ状態へ
@@ -407,7 +409,7 @@ void Player::Update() {
 
 	// ダメージVignette演出の更新
 	if (damageEffectTimer_ > 0.0f) {
-		damageEffectTimer_ -= 1.0f / 60.0f;
+		damageEffectTimer_ -= Time::kFixedDeltaTime;
 		auto sceneManager = Bonjin::SceneManager::GetInstance();
 		if (damageEffectTimer_ <= 0.0f) {
 			damageEffectTimer_ = 0.0f;
@@ -420,8 +422,8 @@ void Player::Update() {
 			// EaseOutQuad を使って一瞬で画面が赤くなり、最初は速く、後からゆっくり消えるようにする
 			float easedT = 1.0f - (1.0f - t) * (1.0f - t);
 
-			float targetScale = (origVignetteScale_ > 24.0f) ? origVignetteScale_ : 24.0f;
-			float initialScale = 3.0f;
+			float targetScale = (std::max)(origVignetteScale_, kDamageVignetteMinEndScale);
+			float initialScale = kDamageVignetteStartScale;
 			float currentScaleVal = initialScale + easedT * (targetScale - initialScale);
 			sceneManager->SetFullScreenVignetteScale(currentScaleVal);
 
@@ -436,7 +438,7 @@ void Player::Update() {
 
 	// テレポートブラー演出の更新
 	if (teleportBlurTimer_ > 0.0f) {
-		teleportBlurTimer_ -= 1.0f / 60.0f;
+		teleportBlurTimer_ -= Time::kFixedDeltaTime;
 		auto sceneManager = Bonjin::SceneManager::GetInstance();
 		if (teleportBlurTimer_ <= 0.0f) {
 			teleportBlurTimer_ = 0.0f;
@@ -447,7 +449,7 @@ void Player::Update() {
 			if (std::find(activeEffects.begin(), activeEffects.end(), PostEffect::kRadialBlur) == activeEffects.end()) {
 				sceneManager->AddPostEffect(PostEffect::kRadialBlur);
 			}
-			float t = teleportBlurTimer_ / (std::max)(0.001f, teleportBlurMaxTime_); // 1.0 -> 0.0
+			float t = teleportBlurTimer_ / (std::max)(kEpsilon, teleportBlurMaxTime_); // 1.0 -> 0.0
 			float easedT = t * t;
 			sceneManager->SetRadialBlurWidth(easedT * teleportBlurWidth_);
 		}
@@ -458,7 +460,7 @@ void Player::Update() {
 
 	// テレポートキューの更新 (2体目以降は teleportInterval_ ごとに次の敵へ)
 	if (!teleportQueue_.empty()) {
-		teleportTimer_ -= 1.0f / 60.0f;
+		teleportTimer_ -= Time::kFixedDeltaTime;
 		if (teleportTimer_ <= 0.0f) {
 			ExecuteTeleport();
 		}
@@ -466,7 +468,7 @@ void Player::Update() {
 
 	// 2段ジャンプのクールダウン
 	if (doubleJumpCooldownTimer_ > 0.0f) {
-		doubleJumpCooldownTimer_ -= 1.0f / 60.0f;
+		doubleJumpCooldownTimer_ -= Time::kFixedDeltaTime;
 	}
 
 	// 1.移動処理
@@ -475,7 +477,7 @@ void Player::Update() {
 
 	// テレポート中・テレポート直後は重力を止めて滞空させる（急落下防止）
 	if (postTeleportFloatTimer_ > 0.0f) {
-		postTeleportFloatTimer_ -= 1.0f / 60.0f;
+		postTeleportFloatTimer_ -= Time::kFixedDeltaTime;
 	}
 	isGravitySuspended_ = !teleportQueue_.empty() || postTeleportFloatTimer_ > 0.0f;
 	if (isGravitySuspended_ && velocity_.y < 0.0f) {
@@ -484,7 +486,7 @@ void Player::Update() {
 
 	if (isKnockedBack_) {
 		velocity_.x *= kKnockbackAttenuation;
-		knockbackTimer_ -= 1.0f / 60.0f; // 1秒間に60フレームを想定
+		knockbackTimer_ -= Time::kFixedDeltaTime; // 1秒間に60フレームを想定
 		if (knockbackTimer_ <= 0.0f) {
 			isKnockedBack_ = false;
 			knockbackTimer_ = 0.0f;
@@ -492,7 +494,7 @@ void Player::Update() {
 	}
 
 	if (isInvincible_) {
-		invincibleTimer_ -= 1.0f / 60.0f; // 1秒間に60フレームを想定
+		invincibleTimer_ -= Time::kFixedDeltaTime; // 1秒間に60フレームを想定
 		if (invincibleTimer_ <= 0.0f) {
 			isInvincible_ = false;
 			invincibleTimer_ = 0.0f;
@@ -507,7 +509,7 @@ void Player::Update() {
 		} else if (std::abs(velocity_.x) > runAnimationSpeedThreshold_) {
 			animState = PlayerAnimator::State::kRun;
 		}
-		animator_.Update(1.0f / 60.0f, animState);
+		animator_.Update(Time::kFixedDeltaTime, animState);
 	}
 
 	// 2.物理とマップ衝突判定の更新
@@ -521,7 +523,7 @@ void Player::Update() {
 	if (turnTimer_ > 0.0f) {
 
 		{
-			turnTimer_ = (std::max)(turnTimer_ - 1.0f / 60.0f, 0.0f);
+			turnTimer_ = (std::max)(turnTimer_ - Time::kFixedDeltaTime, 0.0f);
 			// 左右の自キャラ角度テーブル (右:0, 左:π)
 			// 0とπの間を補間するので、振り返り中は必ずカメラ側を向いて回る
 			float destinationRotationYTable[] = {
@@ -541,7 +543,7 @@ void Player::Update() {
 	if (anchorStock_ < kMaxAnchorStock) {
 		float rechargeDuration = statusComponent_.GetFinalStatus().anchorRechargeTime;
 		if (rechargeDuration > 0.0f) {
-			anchorRechargeTimer_ += 1.0f / 60.0f;
+			anchorRechargeTimer_ += Time::kFixedDeltaTime;
 			if (anchorRechargeTimer_ >= rechargeDuration) {
 				anchorStock_++;
 				anchorRechargeTimer_ = 0.0f;
@@ -570,7 +572,7 @@ void Player::Update() {
 	if (anchor_ != nullptr) {
 		// すでにアンカーが存在する場合：長押しで回収
 		if (isAnchorKeyPressed) {
-			anchorHoldTimer_ += 1.0f / 60.0f;
+			anchorHoldTimer_ += Time::kFixedDeltaTime;
 			if (anchorHoldTimer_ >= kAnchorHoldTime) {
 				// ほつれ切断エフェクト開始
 				isFrayActive_ = true;
@@ -599,7 +601,7 @@ void Player::Update() {
 
 	// ほつれ切断エフェクトの進行
 	if (isFrayActive_) {
-		frayTimer_ += 1.0f / 60.0f;
+		frayTimer_ += Time::kFixedDeltaTime;
 		float progress = (std::clamp)(frayTimer_ / kFrayDuration, 0.0f, 1.0f);
 
 		// 重力による自然な落下計算（初速ゼロから下へ加速落下）
@@ -940,7 +942,7 @@ void Player::ApplyDamage(int damage) {
 	auto sceneManager = Bonjin::SceneManager::GetInstance();
 	sceneManager->SetFullScreenVignette(true);
 	sceneManager->SetFullScreenVignetteColor({ 1.0f, 0.0f, 0.0f });
-	sceneManager->SetFullScreenVignetteScale(3.0f);
+	sceneManager->SetFullScreenVignetteScale(kDamageVignetteStartScale);
 }
 
 void Player::ResetDamageEffect() {
@@ -982,7 +984,7 @@ void Player::UpdateStockGainEffect() {
 }
 
 void Player::UpdateShortCircuitEffect() {
-	const float dt = 1.0f / 60.0f;
+	const float dt = Time::kFixedDeltaTime;
 	const bool isShorting = enableShortCircuit_ && anchorStock_ <= 0;
 
 	// 本体の明るさ（ショート中はずっと暗いまま）
