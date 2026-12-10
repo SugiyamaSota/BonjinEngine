@@ -1,11 +1,17 @@
 #include "TitleUI.h"
 #include "input/Input.h"
 #include "input/Gamepad.h"
+#include "windows/WinApp.h"
 #include <cmath>
 #include <random>
 #include <algorithm>
 
 using namespace Bonjin;
+
+namespace {
+	// タイトル文字の通常位置の高さ
+	constexpr float kTitleTextY = 210.0f;
+}
 
 void TitleUI::Initialize() {
 	timer_ = 0.0f;
@@ -18,28 +24,28 @@ void TitleUI::Initialize() {
 	titleText_->Initialize();
 	titleText_->SetAnchor({ 0.5f, 0.5f, 0.0f });
 	titleText_->SetText(L"A N C H O R", 84, RGB(235, 250, 255));
-	titleText_->SetTranslate({ 640.0f, 210.0f });
+	titleText_->SetTranslate({ WinApp::kClientCenterX, kTitleTextY });
 
 	// メニュー項目1: GAME START
 	gameStartText_ = std::make_unique<TextSprite>();
 	gameStartText_->Initialize();
 	gameStartText_->SetAnchor({ 0.5f, 0.5f, 0.0f });
 	gameStartText_->SetText(L"> GAME START <", 36, RGB(0, 245, 255));
-	gameStartText_->SetTranslate({ 640.0f, 460.0f });
+	gameStartText_->SetTranslate({ WinApp::kClientCenterX, 460.0f });
 
 	// メニュー項目2: TUTORIAL
 	tutorialText_ = std::make_unique<TextSprite>();
 	tutorialText_->Initialize();
 	tutorialText_->SetAnchor({ 0.5f, 0.5f, 0.0f });
 	tutorialText_->SetText(L"  TUTORIAL  ", 36, RGB(110, 150, 180));
-	tutorialText_->SetTranslate({ 640.0f, 530.0f });
+	tutorialText_->SetTranslate({ WinApp::kClientCenterX, 530.0f });
 
 	// 操作案内テキスト
 	guideText_ = std::make_unique<TextSprite>();
 	guideText_->Initialize();
 	guideText_->SetAnchor({ 0.5f, 0.5f, 0.0f });
 	guideText_->SetText(L"[ W/S/UP/DOWN: SELECT    SPACE/'A': DIVE ]", 22, RGB(180, 220, 245));
-	guideText_->SetTranslate({ 640.0f, 620.0f });
+	guideText_->SetTranslate({ WinApp::kClientCenterX, 620.0f });
 }
 
 void TitleUI::Unload() {
@@ -134,7 +140,7 @@ void TitleUI::UpdateGlitch(float deltaTime) {
 				if (titleText_) {
 					float offsetX = static_cast<float>((rand() % 16) - 8);
 					float offsetY = static_cast<float>((rand() % 8) - 4);
-					titleText_->SetTranslate({ 640.0f + offsetX, 210.0f + offsetY });
+					titleText_->SetTranslate({ WinApp::kClientCenterX + offsetX, kTitleTextY + offsetY });
 					titleText_->SetColor({ 0.4f, 1.0f, 1.0f, 1.0f });
 				}
 			} else {
@@ -145,7 +151,7 @@ void TitleUI::UpdateGlitch(float deltaTime) {
 			isGlitching_ = false;
 			glitchTimer_ = 1.0f + static_cast<float>(rand() % 100) / 100.0f * 2.0f;
 			if (titleText_) {
-				titleText_->SetTranslate({ 640.0f, 210.0f });
+				titleText_->SetTranslate({ WinApp::kClientCenterX, kTitleTextY });
 				titleText_->SetColor({ 1.0f, 1.0f, 1.0f, 1.0f });
 			}
 		}

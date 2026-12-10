@@ -1,5 +1,6 @@
 #include "Enemy.h"
 #include "ImGuiManager.h"
+#include "time/Time.h"
 #include "../../logic/Collision.h"
 #include "../player/Player.h"
 #include <cmath>
@@ -36,7 +37,7 @@ void Enemy::UpdateMotion() {
 	}
 
 	// 歩くときに左右に揺れる
-	walkTimer_ += 1.0f / 60.0f;
+	walkTimer_ += Bonjin::Time::kFixedDeltaTime;
 
 	float param = std::sin(kPi * 2 * walkTimer_ / kWalkTimer);
 	float radian = kWalkMotionAngleStart + kWalkMotionAngleEnd * (param + 1.0f) / 2.0f;

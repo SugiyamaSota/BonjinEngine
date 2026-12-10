@@ -5,6 +5,10 @@
 
 namespace Bonjin {
 
+    // シーン遷移のディゾルブ演出の既定値（発光する縁の幅と色）
+    inline constexpr float kTransitionDissolveEdgeWidth = 0.06f;
+    inline constexpr Vector3 kTransitionEdgeColor = { 0.0f, 1.5f, 2.0f };
+
     /// <summary>
     /// シーン遷移演出の種類
     /// </summary>
@@ -36,7 +40,7 @@ namespace Bonjin {
         float waitDuration = 0.2f;                                 // 暗転中のタメ秒数
         TransitionType inType = TransitionType::kDigitalDissolve;  // イン演出の種類
         float inDuration = 1.0f;                                   // イン演出の秒数
-        Vector3 edgeColor = { 0.0f, 1.5f, 2.0f };                  // ディゾルブ時のサイバー発光色
+        Vector3 edgeColor = kTransitionEdgeColor;                  // ディゾルブ時のサイバー発光色
         DissolveMode dissolveMode = DissolveMode::kBottomToTop;     // ディゾルブの方向・モード
     };
 

@@ -1,4 +1,5 @@
 #include "Lightning3D.h"
+#include "math/MathConstants.h"
 #include "Camera.h"
 #include "DirectXCommon.h"
 #include "function/function.h"
@@ -29,7 +30,7 @@ void Lightning3D::Update(const Vector3& start, const Vector3& end, const Camera*
     // 開始から終了へのベクトル
     Vector3 dir = Subtract(end, start);
     float length = Length(dir);
-    if (length < 0.001f) {
+    if (length < kEpsilon) {
         // 長さが極小の場合は、何も描画しないように頂点色を透明にするか、縮退させる
         for (int i = 0; i < kVertexCount; ++i) {
             vertexData_[i] = { {start.x, start.y, start.z, 1.0f}, {0.0f, 0.0f, 0.0f, 0.0f} };
@@ -42,7 +43,7 @@ void Lightning3D::Update(const Vector3& start, const Vector3& end, const Camera*
 
     // 稲妻の法線ベクトル方向 (XY平面での垂直ベクトル + Z軸方向)
     Vector3 right = { -dirNorm.y, dirNorm.x, 0.0f };
-    if (Length(right) < 0.001f) {
+    if (Length(right) < kEpsilon) {
         right = { 0.0f, 1.0f, 0.0f };
     } else {
         right = Normalize(right);

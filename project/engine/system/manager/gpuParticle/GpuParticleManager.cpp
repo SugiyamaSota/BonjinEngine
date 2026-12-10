@@ -1,5 +1,6 @@
 #define NOMINMAX
 #include "GpuParticleManager.h"
+#include "math/MathConstants.h"
 #include "DirectXCommon.h"
 #include "Camera.h"
 #include "PSOManager.h"
@@ -163,20 +164,20 @@ void GpuParticleManager::GenerateSubdividedLine(
 
     Vector3 dir = Subtract(end, start);
     float length = Length(dir);
-    if (length < 0.001f) {
+    if (length < kEpsilon) {
         outPoints.push_back(end);
         return;
     }
 
     Vector3 dirNorm = Normalize(dir);
     Vector3 right = { -dirNorm.y, dirNorm.x, 0.0f };
-    if (Length(right) < 0.001f) {
+    if (Length(right) < kEpsilon) {
         right = { 0.0f, 1.0f, 0.0f };
     } else {
         right = Normalize(right);
     }
     Vector3 up = Cross(dirNorm, right);
-    if (Length(up) > 0.001f) {
+    if (Length(up) > kEpsilon) {
         up = Normalize(up);
     }
 
@@ -238,7 +239,7 @@ void GpuParticleManager::EmitLightning(const GpuLightningConfig& config) {
                 distSigned_(randomEngine_),
                 distSigned_(randomEngine_)
             };
-            if (Length(randomDir) > 0.001f) {
+            if (Length(randomDir) > kEpsilon) {
                 randomDir = Normalize(randomDir);
             }
             float spSpeed = config.sparkSpeed * (0.5f + 0.5f * dist01_(randomEngine_));
@@ -333,7 +334,7 @@ void GpuParticleManager::EmitSparks(
             dist01_(randomEngine_) * 1.5f + 0.2f,
             distSigned_(randomEngine_)
         };
-        if (Length(dir) > 0.001f) {
+        if (Length(dir) > kEpsilon) {
             dir = Normalize(dir);
         }
         float sp = speed * (0.4f + 0.8f * dist01_(randomEngine_));
@@ -357,7 +358,7 @@ void GpuParticleManager::EmitRadialSparks(
     Vector3 normRight = Normalize(planeRight);
     Vector3 normUp = Normalize(planeUp);
     Vector3 normForward = Cross(normRight, normUp);
-    if (Length(normForward) > 0.001f) {
+    if (Length(normForward) > kEpsilon) {
         normForward = Normalize(normForward);
     }
 
@@ -377,7 +378,7 @@ void GpuParticleManager::EmitRadialSparks(
         Vector3 dir = Add(Multiply(cosA, normRight), Multiply(sinA, normUp));
         float depthJitter = distSigned_(randomEngine_) * 0.35f;
         dir = Add(dir, Multiply(depthJitter, normForward));
-        if (Length(dir) > 0.001f) {
+        if (Length(dir) > kEpsilon) {
             dir = Normalize(dir);
         }
 

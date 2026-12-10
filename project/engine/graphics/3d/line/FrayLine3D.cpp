@@ -5,6 +5,8 @@
 #include "PSOManager.h"
 #include "Matrix.h"
 #include "vector.h"
+#include "math/MathConstants.h"
+#include "time/Time.h"
 #include <cmath>
 #include <cstdlib>
 #include <numbers>
@@ -33,11 +35,11 @@ void FrayLine3D::Update(
     float progress,
     float tension)
 {
-    animTime_ += 1.0f / 60.0f;
+    animTime_ += Bonjin::Time::kFixedDeltaTime;
 
     Vector3 dir = Subtract(end, start);
     float length = Length(dir);
-    if (length < 0.001f || (progress >= 1.0f && tension <= 0.0f)) {
+    if (length < kEpsilon || (progress >= 1.0f && tension <= 0.0f)) {
         // 長さがゼロまたは消滅完了時は透明化して終了
         for (int i = 0; i < kVertexCount; ++i) {
             vertexData_[i] = { {start.x, start.y, start.z, 1.0f}, {0.0f, 0.0f, 0.0f, 0.0f} };
@@ -50,7 +52,7 @@ void FrayLine3D::Update(
 
     // 糸の横方向（法線）ベクトル
     Vector3 right = { -dirNorm.y, dirNorm.x, 0.0f };
-    if (Length(right) < 0.001f) {
+    if (Length(right) < kEpsilon) {
         right = { 0.0f, 1.0f, 0.0f };
     } else {
         right = Normalize(right);

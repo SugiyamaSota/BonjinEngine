@@ -80,7 +80,7 @@ namespace Bonjin
 		virtual TransitionType GetTransitionOutType() const { return TransitionType::kDigitalDissolve; }
 		virtual float GetTransitionOutDuration() const { return 0.8f; }
 		virtual float GetTransitionWaitDuration() const { return 0.2f; }
-		virtual Vector3 GetTransitionEdgeColor() const { return { 0.0f, 1.5f, 2.0f }; }
+		virtual Vector3 GetTransitionEdgeColor() const { return kTransitionEdgeColor; }
 
 		/// <summary>
 		/// シーン入場（In）時の演出タイプ（デフォルトは DigitalDissolve）

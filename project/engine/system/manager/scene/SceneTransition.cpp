@@ -1,5 +1,6 @@
 #include "SceneTransition.h"
 #include "SceneManager.h"
+#include "math/MathConstants.h"
 #include <algorithm>
 
 using namespace Bonjin;
@@ -50,7 +51,7 @@ void SceneTransition::EnterPhase(TransitionPhase nextPhase) {
         if (desc_.outType == TransitionType::kDigitalDissolve) {
             sm->AddPostEffect(PostEffect::kDigitalDissolve);
             sm->SetDissolveThreshold(1.0f); // 完全に表示された状態から開始
-            sm->SetDissolveEdgeWidth(0.06f);
+            sm->SetDissolveEdgeWidth(kTransitionDissolveEdgeWidth);
             sm->SetDissolveEdgeColor(desc_.edgeColor);
             sm->SetDissolveMode(desc_.dissolveMode);
         } else if (desc_.outType == TransitionType::kFadeBlack) {
@@ -106,7 +107,7 @@ void SceneTransition::EnterPhase(TransitionPhase nextPhase) {
         if (desc_.inType == TransitionType::kDigitalDissolve) {
             AddPostEffectOnce(PostEffect::kDigitalDissolve);
             sm->SetDissolveThreshold(0.0f); // 真っ黒から実体化スタート
-            sm->SetDissolveEdgeWidth(0.06f);
+            sm->SetDissolveEdgeWidth(kTransitionDissolveEdgeWidth);
             sm->SetDissolveEdgeColor(desc_.edgeColor);
             sm->SetDissolveMode(desc_.dissolveMode);
         } else if (desc_.inType == TransitionType::kFadeBlack) {
@@ -138,7 +139,7 @@ void SceneTransition::Update(float deltaTime) {
 
     switch (phase_) {
     case TransitionPhase::kOut: {
-        float dur = (desc_.outDuration <= 0.0f) ? 0.001f : desc_.outDuration;
+        float dur = (desc_.outDuration <= 0.0f) ? kEpsilon : desc_.outDuration;
         progress_ = std::clamp(timer_ / dur, 0.0f, 1.0f);
         ApplyCurrentEffect();
 
@@ -161,7 +162,7 @@ void SceneTransition::Update(float deltaTime) {
     }
 
     case TransitionPhase::kIn: {
-        float dur = (desc_.inDuration <= 0.0f) ? 0.001f : desc_.inDuration;
+        float dur = (desc_.inDuration <= 0.0f) ? kEpsilon : desc_.inDuration;
         progress_ = std::clamp(timer_ / dur, 0.0f, 1.0f);
         ApplyCurrentEffect();
 

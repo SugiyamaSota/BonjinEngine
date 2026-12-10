@@ -5,6 +5,14 @@
 #include<memory>
 
 class WinApp {
+public:
+	// クライアント領域（ゲーム画面）の大きさ
+	static constexpr int32_t kClientWidth = 1280;
+	static constexpr int32_t kClientHeight = 720;
+	// 画面の中心座標
+	static constexpr float kClientCenterX = kClientWidth * 0.5f;
+	static constexpr float kClientCenterY = kClientHeight * 0.5f;
+
 private:
 	// GetInstance() の中でしか作れないようにするための鍵
 	struct ConstructorKey { explicit ConstructorKey() = default; };
@@ -78,10 +86,6 @@ private:
 	/// --- 変数 --- 
 	// シングルトンインスタンス
 	static std::unique_ptr<WinApp> instance_;
-
-	// クライアント領域
-	const int32_t kClientWidth = 1280;
-	const int32_t kClientHeight = 720;
 
 	// ウィンドウハンドル
 	HWND hwnd_ = nullptr;

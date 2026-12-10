@@ -16,6 +16,7 @@
 #include <chrono>
 #include <sstream>
 
+#include "math/MathConstants.h"
 using namespace Bonjin;
 
 void BattleController::Initialize(Camera* camera, const char* mapFilePath) {
@@ -768,7 +769,7 @@ void BattleController::EmitLandingDustEffect(const Vector3& position) {
 void BattleController::ResolveAnchorInstantLanding(Anchor& anchor) {
 	Vector3 start = anchor.GetPosition();
 	Vector3 velocity = anchor.GetVelocity();
-	if (Length(velocity) <= 0.001f) {
+	if (Length(velocity) <= kEpsilon) {
 		return;
 	}
 	Vector3 dir = Normalize(velocity);

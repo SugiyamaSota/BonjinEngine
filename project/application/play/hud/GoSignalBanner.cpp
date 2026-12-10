@@ -10,6 +10,13 @@
 #include <cmath>
 #include <numbers>
 
+namespace {
+    // 中央の帯の高さ
+    constexpr float kBarHeight = 150.0f;
+    // 文字の影をずらす量
+    constexpr float kShadowOffset = 3.0f;
+}
+
 namespace Bonjin {
 
 GoSignalBanner::GoSignalBanner() = default;
@@ -20,24 +27,24 @@ void GoSignalBanner::Initialize() {
     bgBarSprite_ = std::make_unique<Sprite>();
     bgBarSprite_->Initialize("default.png");
     bgBarSprite_->SetAnchor({ 0.5f, 0.5f, 0.0f });
-    bgBarSprite_->SetSize({ 1280.0f, 150.0f });
-    bgBarSprite_->SetTranslate({ 640.0f, 360.0f });
+    bgBarSprite_->SetSize({ float(WinApp::kClientWidth), kBarHeight });
+    bgBarSprite_->SetTranslate({ WinApp::kClientCenterX, WinApp::kClientCenterY });
     bgBarSprite_->SetColor({ 0.01f, 0.03f, 0.08f, 0.0f });
 
     // 2. 上部サイバー発光スリットライン
     accentLineTopSprite_ = std::make_unique<Sprite>();
     accentLineTopSprite_->Initialize("default.png");
     accentLineTopSprite_->SetAnchor({ 0.5f, 0.5f, 0.0f });
-    accentLineTopSprite_->SetSize({ 1280.0f, 3.0f });
-    accentLineTopSprite_->SetTranslate({ 640.0f, 285.0f });
+    accentLineTopSprite_->SetSize({ float(WinApp::kClientWidth), 3.0f });
+    accentLineTopSprite_->SetTranslate({ WinApp::kClientCenterX, WinApp::kClientCenterY - kBarHeight * 0.5f });
     accentLineTopSprite_->SetColor({ 0.0f, 0.85f, 1.0f, 0.0f });
 
     // 3. 下部サイバー発光スリットライン
     accentLineBtmSprite_ = std::make_unique<Sprite>();
     accentLineBtmSprite_->Initialize("default.png");
     accentLineBtmSprite_->SetAnchor({ 0.5f, 0.5f, 0.0f });
-    accentLineBtmSprite_->SetSize({ 1280.0f, 3.0f });
-    accentLineBtmSprite_->SetTranslate({ 640.0f, 435.0f });
+    accentLineBtmSprite_->SetSize({ float(WinApp::kClientWidth), 3.0f });
+    accentLineBtmSprite_->SetTranslate({ WinApp::kClientCenterX, WinApp::kClientCenterY + kBarHeight * 0.5f });
     accentLineBtmSprite_->SetColor({ 0.0f, 0.85f, 1.0f, 0.0f });
 
     // 4. シャドウ・グローテキスト（白ベーステクスチャ生成、マテリアルでネオンシアン）
@@ -45,7 +52,7 @@ void GoSignalBanner::Initialize() {
     shadowTextSprite_->Initialize();
     shadowTextSprite_->SetAnchor({ 0.5f, 0.5f, 0.0f });
     shadowTextSprite_->SetText(L"GO!", 140, RGB(255, 255, 255));
-    shadowTextSprite_->SetTranslate({ 643.0f, 363.0f });
+    shadowTextSprite_->SetTranslate({ WinApp::kClientCenterX + kShadowOffset, WinApp::kClientCenterY + kShadowOffset });
     shadowTextSprite_->SetColor({ 0.05f, 0.88f, 1.0f, 0.0f });
 
     // 5. メイン「GO!」テキスト（白ベーステクスチャ生成、マテリアルでエレクトリックゴールド）
@@ -53,7 +60,7 @@ void GoSignalBanner::Initialize() {
     mainTextSprite_->Initialize();
     mainTextSprite_->SetAnchor({ 0.5f, 0.5f, 0.0f });
     mainTextSprite_->SetText(L"GO!", 140, RGB(255, 255, 255));
-    mainTextSprite_->SetTranslate({ 640.0f, 360.0f });
+    mainTextSprite_->SetTranslate({ WinApp::kClientCenterX, WinApp::kClientCenterY });
     mainTextSprite_->SetColor({ 1.0f, 0.95f, 0.35f, 0.0f });
 
     isActive_ = false;

@@ -1,5 +1,6 @@
 #include "BaseSprite.h"
 #include "function/function.h"
+#include "windows/WinApp.h"
 #include <cassert>
 
 namespace Bonjin {
@@ -7,7 +8,7 @@ namespace Bonjin {
     BaseSprite::BaseSprite()
     {
         viewMatrix_ = MakeIdentity4x4();
-        projectionMatrix_ = MakeOrthographicMatrix(0.0f, 0.0f, 1280.0f, 720.0f, 0.0f, 100.0f);
+        projectionMatrix_ = MakeOrthographicMatrix(0.0f, 0.0f, float(WinApp::kClientWidth), float(WinApp::kClientHeight), 0.0f, 100.0f);
         viewProjectionMatrix_ = Multiply(viewMatrix_, projectionMatrix_);
 
         // デフォルトパラメータ

@@ -1,10 +1,12 @@
 #include "Object3D.h"
 #include "ModelManager.h"
+#include "Camera.h"
+#include "windows/WinApp.h"
 
 Object3D::Object3D() : BaseObject() {
     transform_ = InitializeWorldTransform();
     viewMatrix_ = MakeIdentity4x4();
-    projectionMatrix_ = MakePerspectiveFovMatrix(0.45f, float(1280) / float(720), 0.1f, 100.0f);
+    projectionMatrix_ = MakePerspectiveFovMatrix(Camera::kDefaultFovY, float(WinApp::kClientWidth) / float(WinApp::kClientHeight), Camera::kDefaultNearZ, Camera::kDefaultFarZ);
     viewProjectionMatrix_ = MakeIdentity4x4();
 }
 

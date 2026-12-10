@@ -78,8 +78,8 @@ namespace Bonjin
 		bool isDigitalDissolveAuto_ = false;
 		float digitalTransitionTimer_ = -1.0f; // ワンショット遷移タイマー
 		float digitalDissolveThreshold_ = 0.5f;
-		float digitalDissolveEdgeWidth_ = 0.06f;
-		Vector3 digitalDissolveEdgeColor_ = { 0.0f, 1.5f, 2.0f }; // 電子ネオンシアン
+		float digitalDissolveEdgeWidth_ = kTransitionDissolveEdgeWidth;
+		Vector3 digitalDissolveEdgeColor_ = kTransitionEdgeColor; // 電子ネオンシアン
 
 	private:
 		// --- ゲーム固有の関数 ---

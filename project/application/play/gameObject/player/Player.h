@@ -429,6 +429,10 @@ private:
 	// ダメージVignette演出用
 	float damageEffectTimer_ = 0.0f;
 	static inline const float kDamageEffectMaxTime = 0.5f;
+	// ダメージ直後のビネットの大きさ（小さいほど画面の端が赤く覆われる）
+	static inline const float kDamageVignetteStartScale = 3.0f;
+	// 演出の最後に戻すビネットの大きさの下限
+	static inline const float kDamageVignetteMinEndScale = 24.0f;
 	bool wasVignette_ = false;
 	Vector3 origVignetteColor_ = { 0.0f, 0.0f, 0.0f };
 	float origVignetteScale_ = 16.0f;

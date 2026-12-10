@@ -1,12 +1,14 @@
 #include "SkyBox.h"
 #include "ModelManager.h"
+#include "Camera.h"
+#include "windows/WinApp.h"
 
 SkyBox::SkyBox() : BaseObject() {
     primitiveType_ = PrimitiveType::kSkyBox;
     cullMode_ = CullMode::kNone;
 
     viewMatrix_ = MakeIdentity4x4();
-    projectionMatrix_ = MakePerspectiveFovMatrix(0.45f, float(1280) / float(720), 0.1f, 100.0f);
+    projectionMatrix_ = MakePerspectiveFovMatrix(Camera::kDefaultFovY, float(WinApp::kClientWidth) / float(WinApp::kClientHeight), Camera::kDefaultNearZ, Camera::kDefaultFarZ);
     viewProjectionMatrix_ = MakeIdentity4x4();
 }
 

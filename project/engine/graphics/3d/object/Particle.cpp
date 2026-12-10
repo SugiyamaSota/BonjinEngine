@@ -4,6 +4,7 @@
 
 #include "TextureManager.h"
 #include "SrvManager.h"
+#include "time/Time.h"
 
 
 Particle::Particle() :BaseObject() {
@@ -35,7 +36,7 @@ Particle::~Particle() {
 }
 
 void Particle::Update(Camera* camera) {
-	const float kDeltaTime = 1.0f / 60.0f;
+	const float kDeltaTime = Bonjin::Time::kFixedDeltaTime;
 
 	Matrix4x4 backTofrontMatrix = MakeRotateYMatrix(std::numbers::pi_v<float>);
 	Matrix4x4 billboardMatrix = Multiply(backTofrontMatrix, Inverse(camera->GetViewMatrix()));
