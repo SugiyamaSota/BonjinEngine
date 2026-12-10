@@ -215,7 +215,7 @@ void ImGuiEditorWindows::DrawGameView(SceneManager* sceneManager) {
 			};
 
 			for (const auto& [sceneType, scene] : sceneManager->GetScenes()) {
-				drawTab(scene->GetScenename(), sceneType);
+				drawTab(scene->GetSceneName(), sceneType);
 			}
 
 			ImGui::EndTabBar();

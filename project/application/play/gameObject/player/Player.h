@@ -156,14 +156,14 @@ public:
 	// レベル・経験値関連
 	void GainExp(int amount);
 
-	bool GetIsInvincible() const { return isInvincible_; }
+	bool IsInvincible() const { return isInvincible_; }
 
 	// 接地しているか
 	bool IsOnGround() const { return onGround_; }
 	// 空中ジャンプ(2段ジャンプ)がまだ残っているか (着地 / 空中で電撃撃破すると回復)
 	bool CanAirJump() const { return canAirJump_; }
 
-	bool GetIsGoalReached() const { return isGoalReached_; }
+	bool IsGoalReached() const { return isGoalReached_; }
 	void SetIsGoalReached(bool reached) { isGoalReached_ = reached; }
 
 	/// <summary>
@@ -322,13 +322,13 @@ private:
 	ActionRequest request_;
 
 	// --- アンカー関連 ---
-	float kAnchorSpeed = 0.1f; // アンカーの初速の大きさ
+	static constexpr float kAnchorSpeed = 0.1f; // アンカーの初速の大きさ
 
 	// --- アンカー ---
 	std::unique_ptr<Anchor> anchor_;
 	std::unique_ptr<Bonjin::Line3D> anchorLine_;
 	Bonjin::Vector4 lineColor_ = { 0.5f, 0.85f, 1.f, 0.5f };
-	void shootAnchor();
+	void ShootAnchor();
 
 	// アンカーストック管理
 	static inline const int kMaxAnchorStock = 3;

@@ -41,7 +41,7 @@ namespace Bonjin {
         float GetElapsedTime() const { return elapsedTime_; }
 
     private:
-        static std::unique_ptr<Time> instance;
+        static std::unique_ptr<Time> instance_;
 
         // 💡 デルタタイム (秒)
         float deltaTime_ = 0.0f;

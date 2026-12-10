@@ -190,6 +190,6 @@ namespace Bonjin {
             hasSrv_ = true;
         }
 
-        SrvManager::GetInstance()->CreateSrv(srvIndex_, textureResource_.Get(), SrvType::Texture2D);
+        SrvManager::GetInstance()->CreateSrv(srvIndex_, textureResource_.Get(), SrvType::kTexture2D);
     }
 }

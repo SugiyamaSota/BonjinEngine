@@ -42,26 +42,26 @@ void TestScene::Initialize(Camera* camera)
 	testSprite_ = std::make_unique<Sprite>();
 	testSprite_->Initialize("uvChecker.png");
 
-	pm = ParticleManager::GetInstance();
-	pm->Initialize();
+	particleManager_ = ParticleManager::GetInstance();
+	particleManager_->Initialize();
 
 	// 「炎」と「火花」など、見た目（モデルやテクスチャ）ごとにグループを作る
-	pm->CreateParticleGroup("ringGroup", ModelBuilder::ModelType::kCylinder, "resources/textures/gradationLine.png");
+	particleManager_->CreateParticleGroup("ringGroup", ModelBuilder::ModelType::kCylinder, "resources/textures/gradationLine.png");
 
-	ringEffect.position = { 0.0f, -1.0f, 0.0f };
-	ringEffect.rotate = { 0.0f, 0.0f, 0.0f };
-	ringEffect.velocity = { 0.0f, 0.0f, 0.0f };
-	ringEffect.scale = { 1.0f, 1.0f, 1.0f }; // 大きなリングにする
-	ringEffect.color = { 1.0f, 1.0f, 1.0f, 1.0f }; // オレンジ色
-	ringEffect.lifeTime = 2.0f;
+	ringEffect_.position = { 0.0f, -1.0f, 0.0f };
+	ringEffect_.rotate = { 0.0f, 0.0f, 0.0f };
+	ringEffect_.velocity = { 0.0f, 0.0f, 0.0f };
+	ringEffect_.scale = { 1.0f, 1.0f, 1.0f }; // 大きなリングにする
+	ringEffect_.color = { 1.0f, 1.0f, 1.0f, 1.0f }; // オレンジ色
+	ringEffect_.lifeTime = 2.0f;
 
 	auto ringUpdate = [](ParticleData& data, float deltaTime) {
 		data.transform.translate.y += deltaTime; // 回転速度を追
 		};
 
-	ringEffect.updateFunc = ringUpdate;
+	ringEffect_.updateFunc = ringUpdate;
 
-	ParticleManager::GetInstance()->Emit("ringGroup", ringEffect);
+	ParticleManager::GetInstance()->Emit("ringGroup", ringEffect_);
 
 	testTextSprite_ = std::make_unique<TextSprite>();
 	testTextSprite_->Initialize();
@@ -104,10 +104,10 @@ void TestScene::Update(float deltaTime) {
 	testSprite_->Update();
 
 	if (Input::GetInstance()->IsTrigger(DIK_SPACE)) {
-		ParticleManager::GetInstance()->Emit("ringGroup", ringEffect);
+		ParticleManager::GetInstance()->Emit("ringGroup", ringEffect_);
 	}
 
-	pm->Update(camera_);
+	particleManager_->Update(camera_);
 
 	// フェーズに応じた処理
 	switch (phase_) {
@@ -210,7 +210,7 @@ void TestScene::Draw() {
 	testSprite_->Draw();
 	testTextSprite_->Draw();
 
-	pm->Draw();
+	particleManager_->Draw();
 
 	// GPUパーティクル・雷の描画 (加算合成)
 	GpuParticleManager::GetInstance()->Draw(camera_);

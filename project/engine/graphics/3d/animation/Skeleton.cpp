@@ -104,7 +104,7 @@ SkinCluster SkeletonBuilder::CreateSkinCluster(
 	uint32_t srvIndex = SrvManager::GetInstance()->Allocate();
 	skinCluster.paletteSrvHandle.first = SrvManager::GetInstance()->GetCPUHandle(srvIndex);
 	skinCluster.paletteSrvHandle.second = SrvManager::GetInstance()->GetGPUHandle(srvIndex);
-	SrvManager::GetInstance()->CreateSrv(srvIndex, skinCluster.paletteResource.Get(), SrvType::StructuredBuffer, static_cast<uint32_t>(skeleton.joints.size()), sizeof(WellForGPU));
+	SrvManager::GetInstance()->CreateSrv(srvIndex, skinCluster.paletteResource.Get(), SrvType::kStructuredBuffer, static_cast<uint32_t>(skeleton.joints.size()), sizeof(WellForGPU));
 
 	// 2. influence用のResourceを確保
 	skinCluster.influenceResource = CreateBufferResource(device, sizeof(VertexInfluence) * modelData.vertices.size());

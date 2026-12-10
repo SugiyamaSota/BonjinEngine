@@ -5,6 +5,7 @@
 #include <dinput.h>
 #include <wrl/client.h>
 #include <XInput.h>
+#include <memory>
 
 namespace Bonjin {
 
@@ -20,6 +21,9 @@ public:
 private:
     Input(const Input&) = delete;
     Input& operator=(const Input&) = delete;
+
+    // シングルトンインスタンス
+    static std::unique_ptr<Input> instance_;
 
     // キー入力
     Microsoft::WRL::ComPtr<IDirectInput8> directInput_;

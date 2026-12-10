@@ -15,10 +15,10 @@ public:
 	void Update() override;
 
 	// 当たり判定メソッドを追加
-	bool isCollisionMap();
+	bool IsCollisionMap();
 
-	bool GetStandBy() const { return isStandBy; }
-	void SetStandBy(bool flag) { isStandBy = flag; }
+	bool IsStandBy() const { return isStandBy_; }
+	void SetStandBy(bool flag) { isStandBy_ = flag; }
 
 	float GetAngle() const { return worldTransform_.rotate.z; }
 
@@ -60,7 +60,7 @@ private:
 	Bonjin::Vector3 CornerPosition(const Bonjin::Vector3& center, Corner corner);
 
 	// 待機状態
-	bool isStandBy = false;
+	bool isStandBy_ = false;
 	bool isInstantResolved_ = false;
 
 	// 敵に当たったときの記録 (ヒットエフェクトは BattleController が出す)

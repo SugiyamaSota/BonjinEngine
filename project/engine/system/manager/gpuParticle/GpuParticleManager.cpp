@@ -128,7 +128,7 @@ void GpuParticleManager::CreateBuffers() {
     SrvManager::GetInstance()->CreateSrv(
         srvIndex_,
         instancingResource_.Get(),
-        SrvType::StructuredBuffer,
+        SrvType::kStructuredBuffer,
         kMaxParticles,
         sizeof(ParticleDataGPU)
     );

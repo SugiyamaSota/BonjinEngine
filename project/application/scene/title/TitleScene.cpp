@@ -50,7 +50,7 @@ void TitleScene::Initialize(Camera* camera) {
 	BgmPlayer::GetInstance()->Play("resources/sounds/bgm/title.mp3", true);
 
 	// SE登録
-	shutdownSEId = SoundManager::GetInstance()->LoadSound("resources/sounds/se/test2.mp3");
+	shutdownSEId_ = SoundManager::GetInstance()->LoadSound("resources/sounds/se/test2.mp3");
 }
 
 void TitleScene::Unload() {

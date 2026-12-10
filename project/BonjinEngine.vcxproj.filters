@@ -282,7 +282,7 @@
     <ClCompile Include="engine\system\manager\particle\ParticleManager.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="engine\core\common\rendetTexture\RenderTexture.cpp">
+    <ClCompile Include="engine\core\common\renderTexture\RenderTexture.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="engine\core\common\depthStencil\DepthStencil.cpp">
@@ -659,7 +659,7 @@
     <ClInclude Include="engine\system\manager\particle\ParticleManager.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="engine\core\common\rendetTexture\RenderTexture.h">
+    <ClInclude Include="engine\core\common\renderTexture\RenderTexture.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="engine\core\common\depthStencil\DepthStencil.h">

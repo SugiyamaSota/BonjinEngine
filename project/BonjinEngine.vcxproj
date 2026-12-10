@@ -196,7 +196,7 @@
     <ClCompile Include="application\core\Core.cpp" />
     <ClCompile Include="application\scene\test\TestScene.cpp" />
     <ClCompile Include="engine\core\common\depthStencil\DepthStencil.cpp" />
-    <ClCompile Include="engine\core\common\rendetTexture\RenderTexture.cpp" />
+    <ClCompile Include="engine\core\common\renderTexture\RenderTexture.cpp" />
     <ClCompile Include="engine\graphics\3d\animation\Animation.cpp" />
     <ClCompile Include="engine\graphics\3d\animation\Skeleton.cpp" />
     <ClCompile Include="engine\graphics\3d\builder\ModelBuilder.cpp" />
@@ -319,7 +319,7 @@
     <ClInclude Include="application\play\mapchip\StageBlockRenderer.h" />
     <ClInclude Include="application\scene\test\TestScene.h" />
     <ClInclude Include="engine\core\common\depthStencil\DepthStencil.h" />
-    <ClInclude Include="engine\core\common\rendetTexture\RenderTexture.h" />
+    <ClInclude Include="engine\core\common\renderTexture\RenderTexture.h" />
     <ClInclude Include="engine\graphics\3d\animation\Animation.h" />
     <ClInclude Include="engine\graphics\3d\animation\Skeleton.h" />
     <ClInclude Include="engine\graphics\3d\builder\ModelBuilder.h" />

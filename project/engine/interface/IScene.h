@@ -72,7 +72,7 @@ namespace Bonjin
 		/// シーン名の登録兼取得
 		/// </summary>
 		/// <returns></returns>
-		virtual const char* GetScenename()const = 0;
+		virtual const char* GetSceneName()const = 0;
 
 		/// <summary>
 		/// シーン退場（Out）時の演出タイプ（デフォルトは DigitalDissolve）

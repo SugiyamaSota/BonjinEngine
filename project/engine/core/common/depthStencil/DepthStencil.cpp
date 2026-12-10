@@ -32,7 +32,7 @@ DepthStencil::DepthStencil(ID3D12Device* device) : device_(device)
 	// SRVの割り当てと生成
 	SrvManager* srvManager = SrvManager::GetInstance();
 	srvIndex_ = srvManager->Allocate();
-	srvManager->CreateSrv(srvIndex_, resource_.Get(), SrvType::DepthTexture);
+	srvManager->CreateSrv(srvIndex_, resource_.Get(), SrvType::kDepthTexture);
 
 }
 

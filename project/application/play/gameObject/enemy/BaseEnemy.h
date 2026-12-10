@@ -42,10 +42,9 @@ public:
     void OnAnchorHit() { SetIsLockedOn(true); }
 
     // ゲッター/セッター
-    bool GetIsLockedOn() const { return isLockedOn_; }
+    bool IsLockedOn() const { return isLockedOn_; }
     void SetIsLockedOn(bool flag);
 
-    bool GetIsDead() const { return isDead_; }
     void SetIsDead(bool flag);
 
     bool ConsumeDefeatEffectRequest();

@@ -5,10 +5,10 @@
 namespace Bonjin {
 
 enum class SrvType {
-    Texture2D,
-    TextureCube,
-    StructuredBuffer,
-    DepthTexture
+    kTexture2D,
+    kTextureCube,
+    kStructuredBuffer,
+    kDepthTexture
 };
 
 class SrvManager {
@@ -31,7 +31,7 @@ public:
 private:
 
     uint32_t useCount_ = 0; // 現在どこまで使っているか
-    const uint32_t kMaxSRVCount = 512; // 最大数
+    static constexpr uint32_t kMaxSRVCount = 512; // 最大数
 };
 
 } // namespace Bonjin

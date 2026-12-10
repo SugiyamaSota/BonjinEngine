@@ -52,8 +52,8 @@ private:
 
     bool isActive_ = false;
     float timer_ = 0.0f;
-    const float kTotalDuration = 1.15f;
-    const float kImpactTime = 0.22f;
+    static constexpr float kTotalDuration = 1.15f;
+    static constexpr float kImpactTime = 0.22f;
     bool hasImpactTriggered_ = false;
 
     Player* cachedPlayer_ = nullptr;
