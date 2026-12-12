@@ -15,7 +15,9 @@ class MapChipField;
 class StageBlockRenderer {
 public:
 	// マップのブロックと飾りの層から、表示するブロックを作る
+	// 前に作ったブロックは捨てずに使い回す (フィールド切り替えでGPUバッファを作り直すと重いため)
 	void Build(const MapChipField& mapChipField);
+	// ブロックをすべて破棄する (使い回し用に取っておいたものも含む)
 	void Clear();
 
 	// 映っているブロックを選び、そのブロックのカメラ行列だけ更新する
@@ -28,21 +30,25 @@ public:
 private:
 	struct Block {
 		std::unique_ptr<Bonjin::Object3D> model;
+		size_t templateIndex = 0;    // どの見た目 (templates_ の何番目) か
 		Bonjin::Vector3 center{};    // カリング用の中心
 		float radius = 0.0f; // カリング用の半径 (ブロックがすっぽり入る球)
 	};
 
-	// 同じ見た目 (テクスチャと色) のブロックはモデルを共有して作る
-	std::unique_ptr<Bonjin::Object3D> CreateModel(const std::string& texture, const Bonjin::Vector4& color);
+	// 見た目 (テクスチャと色) ごとの元になるモデル。頂点・テクスチャ・マテリアルをブロックと共有する (描画はしない)
+	struct ModelTemplate {
+		std::string texture;
+		Bonjin::Vector4 color{};
+		std::unique_ptr<Bonjin::Object3D> model;
+		std::vector<std::unique_ptr<Bonjin::Object3D>> pool; // 今は使っていない、使い回せるブロック
+	};
+
+	// 見た目に合う templates_ の番号を返す (無ければ作る)
+	size_t FindOrCreateTemplate(const std::string& texture, const Bonjin::Vector4& color);
 	void AddBlock(const std::string& texture, const Bonjin::Vector4& color, const Bonjin::Vector3& position, float scale);
 
 	std::vector<Block> blocks_;
 	std::vector<Bonjin::Object3D*> visibleBlocks_;
-	struct ModelTemplate {
-		std::string texture;
-		Bonjin::Vector4 color{};
-		Bonjin::Object3D* model = nullptr;
-	};
 	std::vector<ModelTemplate> templates_;
 
 	bool isCullingEnabled_ = true;

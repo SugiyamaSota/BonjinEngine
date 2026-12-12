@@ -80,6 +80,15 @@ public:
 	void LoadStage(const std::string& filePath);
 
 	/// <summary>
+	/// ステージを構成するフィールドのパスを順番に並べて返す
+	/// ステージフォルダの中に field1, field2, ... (フォルダ または .json) があればそれを順に、
+	/// 無ければステージ自体を1つのフィールドとして返す
+	/// </summary>
+	/// <param name="stagePath">ステージファイル または ステージフォルダのパス</param>
+	/// <returns>LoadStage に渡せるフィールドのパス (1つ以上)</returns>
+	static std::vector<std::string> ListFieldPaths(const std::string& stagePath);
+
+	/// <summary>
 	/// ステージフォルダから読み込む (stage.csv: マップの形 / objects.json: プレイヤー・敵・ハイライト・飾り)
 	/// </summary>
 	/// <param name="folderPath">例: "resources/maps/stage1"</param>

@@ -148,6 +148,26 @@ void Player::ResolveMapEmbedding() {
 	}
 }
 
+void Player::WarpToField(const Vector3& position) {
+	// 前のフィールドに残っているものを片付ける
+	anchor_ = nullptr;
+	anchorHoldTimer_ = 0.0f;
+	isFrayActive_ = false;
+	teleportQueue_.clear();
+	teleportTimer_ = 0.0f;
+	postTeleportFloatTimer_ = 0.0f;
+	isGravitySuspended_ = false;
+	isKnockedBack_ = false;
+	dashBurstTimer_ = 0.0f;
+	isDashing_ = false;
+	isGoalReached_ = false;
+
+	SetPosition(position);
+	SetVelocity({ 0.0f, 0.0f, 0.0f });
+	// プレイヤーは2マス分の高さがあり、マスの中心に置くと足が床に埋まるので押し出す
+	ResolveMapEmbedding();
+}
+
 void Player::StartClearPerformance() {
 	if (clearPerformance_.IsActive()) {
 		return;

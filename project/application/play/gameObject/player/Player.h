@@ -92,6 +92,12 @@ public:
 	/// </summary>
 	void ResolveMapEmbedding();
 
+	/// <summary>
+	/// 次のフィールドへ移る (アンカーやテレポートを取り消して指定位置に置き直す。HPなどはそのまま)
+	/// 新しいフィールドのマップを読み込んだ後に呼ぶこと
+	/// </summary>
+	void WarpToField(const Bonjin::Vector3& position);
+
 	Bonjin::Vector3 GetWorldPosition();
 	Bonjin::AABB GetAABB();
 	void OnCollision(BaseEnemy* enemy);

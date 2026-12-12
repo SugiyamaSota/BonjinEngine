@@ -41,7 +41,12 @@ public:
 	const std::list<std::unique_ptr<BaseEnemy>>& GetEnemies() const { return enemies_; }
 	void SetEnemyRespawnEnabled(bool enabled) { isEnemyRespawnEnabled_ = enabled; }
 	bool IsEnemyRespawnEnabled() const { return isEnemyRespawnEnabled_; }
+	// 最後のフィールドのゴールに着いたらtrue (途中のフィールドのゴールでは次のフィールドへ移るだけ)
 	bool IsGoalReached() const { return isGoalReached_; }
+	// フィールド (1ステージ内の区画) の数と、今いるフィールドの番号 (0始まり)
+	size_t GetFieldCount() const { return fieldPaths_.size(); }
+	size_t GetCurrentFieldIndex() const { return currentFieldIndex_; }
+	bool HasNextField() const { return currentFieldIndex_ + 1 < fieldPaths_.size(); }
 	bool IsHitStopActive() const { return hitStopTimer_ > 0.0f; }
 	// ゴールの位置 (ゴールが無ければ原点)
 	Bonjin::Vector3 GetGoalPosition() const { return goal_ ? goal_->GetPosition() : Bonjin::Vector3{}; }
@@ -79,6 +84,34 @@ private:
 	std::list<BaseEnemy*> lockedOnEnemies_;
 
 	std::unique_ptr<MapChipField> mapChipField_;
+	// ステージを構成するフィールドのパス (ゴールに入るたびに次へ進む)
+	std::vector<std::string> fieldPaths_;
+	size_t currentFieldIndex_ = 0;
+	// フィールド切り替えの暗転・明転
+	enum class FieldFadePhase {
+		kNone, // 切り替え中ではない
+		kOut,   // 暗くしている
+		kBlack, // 真っ暗な画面を表示してからフィールドを差し替える
+		kIn,    // 明るくしている
+	};
+	FieldFadePhase fieldFadePhase_ = FieldFadePhase::kNone;
+	float fieldFadeTimer_ = 0.0f;
+	// 差し替える前に真っ暗なフレームを何枚表示するか
+	static inline const int kFieldBlackHoldFrames = 2;
+	int fieldBlackFrameCount_ = 0;
+	// 差し替え直後の1フレームは deltaTime を使わない (読み込みで長くなっているため)
+	bool isFieldFadeDeltaSkipped_ = false;
+	float fieldFadeOutDuration_ = 0.4f; // 暗くなるまでの秒数
+	float fieldFadeInDuration_ = 0.4f;  // 明るくなるまでの秒数
+	// 暗転を始める (真っ暗になったところで次のフィールドへ移る)
+	void StartFieldChange();
+	void UpdateFieldFade(float deltaTime);
+	// 暗転を終えて画面を元に戻す
+	void EndFieldFade();
+	// 指定したフィールドを読み込み、プレイヤーをその開始位置へ移す
+	void ChangeField(size_t fieldIndex);
+	// 今のフィールドの敵を生成する
+	void SpawnEnemies();
 	// ステージのブロック (当たり判定のあるブロック + 見た目だけの飾り) の表示
 	StageBlockRenderer stageBlocks_;
 	std::unique_ptr<Goal> goal_;
