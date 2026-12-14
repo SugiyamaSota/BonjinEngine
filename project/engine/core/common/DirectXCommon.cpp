@@ -12,23 +12,25 @@
 #include "math/Matrix.h"
 #include "SceneManager.h"
 #include "time/Time.h"
+#include "Camera.h"
 
-DirectXCommon* DirectXCommon::instance_ = nullptr;
+namespace Bonjin {
+
+std::unique_ptr<DirectXCommon> DirectXCommon::instance_;
 
 DirectXCommon* DirectXCommon::GetInstance() {
 	if (instance_ == nullptr) {
 		// 初回呼び出し時のみインスタンスを生成
-		instance_ = new DirectXCommon();
+		instance_ = std::make_unique<DirectXCommon>(ConstructorKey{});
 		instance_->Initialize(); // 必要であればInitializeを呼び出す
 	}
-	return instance_;
+	return instance_.get();
 }
 void DirectXCommon::DestroyInstance() {
-	delete instance_;
-	instance_ = nullptr;
+	instance_.reset();
 }
 
-DirectXCommon::DirectXCommon() {
+DirectXCommon::DirectXCommon(ConstructorKey) {
 }
 
 void DirectXCommon::Initialize() {
@@ -69,11 +71,10 @@ void DirectXCommon::Initialize() {
 	postEffectTexture_->GetResource()->SetName(L"postEffectTexture_");
 #endif
 
-
-	pso = std::make_unique<PSOManager>();
+	psoManager_ = std::make_unique<PSOManager>();
 
 	// PSOクラスを使用
-	pso->Initialize(
+	psoManager_->Initialize(
 		device_.Get(),
 		DXGI_FORMAT_R8G8B8A8_UNORM_SRGB,
 		DXGI_FORMAT_D24_UNORM_S8_UINT
@@ -106,8 +107,8 @@ void DirectXCommon::Initialize() {
 	fullScreenMaterial_.hsvSaturationMultiplier = 1.0f;
 	fullScreenMaterial_.hsvValueMultiplier = 1.0f;
 	fullScreenMaterial_.vignetteColor = { 0.0f, 0.0f, 0.0f };
-	fullScreenMaterial_.vignetteScale = 16.0f;
-	fullScreenMaterial_.vignettePower = 0.8f;
+	fullScreenMaterial_.vignetteScale = kDefaultVignetteScale;
+	fullScreenMaterial_.vignettePower = kDefaultVignettePower;
 	fullScreenMaterial_.dissolveMode = static_cast<int32_t>(DissolveMode::kBottomToTop);
 	fullScreenCB_ = CreateBufferResource(device_.Get(), sizeof(FullScreenMaterial));
 	fullScreenCB_->Map(0, nullptr, reinterpret_cast<void**>(&fullScreenData_));
@@ -205,7 +206,7 @@ void DirectXCommon::PostDraw()
 	SrvManager::GetInstance()->PreDraw();
 
 	// 定数バッファの更新
-	Matrix4x4 projectionMatrix_ = MakePerspectiveFovMatrix(0.45f, float(WinApp::GetInstance()->GetClientWidth()) / float(WinApp::GetInstance()->GetClientHeight()), 0.1f, 1000.0f);
+	Matrix4x4 projectionMatrix_ = MakePerspectiveFovMatrix(Camera::kDefaultFovY, float(WinApp::kClientWidth) / float(WinApp::kClientHeight), Camera::kDefaultNearZ, Camera::kDefaultFarZ);
 	fullScreenMaterial_.projectionInverse = Inverse(projectionMatrix_);
 	fullScreenMaterial_.time = Bonjin::Time::GetInstance()->GetElapsedTime();
 	*fullScreenData_ = fullScreenMaterial_;
@@ -273,8 +274,7 @@ void DirectXCommon::PostDraw()
 		if (outputTexture) {
 			outputTexture->ClearView(commandList_.Get());
 		} else {
-			float clearColor[] = { 0.1f, 0.25f, 0.5f, 1.0f };
-			commandList_->ClearRenderTargetView(rtvHandle, clearColor, 0, nullptr);
+			commandList_->ClearRenderTargetView(rtvHandle, kClearColor, 0, nullptr);
 		}
 
 		// エフェクトに対応するPSOの選択
@@ -321,8 +321,8 @@ void DirectXCommon::PostDraw()
 		}
 
 		// 描画実行
-		commandList_->SetGraphicsRootSignature(pso->GetRootSignature(postEffectType));
-		commandList_->SetPipelineState(pso->GetPipelineState(
+		commandList_->SetGraphicsRootSignature(psoManager_->GetRootSignature(postEffectType));
+		commandList_->SetPipelineState(psoManager_->GetPipelineState(
 			device_.Get(), postEffectType, BlendMode::kNone, D3D12_FILL_MODE_SOLID, D3D12_CULL_MODE_NONE
 		));
 		commandList_->SetGraphicsRootDescriptorTable(0, SrvManager::GetInstance()->GetGPUHandle(currentInput->GetSrvIndex()));
@@ -363,8 +363,7 @@ void DirectXCommon::PostDraw()
 			// ImGui描画ターゲットとしてバックバッファを設定
 			commandList_->OMSetRenderTargets(1, &rtvHandles_[backBufferIndex], false, nullptr);
 			// バックバッファをクリア（ImGui UI の背景になる）
-			float clearColor[] = { 0.1f, 0.25f, 0.5f, 1.0f };
-			commandList_->ClearRenderTargetView(rtvHandles_[backBufferIndex], clearColor, 0, nullptr);
+			commandList_->ClearRenderTargetView(rtvHandles_[backBufferIndex], kClearColor, 0, nullptr);
 #endif
 		}
 	}
@@ -652,7 +651,6 @@ void DirectXCommon::CreateSwapChain() {
 	swapChainResources_[1]->SetName(L"swapChainResources_[1]");
 #endif
 
-
 	//ディスクリプタヒープの生成
 	//ディスクリプタサイズを取得する
 	descriptorSizeSRV_ = device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
@@ -694,7 +692,7 @@ void DirectXCommon::InitializeFixFPS()
 
 void DirectXCommon::UpdateFixFPS()
 {
-	const std::chrono::microseconds kMinTime(uint64_t(1000000.0f / 60.f));
+	const std::chrono::microseconds kMinTime(uint64_t(1000000.0f / Bonjin::Time::kTargetFps));
 
 	const std::chrono::microseconds kMinCheckTime(uint64_t(1000000.0f / 65.f));
 
@@ -713,3 +711,5 @@ void DirectXCommon::UpdateFixFPS()
 
 	reference_ = std::chrono::steady_clock::now();
 }
+
+} // namespace Bonjin

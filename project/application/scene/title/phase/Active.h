@@ -2,7 +2,7 @@
 
 #include "ITitlePhase.h"
 
-namespace Bonjin::TitlePhase {
+namespace TitlePhase {
 
 /// <summary>
 /// タイトル待機・操作フェーズ

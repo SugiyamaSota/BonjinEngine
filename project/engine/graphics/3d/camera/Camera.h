@@ -4,6 +4,7 @@
 
 #include"math/Struct.h"
 
+namespace Bonjin {
 
 class Camera {
 
@@ -45,7 +46,6 @@ private:
 
 	// 遠クリップ距離 
 	float farZ_;
-
 
 	///// --- 関数 --- /////
 	// 移動処理
@@ -89,11 +89,15 @@ public:
 	/// 注視する対象の設定
 	/// </summary>
 	/// <param name="targetPosition">注視する座標</param>
-	void SetTarget(Vector3 targetPosition);
+	void SetTarget(const Vector3& targetPosition);
 
 	Vector3 Project(const Vector3& worldPos);
 
 	static constexpr float kDefaultRadius = 50.0f;
+	// 透視投影の既定値（縦の視野角[rad]、ニア、ファー）
+	static constexpr float kDefaultFovY = 0.45f;
+	static constexpr float kDefaultNearZ = 0.1f;
+	static constexpr float kDefaultFarZ = 1000.0f;
 
 	///// --- ゲッター関数 --- /////
 	Matrix4x4 GetViewMatrix()const { return viewMatrix_; }
@@ -107,10 +111,12 @@ public:
 	///// --- セッター関数 --- /////
 	void ResetPosition();
 	void ResetRotation();
-	void SetPosition(Vector3 position) { translation_ = position; }
+	void SetPosition(const Vector3& position) { translation_ = position; }
 	void SetRadius(float radius) { radius_ = radius; }
 	void StartShake(float intensity, float duration) {
 		shakeIntensity_ = intensity;
 		shakeDuration_ = duration;
 	}
 };
+
+} // namespace Bonjin

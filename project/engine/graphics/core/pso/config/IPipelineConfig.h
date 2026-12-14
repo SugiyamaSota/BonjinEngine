@@ -4,6 +4,8 @@
 #include <vector>
 #include "graphicsPipelineStateBuilder/GraphicsPipelineStateBuilder.h"
 
+namespace Bonjin {
+
 enum class ShaderStage {
     kVertex,
     kPixel,
@@ -28,3 +30,5 @@ public:
         D3D12_FILL_MODE fillMode,
         D3D12_CULL_MODE cullMode) = 0;
 };
+
+} // namespace Bonjin

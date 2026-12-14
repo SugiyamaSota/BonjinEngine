@@ -4,7 +4,9 @@
 #include "SceneManager.h"
 #include "../../../demo/DemoManager.h"
 
-namespace Bonjin::GamePhase {
+using namespace Bonjin;
+
+namespace GamePhase {
 
 void Goal::Enter(GameScene* scene) {
 	isSceneChangeRequested_ = false;

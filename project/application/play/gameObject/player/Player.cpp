@@ -2,9 +2,11 @@
 #include "Player.h"
 #include "GpuParticleManager.h"
 #include "../enemy/BaseEnemy.h"
+#include "../item/BuffItem.h"
 #include "SceneManager.h"
+#include "time/Time.h"
+#include "math/MathConstants.h"
 #include "ImGuiManager.h"
-#include "ParticleManager.h"
 #include "../../mapchip/MapChipField.h"
 #include <algorithm>
 #include <numbers>
@@ -17,10 +19,10 @@ void Player::Initialize(Object3D* model, Camera* camera, const Vector3& position
 	height_ = kHeight;
 
 	GameObjectInitConfig config;
-	config.physicsType = PhysicsType::Gravity;
+	config.physicsType = PhysicsType::kGravity;
 	config.hasCollider = true;
 	config.categoryAttr = kAttributePlayer;
-	config.collisionMask = kAttributeEnemy | kAttributeGoal | kAttributeEnemyBullet;
+	config.collisionMask = kAttributeEnemy | kAttributeGoal | kAttributeEnemyBullet | kAttributeItem;
 	config.tag = "Player";
 	GameObject::Initialize(model, camera, position, config);
 
@@ -147,6 +149,26 @@ void Player::ResolveMapEmbedding() {
 	}
 }
 
+void Player::WarpToField(const Vector3& position) {
+	// 前のフィールドに残っているものを片付ける
+	anchor_ = nullptr;
+	anchorHoldTimer_ = 0.0f;
+	isFrayActive_ = false;
+	teleportQueue_.clear();
+	teleportTimer_ = 0.0f;
+	postTeleportFloatTimer_ = 0.0f;
+	isGravitySuspended_ = false;
+	isKnockedBack_ = false;
+	dashBurstTimer_ = 0.0f;
+	isDashing_ = false;
+	isGoalReached_ = false;
+
+	SetPosition(position);
+	SetVelocity({ 0.0f, 0.0f, 0.0f });
+	// プレイヤーは2マス分の高さがあり、マスの中心に置くと足が床に埋まるので押し出す
+	ResolveMapEmbedding();
+}
+
 void Player::StartClearPerformance() {
 	if (clearPerformance_.IsActive()) {
 		return;
@@ -176,11 +198,11 @@ void Player::UpdateClearPerformance() {
 	if (!clearPerformance_.IsActive()) {
 		return;
 	}
-	const float deltaTime = 1.0f / 60.0f;
+	const float deltaTime = Time::kFixedDeltaTime;
 
 	// 入力は受け付けず、横の勢いだけ止めて重力と地形判定は続ける
 	velocity_.x *= 0.8f;
-	if (std::abs(velocity_.x) < 0.001f) {
+	if (std::abs(velocity_.x) < kEpsilon) {
 		velocity_.x = 0.0f;
 	}
 
@@ -209,12 +231,19 @@ void Player::UpdateClearPerformance() {
 	GameObject::Update();
 }
 
-void Player::OnCollision(Bonjin::Collider* other) {
+void Player::OnCollision(Collider* other) {
 	if (other->GetCategoryAttr() == kAttributeEnemy) {
-		Bonjin::BaseEnemy* enemy = static_cast<Bonjin::BaseEnemy*>(other->GetOwner());
+		BaseEnemy* enemy = static_cast<BaseEnemy*>(other->GetOwner());
 		OnCollision(enemy);
 	} else if (other->GetCategoryAttr() == kAttributeGoal) {
 		isGoalReached_ = true;
+	} else if (other->GetCategoryAttr() == kAttributeItem) {
+		// バフアイテムを拾う (消すのは BattleController。ここで消すと当たり判定の途中でリストが変わる)
+		BuffItem* item = static_cast<BuffItem*>(static_cast<GameObject*>(other->GetOwner()));
+		if (!item->IsCollected() && !statusComponent_.IsDead()) {
+			statusComponent_.AddBuff(item->GetBuffType());
+			item->Collect();
+		}
 	}
 }
 
@@ -254,7 +283,7 @@ void Player::UpdateDash() {
 
 	// 踏み込み中
 	if (dashBurstTimer_ > 0.0f) {
-		dashBurstTimer_ -= 1.0f / 60.0f;
+		dashBurstTimer_ -= Time::kFixedDeltaTime;
 		if (dashBurstTimer_ <= 0.0f) {
 			dashBurstTimer_ = 0.0f;
 			// 踏み込みが終わった時にまだ押していればダッシュ状態へ
@@ -380,7 +409,7 @@ void Player::Update() {
 
 	// ダメージVignette演出の更新
 	if (damageEffectTimer_ > 0.0f) {
-		damageEffectTimer_ -= 1.0f / 60.0f;
+		damageEffectTimer_ -= Time::kFixedDeltaTime;
 		auto sceneManager = Bonjin::SceneManager::GetInstance();
 		if (damageEffectTimer_ <= 0.0f) {
 			damageEffectTimer_ = 0.0f;
@@ -393,8 +422,8 @@ void Player::Update() {
 			// EaseOutQuad を使って一瞬で画面が赤くなり、最初は速く、後からゆっくり消えるようにする
 			float easedT = 1.0f - (1.0f - t) * (1.0f - t);
 
-			float targetScale = (origVignetteScale_ > 24.0f) ? origVignetteScale_ : 24.0f;
-			float initialScale = 3.0f;
+			float targetScale = (std::max)(origVignetteScale_, kDamageVignetteMinEndScale);
+			float initialScale = kDamageVignetteStartScale;
 			float currentScaleVal = initialScale + easedT * (targetScale - initialScale);
 			sceneManager->SetFullScreenVignetteScale(currentScaleVal);
 
@@ -409,7 +438,7 @@ void Player::Update() {
 
 	// テレポートブラー演出の更新
 	if (teleportBlurTimer_ > 0.0f) {
-		teleportBlurTimer_ -= 1.0f / 60.0f;
+		teleportBlurTimer_ -= Time::kFixedDeltaTime;
 		auto sceneManager = Bonjin::SceneManager::GetInstance();
 		if (teleportBlurTimer_ <= 0.0f) {
 			teleportBlurTimer_ = 0.0f;
@@ -420,7 +449,7 @@ void Player::Update() {
 			if (std::find(activeEffects.begin(), activeEffects.end(), PostEffect::kRadialBlur) == activeEffects.end()) {
 				sceneManager->AddPostEffect(PostEffect::kRadialBlur);
 			}
-			float t = teleportBlurTimer_ / (std::max)(0.001f, teleportBlurMaxTime_); // 1.0 -> 0.0
+			float t = teleportBlurTimer_ / (std::max)(kEpsilon, teleportBlurMaxTime_); // 1.0 -> 0.0
 			float easedT = t * t;
 			sceneManager->SetRadialBlurWidth(easedT * teleportBlurWidth_);
 		}
@@ -429,44 +458,17 @@ void Player::Update() {
 	HandleDefeatLockedOnRequest();
 	const bool wasOnGround = onGround_;
 
-	// テレポートキューの更新
+	// テレポートキューの更新 (2体目以降は teleportInterval_ ごとに次の敵へ)
 	if (!teleportQueue_.empty()) {
-		teleportTimer_ -= 1.0f / 60.0f;
+		teleportTimer_ -= Time::kFixedDeltaTime;
 		if (teleportTimer_ <= 0.0f) {
-			lastTeleportStartPos_ = worldTransform_.translate; // テレポート元の位置を保存
-
-			worldTransform_.translate = teleportQueue_.front();
-			teleportQueue_.pop_front();
-			teleportTimer_ = teleportInterval_;
-			ResolveMapEmbedding(); // 背が高いので床・天井にめり込んだら押し出す
-			UpdateModel(); // テレポート先の位置で即座にモデル行列を更新
-
-			// GPU雷霆エフェクトの発生
-			EmitTeleportLightning(lastTeleportStartPos_, worldTransform_.translate);
-			if (enableTeleportBlur_) {
-				teleportBlurTimer_ = teleportBlurMaxTime_; // テレポートブラーを開始
-			}
-
-			StartPostTeleportFloat(); // 速度リセット＋滞空開始
-			StartTeleportKickAnimation(); // ライダーキックのポーズ
-
-			// カメラシェイク
-			if (enableTeleportShake_ && camera_) {
-				camera_->StartShake(lockonTeleportShakeIntensity_, lockonTeleportShakeDuration_);
-			}
-
-			// テレポート終了時（最後の敵）はフィニッシュヒットストップ、途中は短いヒットストップ
-			if (teleportQueue_.empty()) {
-				RequestHitStop(teleportFinishHitStopDuration_);
-			} else {
-				RequestHitStop(teleportMidHitStopDuration_);
-			}
+			ExecuteTeleport();
 		}
 	}
 
 	// 2段ジャンプのクールダウン
 	if (doubleJumpCooldownTimer_ > 0.0f) {
-		doubleJumpCooldownTimer_ -= 1.0f / 60.0f;
+		doubleJumpCooldownTimer_ -= Time::kFixedDeltaTime;
 	}
 	// 2段ジャンプアニメの残り時間
 	if (doubleJumpAnimTimer_ > 0.0f) {
@@ -483,7 +485,7 @@ void Player::Update() {
 
 	// テレポート中・テレポート直後は重力を止めて滞空させる（急落下防止）
 	if (postTeleportFloatTimer_ > 0.0f) {
-		postTeleportFloatTimer_ -= 1.0f / 60.0f;
+		postTeleportFloatTimer_ -= Time::kFixedDeltaTime;
 	}
 	isGravitySuspended_ = !teleportQueue_.empty() || postTeleportFloatTimer_ > 0.0f;
 	if (isGravitySuspended_ && velocity_.y < 0.0f) {
@@ -492,7 +494,7 @@ void Player::Update() {
 
 	if (isKnockedBack_) {
 		velocity_.x *= kKnockbackAttenuation;
-		knockbackTimer_ -= 1.0f / 60.0f; // 1秒間に60フレームを想定
+		knockbackTimer_ -= Time::kFixedDeltaTime; // 1秒間に60フレームを想定
 		if (knockbackTimer_ <= 0.0f) {
 			isKnockedBack_ = false;
 			knockbackTimer_ = 0.0f;
@@ -500,7 +502,7 @@ void Player::Update() {
 	}
 
 	if (isInvincible_) {
-		invincibleTimer_ -= 1.0f / 60.0f; // 1秒間に60フレームを想定
+		invincibleTimer_ -= Time::kFixedDeltaTime; // 1秒間に60フレームを想定
 		if (invincibleTimer_ <= 0.0f) {
 			isInvincible_ = false;
 			invincibleTimer_ = 0.0f;
@@ -523,7 +525,7 @@ void Player::Update() {
 		} else if (std::abs(velocity_.x) > runAnimationSpeedThreshold_) {
 			animState = PlayerAnimator::State::kRun;
 		}
-		animator_.Update(1.0f / 60.0f, animState);
+		animator_.Update(Time::kFixedDeltaTime, animState);
 	}
 
 	// 2.物理とマップ衝突判定の更新
@@ -537,7 +539,7 @@ void Player::Update() {
 	if (turnTimer_ > 0.0f) {
 
 		{
-			turnTimer_ = (std::max)(turnTimer_ - 1.0f / 60.0f, 0.0f);
+			turnTimer_ = (std::max)(turnTimer_ - Time::kFixedDeltaTime, 0.0f);
 			// 左右の自キャラ角度テーブル (右:0, 左:π)
 			// 0とπの間を補間するので、振り返り中は必ずカメラ側を向いて回る
 			float destinationRotationYTable[] = {
@@ -557,7 +559,7 @@ void Player::Update() {
 	if (anchorStock_ < kMaxAnchorStock) {
 		float rechargeDuration = statusComponent_.GetFinalStatus().anchorRechargeTime;
 		if (rechargeDuration > 0.0f) {
-			anchorRechargeTimer_ += 1.0f / 60.0f;
+			anchorRechargeTimer_ += Time::kFixedDeltaTime;
 			if (anchorRechargeTimer_ >= rechargeDuration) {
 				anchorStock_++;
 				anchorRechargeTimer_ = 0.0f;
@@ -586,7 +588,7 @@ void Player::Update() {
 	if (anchor_ != nullptr) {
 		// すでにアンカーが存在する場合：長押しで回収
 		if (isAnchorKeyPressed) {
-			anchorHoldTimer_ += 1.0f / 60.0f;
+			anchorHoldTimer_ += Time::kFixedDeltaTime;
 			if (anchorHoldTimer_ >= kAnchorHoldTime) {
 				// ほつれ切断エフェクト開始
 				isFrayActive_ = true;
@@ -608,14 +610,14 @@ void Player::Update() {
 		anchorHoldTimer_ = 0.0f;
 		if (isAnchorKeyTriggered) {
 			if (!isKnockedBack_) {
-				shootAnchor();
+				ShootAnchor();
 			}
 		}
 	}
 
 	// ほつれ切断エフェクトの進行
 	if (isFrayActive_) {
-		frayTimer_ += 1.0f / 60.0f;
+		frayTimer_ += Time::kFixedDeltaTime;
 		float progress = (std::clamp)(frayTimer_ / kFrayDuration, 0.0f, 1.0f);
 
 		// 重力による自然な落下計算（初速ゼロから下へ加速落下）
@@ -672,8 +674,8 @@ void Player::Update() {
 	// テレポートの命令
 	if (request_.teleport) {
 		if (!isKnockedBack_) {
-			// アンカーが存在し、isStandByがtrueの場合
-			if (anchor_ && anchor_->GetStandBy()) {
+			// アンカーが存在し、IsStandBy() が trueの場合
+			if (anchor_ && anchor_->IsStandBy()) {
 				// アンカーの座標からテレポート先座標を取得
 				Vector3 anchorPos = anchor_->GetPosition();
 				Vector3 teleportPosition = anchorPos;
@@ -757,7 +759,7 @@ void Player::DrawAnchorLine() {
 	}
 }
 
-void Player::shootAnchor() {
+void Player::ShootAnchor() {
 	// アンカーがすでに存在する場合、またはストックが0の場合は何もしない
 	if (anchor_ != nullptr || anchorStock_ <= 0) {
 		return;
@@ -797,7 +799,6 @@ Vector3 Player::GetWorldPosition() {
 	return worldTransform_.translate;
 }
 
-
 AABB Player::GetAABB() {
 	AABB aabb;
 	Vector3 worldPos = GetWorldPosition();
@@ -806,7 +807,7 @@ AABB Player::GetAABB() {
 	return aabb;
 }
 
-void Player::OnCollision(Bonjin::BaseEnemy* enemy) {
+void Player::OnCollision(BaseEnemy* enemy) {
 	if (isInvincible_|| statusComponent_.GetRuntimeStatus().hp <= 0) {
 		return;
 	}
@@ -845,10 +846,10 @@ void Player::GainExp(int amount) {
 	}
 }
 
-void Player::RemoveLockedOnEnemies(std::list<Bonjin::BaseEnemy*>& enemies) {
+void Player::RemoveLockedOnEnemies(std::list<BaseEnemy*>& enemies) {
 	size_t defeatedCount = 0;
-	for (Bonjin::BaseEnemy* enemy : enemies) {
-		if (enemy != nullptr && !enemy->GetIsDead()) {
+	for (BaseEnemy* enemy : enemies) {
+		if (enemy != nullptr && !enemy->IsDead()) {
 			// 敵の左上をテレポートキューに追加
 			teleportQueue_.push_back(Add(enemy->GetWorldPosition(), teleportOffsetFromEnemy_));
 
@@ -870,36 +871,9 @@ void Player::RemoveLockedOnEnemies(std::list<Bonjin::BaseEnemy*>& enemies) {
 
 	// 最初のテレポートを開始
 	if (!teleportQueue_.empty()) {
-		lastTeleportStartPos_ = worldTransform_.translate; // 開始位置を保存
+		ExecuteTeleport();
 
-		worldTransform_.translate = teleportQueue_.front();
-		teleportQueue_.pop_front();
-		teleportTimer_ = teleportInterval_;
-		ResolveMapEmbedding(); // 背が高いので床・天井にめり込んだら押し出す
-		UpdateModel(); // テレポート先の位置で即座にモデル行列を更新
-
-		// GPU雷霆エフェクトの発生
-		EmitTeleportLightning(lastTeleportStartPos_, worldTransform_.translate);
-		if (enableTeleportBlur_) {
-			teleportBlurTimer_ = teleportBlurMaxTime_; // テレポートブラーを開始
-		}
-
-		StartPostTeleportFloat(); // 速度リセット＋滞空開始
-		StartTeleportKickAnimation(); // ライダーキックのポーズ
-
-		// カメラシェイク
-		if (enableTeleportShake_ && camera_) {
-			camera_->StartShake(lockonTeleportShakeIntensity_, lockonTeleportShakeDuration_);
-		}
-
-		// 初回テレポート（敵が1体のみなら終了時フィニッシュ、まだ残っていれば途中）
-		if (teleportQueue_.empty()) {
-			RequestHitStop(teleportFinishHitStopDuration_);
-		} else {
-			RequestHitStop(teleportMidHitStopDuration_);
-		}
-
-		// 演出終了まで無敵状態にする
+		// 演出終了まで無敵状態にする (全テレポート分 + 余裕2回分)
 		isInvincible_ = true;
 		invincibleTimer_ = teleportInterval_ * (teleportQueue_.size() + 2);
 	}
@@ -964,7 +938,7 @@ void Player::HandleDefeatLockedOnRequest() {
 void Player::OnMapCollision(const CollisionMapInfo& collisionMapinfo) {
 	GameObject::OnMapCollision(collisionMapinfo);
 
-	if (collisionMapinfo.isHitWall_) {
+	if (collisionMapinfo.isHitWall) {
 		velocity_.x *= (1.0f - kAttenuationWall);
 	}
 }
@@ -976,46 +950,6 @@ void Player::DrawImGui() {
 		ImGui::TreePop();
 	}
 #endif
-}
-
-void Player::EmitAnchorHitEffect(const Vector3& position) {
-	static std::mt19937 randomEngine(std::random_device{}());
-	ParticleManager* particleManager = ParticleManager::GetInstance();
-	
-	constexpr uint32_t kRayCount = 8;
-	std::uniform_real_distribution<float> rotateDistribution(
-		-std::numbers::pi_v<float>, std::numbers::pi_v<float>);
-	std::uniform_real_distribution<float> lengthDistribution(1.2f, 2.2f);
-
-	for (uint32_t index = 0; index < kRayCount; ++index) {
-		ParticleConfig ray{};
-		ray.position = position;
-		ray.rotate = {0.0f, 0.0f, rotateDistribution(randomEngine)};
-		ray.velocity = {0.0f, 0.0f, 0.0f};
-		ray.scale = {0.12f, lengthDistribution(randomEngine), 1.0f};
-		ray.color = {0.35f, 0.75f, 1.0f, 1.0f};
-		ray.lifeTime = 0.28f;
-		ray.updateFunc = [](ParticleData& particle, float deltaTime) {
-			particle.transform.scale.y += 4.0f * deltaTime;
-			particle.transform.scale.x -= 0.25f * deltaTime;
-			if (particle.transform.scale.x < 0.0f) {
-				particle.transform.scale.x = 0.0f;
-			}
-		};
-		particleManager->Emit("anchorHitRay", ray);
-	}
-
-	ParticleConfig flash{};
-	flash.position = position;
-	flash.scale = {0.9f, 0.9f, 1.0f};
-	flash.color = {0.65f, 0.9f, 1.0f, 1.0f};
-	flash.lifeTime = 0.18f;
-	flash.updateFunc = [](ParticleData& particle, float deltaTime) {
-		const float expansion = 4.0f * deltaTime;
-		particle.transform.scale.x += expansion;
-		particle.transform.scale.y += expansion;
-	};
-	particleManager->Emit("anchorHitFlash", flash);
 }
 
 void Player::ApplyDamage(int damage) {
@@ -1039,7 +973,7 @@ void Player::ApplyDamage(int damage) {
 	auto sceneManager = Bonjin::SceneManager::GetInstance();
 	sceneManager->SetFullScreenVignette(true);
 	sceneManager->SetFullScreenVignetteColor({ 1.0f, 0.0f, 0.0f });
-	sceneManager->SetFullScreenVignetteScale(3.0f);
+	sceneManager->SetFullScreenVignetteScale(kDamageVignetteStartScale);
 }
 
 void Player::ResetDamageEffect() {
@@ -1050,7 +984,6 @@ void Player::ResetDamageEffect() {
 	sceneManager->SetFullScreenVignetteScale(origVignetteScale_);
 	sceneManager->SetFullScreenVignettePower(origVignettePower_);
 }
-
 
 void Player::UpdateStockGainEffect() {
 	const int gained = anchorStock_ - prevAnchorStockForFx_;
@@ -1081,7 +1014,7 @@ void Player::UpdateStockGainEffect() {
 }
 
 void Player::UpdateShortCircuitEffect() {
-	const float dt = 1.0f / 60.0f;
+	const float dt = Time::kFixedDeltaTime;
 	const bool isShorting = enableShortCircuit_ && anchorStock_ <= 0;
 
 	// 本体の明るさ（ショート中はずっと暗いまま）
@@ -1187,3 +1120,33 @@ void Player::EmitTeleportLightning(const Vector3& start, const Vector3& end) {
 	}
 }
 
+void Player::ExecuteTeleport() {
+	lastTeleportStartPos_ = worldTransform_.translate; // 開始位置を保存
+
+	worldTransform_.translate = teleportQueue_.front();
+	teleportQueue_.pop_front();
+	teleportTimer_ = teleportInterval_;
+	ResolveMapEmbedding(); // 背が高いので床・天井にめり込んだら押し出す
+	UpdateModel(); // テレポート先の位置で即座にモデル行列を更新
+
+	// GPU雷霆エフェクトの発生
+	EmitTeleportLightning(lastTeleportStartPos_, worldTransform_.translate);
+	if (enableTeleportBlur_) {
+		teleportBlurTimer_ = teleportBlurMaxTime_; // テレポートブラーを開始
+	}
+
+	StartPostTeleportFloat(); // 速度リセット＋滞空開始
+	StartTeleportKickAnimation(); // ライダーキックのポーズ
+
+	// カメラシェイク
+	if (enableTeleportShake_ && camera_) {
+		camera_->StartShake(lockonTeleportShakeIntensity_, lockonTeleportShakeDuration_);
+	}
+
+	// 最後の敵ならフィニッシュヒットストップ、途中なら短いヒットストップ
+	if (teleportQueue_.empty()) {
+		RequestHitStop(teleportFinishHitStopDuration_);
+	} else {
+		RequestHitStop(teleportMidHitStopDuration_);
+	}
+}

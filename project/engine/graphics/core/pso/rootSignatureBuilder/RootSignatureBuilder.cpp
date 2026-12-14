@@ -2,6 +2,8 @@
 #include <cassert>
 #include <vector>
 
+namespace Bonjin {
+
 RootSignatureBuilder::RootSignatureBuilder() : flags_(D3D12_ROOT_SIGNATURE_FLAG_NONE) {}
 
 RootSignatureBuilder& RootSignatureBuilder::AddRootParameter(const D3D12_ROOT_PARAMETER& param) {
@@ -59,3 +61,5 @@ Microsoft::WRL::ComPtr<ID3D12RootSignature> RootSignatureBuilder::Build(ID3D12De
 
     return rootSignature;
 }
+
+} // namespace Bonjin

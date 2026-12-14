@@ -5,16 +5,18 @@
 #pragma comment(lib,"dinput8.lib")
 #pragma comment(lib,"xinput.lib")
 
+namespace Bonjin {
+
 // シングルトンインスタンスを保持する静的ポインタ
 // スレッドセーフなシングルトンのために std::call_once や std::mutex を使用することも検討できますが、
 // ここではシンプルな実装としています。
-static std::unique_ptr<Input> sInputInstance;
+std::unique_ptr<Input> Input::instance_;
 
 Input* Input::GetInstance() {
-	if (!sInputInstance) {
-		sInputInstance = std::unique_ptr<Input>(new Input());
+	if (!instance_) {
+		instance_ = std::make_unique<Input>(ConstructorKey{});
 	}
-	return sInputInstance.get();
+	return instance_.get();
 }
 
 void Input::Initialize(HINSTANCE hInstance, HWND hwnd) {
@@ -50,7 +52,6 @@ void Input::Initialize(HINSTANCE hInstance, HWND hwnd) {
 	mouse_->Acquire();
     // XInput は動的に検出するため初期化時の列挙処理は不要です
 }
-
 
 void Input::Update() {
     // 前のフレームのキー状態を保存
@@ -100,9 +101,7 @@ void Input::Update() {
         // 今回はとりあえず状態をクリアして続行
     }
 
-
 	// ゲームパッドの状態を更新（全4台分ループ）
-
 
     // マウス固定状態の処理
     if (isMouseLocked_) {
@@ -197,7 +196,6 @@ void Input::SetMouseLock(bool lock) {
     }
 }
 
-
 void Input::SetVirtualMode(bool enabled) {
     if (isVirtualMode_ == enabled) {
         return;
@@ -214,3 +212,5 @@ void Input::SetVirtualKey(int DIK_KEY, bool pressed) {
     }
     keyState_[DIK_KEY] = pressed ? 0x80 : 0x00;
 }
+
+} // namespace Bonjin

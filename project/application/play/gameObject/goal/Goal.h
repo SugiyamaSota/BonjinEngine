@@ -3,9 +3,7 @@
 #include "Object3D.h"
 #include <memory>
 
-class Camera;
-
-namespace Bonjin {
+namespace Bonjin { class Camera; }
 
 /// <summary>
 /// ゴール (転送パッド + ポータル演出)
@@ -30,7 +28,7 @@ public:
 	/// <summary>
 	/// 初期化 (positionはマップチップの中心)
 	/// </summary>
-	void Initialize(Camera* camera, const Vector3& position);
+	void Initialize(Bonjin::Camera* camera, const Bonjin::Vector3& position);
 
 	/// <summary>
 	/// 更新 (当たり判定・見た目・ポータル演出)
@@ -60,7 +58,7 @@ public:
 	/// <summary>
 	/// ポータルの目標の色を ふだんの色 -> lightningColor へ blend (0~1) だけ近づける
 	/// </summary>
-	void SetLightningBlend(const Vector4& lightningColor, float blend) {
+	void SetLightningBlend(const Bonjin::Vector4& lightningColor, float blend) {
 		lightningColor_ = lightningColor;
 		lightningBlend_ = blend;
 	}
@@ -70,24 +68,24 @@ private:
 	using GameObject::Update;
 
 	// 台座の上面の中心
-	Vector3 GetPortalBase() const;
+	Bonjin::Vector3 GetPortalBase() const;
 	void EmitPortalRing();
 	// リングを一定間隔で出す
 	void UpdatePortal(float deltaTime);
 	// 目標の色へすっと近づける
 	void UpdatePortalColor(float deltaTime);
 
-	std::unique_ptr<Object3D> goalModel_;
+	std::unique_ptr<Bonjin::Object3D> goalModel_;
 	// ゴールの見た目の配置 (床の上に置くため当たり判定とは別に持つ)
-	WorldTransform modelTransform_{};
+	Bonjin::WorldTransform modelTransform_{};
 	static inline const float kPadScale = 0.85f;           // 幅約2.6 -> 約2.2 (ゴールの当たり判定と同じくらい)
 	static inline const float kPadHalfHeight = 0.263f;     // goalPad.obj の厚さの半分
 	static inline const float kMapBlockHalfHeight = 1.0f;  // マップの1マスの高さ(2.0)の半分
 	static inline const float kColliderSize = 2.2f;
 
 	// --- ポータル演出 (台座の上の光の柱 + 下から上へ昇るリング) ---
-	Vector4 portalBaseColor_ = { 0.25f, 1.0f, 0.55f, 1.0f }; // ふだんの色 (緑)
-	Vector4 portalColor_ = portalBaseColor_;                // 今の色 (クリア演出で雷の色へ変わっていく)
+	Bonjin::Vector4 portalBaseColor_ = { 0.25f, 1.0f, 0.55f, 1.0f }; // ふだんの色 (緑)
+	Bonjin::Vector4 portalColor_ = portalBaseColor_;                // 今の色 (クリア演出で雷の色へ変わっていく)
 	float portalColorChangeSpeed_ = 12.0f;                  // 色が目標に追いつく速さ (大きいほど早い)
 	float pillarRadius_ = 0.8f;
 	float pillarHeight_ = 4.5f;
@@ -105,8 +103,6 @@ private:
 
 	// クリア演出から渡される値
 	float clearPulse_ = 0.0f;
-	Vector4 lightningColor_ = portalBaseColor_;
+	Bonjin::Vector4 lightningColor_ = portalBaseColor_;
 	float lightningBlend_ = 0.0f;
 };
-
-}

@@ -1,6 +1,8 @@
 #pragma once
 #include "../IPipelineConfig.h"
 
+namespace Bonjin {
+
 class CopyImageConfig : public IPipelineConfig {
 public:
     CopyImageConfig(const wchar_t* psPath);
@@ -19,3 +21,5 @@ public:
 private:
     const wchar_t* psPath_;
 };
+
+} // namespace Bonjin

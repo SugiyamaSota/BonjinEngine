@@ -90,7 +90,7 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <TreatLinkerWarningAsErrors>false</TreatLinkerWarningAsErrors>
+      <TreatLinkerWarningAsErrors>true</TreatLinkerWarningAsErrors>
       <AdditionalLibraryDirectories>$(ProjectDir)externals\assimp\lib\Debug</AdditionalLibraryDirectories>
       <AdditionalDependencies>assimp-vc143-mtd.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
@@ -108,7 +108,7 @@
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
-      <TreatWarningAsError>false</TreatWarningAsError>
+      <TreatWarningAsError>true</TreatWarningAsError>
       <AdditionalIncludeDirectories>$(ProjectDir)engine\core\bonjin;$(ProjectDir)engine\sound;$(ProjectDir)engine\graphics/3d/builder;$(ProjectDir)engine\graphics/3d/animation;$(ProjectDir)engine\graphics/core/pso;$(ProjectDir)engine\system/utility;$(ProjectDir)engine\system/platform;$(ProjectDir)engine\graphics/2d/sprite;$(ProjectDir)application\core;$(ProjectDir)application\scene\game;$(ProjectDir)application\scene\title;$(ProjectDir)application\scene\test;$(ProjectDir)engine\system\manager\light;$(ProjectDir)engine\system\manager\imgui;$(ProjectDir)engine\system\manager\model;$(ProjectDir)engine\system\manager\texture;$(ProjectDir)engine\core\common;$(ProjectDir)engine\system\manager\particle;$(ProjectDir)engine\system\manager\scene;$(ProjectDir)externals\assimp\include;$(ProjectDir)externals\imgui;$(ProjectDir)engine/graphics/3d/camera;$(ProjectDir)engine/graphics/3d/object;$(ProjectDir)engine\system\manager\srv;$(ProjectDir)engine\system/utility/math;$(ProjectDir)engine\system/platform/windows;$(ProjectDir)engine\graphics/utility;$(ProjectDir)engine\graphics/2d/line;$(ProjectDir)engine\graphics/3d/line;$(ProjectDir)engine\system\manager\gpuParticle;$(ProjectDir)engine\graphics\3d\gpuParticle;$(ProjectDir)engine\graphics\core\pso\config\gpuParticle;$(ProjectDir)application\play</AdditionalIncludeDirectories>
       <WholeProgramOptimization>false</WholeProgramOptimization>
     </ClCompile>
@@ -119,6 +119,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(ProjectDir)externals\assimp\lib\Release</AdditionalLibraryDirectories>
       <AdditionalDependencies>assimp-vc143-mt.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <TreatLinkerWarningAsErrors>true</TreatLinkerWarningAsErrors>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Development|x64'">
@@ -134,7 +135,7 @@
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
-      <TreatWarningAsError>false</TreatWarningAsError>
+      <TreatWarningAsError>true</TreatWarningAsError>
       <Optimization>Disabled</Optimization>
       <WholeProgramOptimization>false</WholeProgramOptimization>
       <AdditionalIncludeDirectories>$(ProjectDir)engine\core\bonjin;$(ProjectDir)engine\audio;$(ProjectDir)engine\sound;$(ProjectDir)engine\graphics/3d/builder;$(ProjectDir)engine\graphics/3d/animation;$(ProjectDir)engine\graphics/core/pso;$(ProjectDir)engine\system/utility;$(ProjectDir)engine\system/platform;$(ProjectDir)engine\graphics/2d/sprite;$(ProjectDir)application\core;$(ProjectDir)application\scene\game;$(ProjectDir)application\scene\title;$(ProjectDir)application\scene\test;$(ProjectDir)engine\system\manager\light;$(ProjectDir)engine\system\manager\imgui;$(ProjectDir)engine\system\manager\model;$(ProjectDir)engine\system\manager\texture;$(ProjectDir)engine\core\common;$(ProjectDir)engine\system\manager\particle;$(ProjectDir)engine\system\manager\scene;$(ProjectDir)externals\assimp\include;$(ProjectDir)externals\imgui;$(ProjectDir)engine/graphics/3d/camera;$(ProjectDir)engine/graphics/3d/object;$(ProjectDir)engine\system\manager\srv;$(ProjectDir)engine\system/utility/math;$(ProjectDir)engine\system/platform/windows;$(ProjectDir)engine\graphics/utility;$(ProjectDir)engine\graphics/2d/line;$(ProjectDir)engine\graphics/3d/line;$(ProjectDir)engine\system\manager\gpuParticle;$(ProjectDir)engine\graphics\3d\gpuParticle;$(ProjectDir)engine\graphics\core\pso\config\gpuParticle;$(ProjectDir)application\play</AdditionalIncludeDirectories>
@@ -147,6 +148,7 @@
       <LinkTimeCodeGeneration />
       <AdditionalLibraryDirectories>$(ProjectDir)externals\assimp\lib\Release</AdditionalLibraryDirectories>
       <AdditionalDependencies>assimp-vc143-mt.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <TreatLinkerWarningAsErrors>true</TreatLinkerWarningAsErrors>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -160,6 +162,7 @@
     <ClCompile Include="application\play\gameObject\enemy\EnemyFactory.cpp" />
     <ClCompile Include="application\play\gameObject\enemy\EnemyStatusRepository.cpp" />
     <ClCompile Include="application\play\gameObject\goal\Goal.cpp" />
+    <ClCompile Include="application\play\gameObject\item\BuffItem.cpp" />
     <ClCompile Include="application\play\gameObject\GameObject.cpp" />
     <ClCompile Include="application\play\gameObject\player\Player.cpp" />
     <ClCompile Include="application\play\gameObject\player\PlayerCommand.cpp" />
@@ -196,7 +199,7 @@
     <ClCompile Include="application\core\Core.cpp" />
     <ClCompile Include="application\scene\test\TestScene.cpp" />
     <ClCompile Include="engine\core\common\depthStencil\DepthStencil.cpp" />
-    <ClCompile Include="engine\core\common\rendetTexture\RenderTexture.cpp" />
+    <ClCompile Include="engine\core\common\renderTexture\RenderTexture.cpp" />
     <ClCompile Include="engine\graphics\3d\animation\Animation.cpp" />
     <ClCompile Include="engine\graphics\3d\animation\Skeleton.cpp" />
     <ClCompile Include="engine\graphics\3d\builder\ModelBuilder.cpp" />
@@ -277,6 +280,7 @@
     <ClCompile Include="engine\graphics\core\pso\config\Object3D\SkinningObject3DConfig.cpp" />
     <ClCompile Include="engine\graphics\2d\line\Line2D.cpp" />
     <ClCompile Include="engine\graphics\3d\line\Line3D.cpp" />
+    <ClCompile Include="engine\graphics\3d\line\LineBuffer.cpp" />
     <ClCompile Include="engine\graphics\core\pso\config\gpuParticle\GpuLightningPSOConfig.cpp" />
     <ClCompile Include="engine\system\manager\gpuParticle\GpuParticleManager.cpp" />
     <ClCompile Include="engine\graphics\3d\line\DebugCircle3D.cpp" />
@@ -297,6 +301,8 @@
     <ClInclude Include="application\play\gameObject\enemy\EnemyStatus.h" />
     <ClInclude Include="application\play\gameObject\enemy\EnemyStatusRepository.h" />
     <ClInclude Include="application\play\gameObject\goal\Goal.h" />
+    <ClInclude Include="application\play\gameObject\item\BuffItem.h" />
+    <ClInclude Include="application\play\gameObject\item\BuffType.h" />
     <ClInclude Include="application\play\gameObject\GameObject.h" />
     <ClInclude Include="application\play\gameObject\player\Player.h" />
     <ClInclude Include="application\play\gameObject\player\PlayerCommand.h" />
@@ -318,7 +324,7 @@
     <ClInclude Include="application\play\mapchip\StageBlockRenderer.h" />
     <ClInclude Include="application\scene\test\TestScene.h" />
     <ClInclude Include="engine\core\common\depthStencil\DepthStencil.h" />
-    <ClInclude Include="engine\core\common\rendetTexture\RenderTexture.h" />
+    <ClInclude Include="engine\core\common\renderTexture\RenderTexture.h" />
     <ClInclude Include="engine\graphics\3d\animation\Animation.h" />
     <ClInclude Include="engine\graphics\3d\animation\Skeleton.h" />
     <ClInclude Include="engine\graphics\3d\builder\ModelBuilder.h" />
@@ -329,6 +335,7 @@
     <ClInclude Include="engine\graphics\3d\object\Particle.h" />
     <ClInclude Include="engine\graphics\core\pso\config\copyImage\CopyImageConfig.h" />
     <ClInclude Include="engine\graphics\core\pso\config\IPipelineConfig.h" />
+    <ClInclude Include="engine\graphics\core\pso\config\PipelineConfigHelper.h" />
     <ClInclude Include="engine\graphics\core\pso\config\particle\ParticleConfig.h" />
     <ClInclude Include="engine\graphics\core\pso\config\sprite\SpriteConfig.h" />
     <ClInclude Include="engine\graphics\core\pso\config\skyBox\SkyBoxConfig.h" />
@@ -391,6 +398,7 @@
     <ClInclude Include="engine\system\utility\math\Convert.h" />
     <ClInclude Include="engine\system\utility\math\Matrix.h" />
     <ClInclude Include="engine\system\utility\math\Struct.h" />
+    <ClInclude Include="engine\system\utility\math\MathConstants.h" />
     <ClInclude Include="engine\system\utility\math\vector.h" />
     <ClInclude Include="engine\graphics\2d\sprite\BaseSprite.h" />
     <ClInclude Include="engine\graphics\2d\sprite\Sprite.h" />
@@ -411,6 +419,7 @@
     <ClInclude Include="engine\graphics\core\pso\config\Object3D\SkinningObject3DConfig.h" />
     <ClInclude Include="engine\graphics\2d\line\Line2D.h" />
     <ClInclude Include="engine\graphics\3d\line\Line3D.h" />
+    <ClInclude Include="engine\graphics\3d\line\LineBuffer.h" />
     <ClInclude Include="engine\graphics\core\pso\config\gpuParticle\GpuLightningPSOConfig.h" />
     <ClInclude Include="engine\graphics\3d\gpuParticle\GpuParticleStructs.h" />
     <ClInclude Include="engine\system\manager\gpuParticle\GpuParticleManager.h" />

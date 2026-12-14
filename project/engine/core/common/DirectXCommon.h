@@ -4,19 +4,35 @@
 #include <dxgi1_6.h>
 #include <wrl/client.h>
 #include<vector>
+#include<memory>
 #include<chrono>
 
 #include"PSOManager.h"
 #include"math/Struct.h"
 
-#include "rendetTexture/RenderTexture.h"
+#include "renderTexture/RenderTexture.h"
 #include "depthStencil/DepthStencil.h"
 #include "PostEffectTypes.h"
 
-class DirectXCommon {
-public:
-	using PostEffect = ::PostEffect;
+namespace Bonjin {
 
+class DirectXCommon {
+private:
+	// GetInstance() の中でしか作れないようにするための鍵
+	struct ConstructorKey { explicit ConstructorKey() = default; };
+
+public:
+	// make_unique で生成するためのコンストラクタ（鍵がないと呼べない）
+	explicit DirectXCommon(ConstructorKey);
+
+public:
+	using PostEffect = Bonjin::PostEffect;
+
+	// 画面クリア色
+	static constexpr float kClearColor[4] = { 0.1f, 0.25f, 0.5f, 1.0f };
+	// ビネットの既定値（ResetPostEffects でもこの値に戻す）
+	static constexpr float kDefaultVignetteScale = 16.0f;
+	static constexpr float kDefaultVignettePower = 0.8f;
 
 	/// --- インスタンス関連 ---
 	// 生成、取得
@@ -127,18 +143,15 @@ public:
 	ID3D12DescriptorHeap* GetDSVDescriptorHeap() { return depthStencil_->GetDescriptorHeap(); }
 
 	// PSO
-	PSOManager* GetPSO()const { return pso.get(); }
+	PSOManager* GetPSO()const { return psoManager_.get(); }
 
 	// RenderTexture
 	RenderTexture* GetRenderTexture() const { return renderTexture_.get(); }
 	RenderTexture* GetPostEffectTexture() const { return postEffectTexture_.get(); }
 
 private:
-	// コンストラクタ
-	DirectXCommon();
-
 	// シングルトンインスタンス
-	static DirectXCommon* instance_;
+	static std::unique_ptr<DirectXCommon> instance_;
 
 	/// --- 変数 ---
 	// デバイス関連
@@ -173,7 +186,7 @@ private:
 	HANDLE fenceEvent_;
 
 	// PSO
-	std::unique_ptr<PSOManager> pso = nullptr;
+	std::unique_ptr<PSOManager> psoManager_ = nullptr;
 
 	// ビューポート
 	D3D12_VIEWPORT viewport_{};
@@ -231,3 +244,5 @@ private:
 	std::vector<PostEffect> activeEffects_;
 
 };
+
+} // namespace Bonjin

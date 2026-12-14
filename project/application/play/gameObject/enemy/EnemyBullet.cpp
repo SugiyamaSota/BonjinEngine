@@ -15,7 +15,7 @@ EnemyBullet::EnemyBullet(const Vector3& position, const Vector3& velocity, Camer
 	bulletModel_->SetColor({ 1.0f, 0.0f, 0.0f, 1.0f });
 
 	GameObjectInitConfig config;
-	config.physicsType = PhysicsType::Linear;
+	config.physicsType = PhysicsType::kLinear;
 	config.hasCollider = true;
 	config.categoryAttr = kAttributeEnemyBullet;
 	config.collisionMask = kAttributePlayer;
@@ -28,10 +28,10 @@ EnemyBullet::EnemyBullet(const Vector3& position, const Vector3& velocity, Camer
 	worldTransform_.scale = { 0.3f, 0.3f, 0.3f };
 }
 
-void EnemyBullet::OnCollision(Bonjin::Collider* other) {
+void EnemyBullet::OnCollision(Collider* other) {
 	if (other->GetCategoryAttr() == kAttributePlayer) {
 		Player* player = static_cast<Player*>(other->GetOwner());
-		if (!player->GetIsInvincible()) {
+		if (!player->IsInvincible()) {
 			player->ApplyDamage(1);
 		}
 		SetDead(true);
@@ -39,7 +39,7 @@ void EnemyBullet::OnCollision(Bonjin::Collider* other) {
 }
 
 void EnemyBullet::OnMapCollision(const CollisionMapInfo& collisionMapinfo) {
-	if (collisionMapinfo.isHitWall_ || collisionMapinfo.isHotTop_ || collisionMapinfo.isLandin_) {
+	if (collisionMapinfo.isHitWall || collisionMapinfo.isHitTop || collisionMapinfo.isLanding) {
 		SetDead(true);
 	}
 }

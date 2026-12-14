@@ -3,12 +3,25 @@
 #include <Windows.h>
 #include <XInput.h>
 #include <cstdint>
+#include <memory>
+
+namespace Bonjin {
 
 class Gamepad {
 private:
-    Gamepad() = default;
+    // GetInstance() の中でしか作れないようにするための鍵
+    struct ConstructorKey { explicit ConstructorKey() = default; };
+
+public:
+    // make_unique で生成するためのコンストラクタ（鍵がないと呼べない）
+    explicit Gamepad(ConstructorKey) {}
+
+private:
     Gamepad(const Gamepad&) = delete;
     Gamepad& operator=(const Gamepad&) = delete;
+
+    // シングルトンインスタンス
+    static std::unique_ptr<Gamepad> instance_;
 
     static constexpr uint32_t kMaxGamepadCount = 4;
     XINPUT_STATE gamepadStates_[kMaxGamepadCount]{};
@@ -52,3 +65,5 @@ public:
     // パッドの入力を無視するか (デモの自動操作用)
     void SetIgnoreInput(bool ignore);
 };
+
+} // namespace Bonjin

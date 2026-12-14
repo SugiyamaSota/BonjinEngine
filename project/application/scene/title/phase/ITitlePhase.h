@@ -2,14 +2,12 @@
 
 #include "../../engine/interface/BaseScene.h"
 
-namespace Bonjin {
-
 class TitleScene;
 
 /// <summary>
 /// TitleSceneのフェーズ基底インターフェース
 /// </summary>
-class ITitlePhase : public IScenePhase<TitleScene> {
+class ITitlePhase : public Bonjin::IScenePhase<TitleScene> {
 public:
 	virtual ~ITitlePhase() = default;
 
@@ -19,5 +17,3 @@ public:
 	// ダイブの進行度 (0.0f - 1.0f)
 	virtual float GetDiveProgress() const { return 1.0f; }
 };
-
-}

@@ -4,6 +4,8 @@
 #include <vector>
 #include<dxcapi.h>
 
+namespace Bonjin {
+
 enum class BlendMode {
     kNone,        // ブレンドなし (不透明)
     kNormal,      // 通常αブレンド。Src * SrcA + Dest * (1 - SrcA)
@@ -41,3 +43,5 @@ private:
     D3D12_GRAPHICS_PIPELINE_STATE_DESC desc_;
     std::vector<DXGI_FORMAT> rtvFormats_;
 };
+
+} // namespace Bonjin

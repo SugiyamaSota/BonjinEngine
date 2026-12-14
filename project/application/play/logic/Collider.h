@@ -4,11 +4,9 @@
 #include "CollisionConfig.h"
 #include "Struct.h"
 
-namespace Bonjin {
-
 class Collider {
 private:
-	AABB aabb_{};
+	Bonjin::AABB aabb_{};
 	uint32_t categoryAttr_ = 0;
 	uint32_t collisionMask_ = 0;
 	std::function<void(Collider*)> onCollisionCallback_;
@@ -19,8 +17,8 @@ public:
 	Collider(uint32_t categoryAttr, uint32_t collisionMask, void* owner, const std::string& tag = "");
 	~Collider();
 
-	void SetAABB(const AABB& aabb) { aabb_ = aabb; }
-	const AABB& GetAABB() const { return aabb_; }
+	void SetAABB(const Bonjin::AABB& aabb) { aabb_ = aabb; }
+	const Bonjin::AABB& GetAABB() const { return aabb_; }
 	uint32_t GetCategoryAttr() const { return categoryAttr_; }
 	uint32_t GetCollisionMask() const { return collisionMask_; }
 	void* GetOwner() const { return owner_; }
@@ -34,5 +32,3 @@ public:
 		}
 	}
 };
-
-}

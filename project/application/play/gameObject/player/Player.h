@@ -20,20 +20,19 @@
 #include "PlayerCommand.h"
 
 class MapChipField;
-namespace Bonjin {
-	class BaseEnemy;
-}
-class Camera;
+class BaseEnemy;
+
+namespace Bonjin { class Camera; }
 
 /// <summary>
 /// 自キャラ
 /// </summary>
-class Player : public Bonjin::GameObject {
+class Player : public GameObject {
 public:
 	/// <summary>
 	/// 初期化
 	/// </summary>
-	void Initialize(Object3D* model, Camera* camera, const Vector3& position);
+	void Initialize(Bonjin::Object3D* model, Bonjin::Camera* camera, const Bonjin::Vector3& position);
 
 	/// <summary>
 	/// このフレームの命令を受け取る (Update の前に呼ぶ)
@@ -79,23 +78,29 @@ public:
 	void UpdateModel() override;
 
 	// 描画モデルのワールド変換 (足元合わせ・向き補正込み)
-	WorldTransform GetModelWorldTransform() const;
+	Bonjin::WorldTransform GetModelWorldTransform() const;
 	// 演出用の倍率を掛ける前のモデルのワールド変換
-	WorldTransform GetModelBaseWorldTransform() const;
+	Bonjin::WorldTransform GetModelBaseWorldTransform() const;
 	// 演出用の見た目の大きさの倍率 (当たり判定には影響しない。1.0で通常)
 	void SetVisualScale(float scale) { visualScaleMultiplier_ = scale; }
 	float GetVisualScale() const { return visualScaleMultiplier_; }
 	// 描画モデルの中心(腰のボーン)のワールド座標。スケルトンが無ければ当たり判定の中心
-	Vector3 GetModelCenterPosition() const;
+	Bonjin::Vector3 GetModelCenterPosition() const;
 
 	/// <summary>
 	/// 床や天井にめり込んでいたら上下に押し出す (出現・テレポート直後用)
 	/// </summary>
 	void ResolveMapEmbedding();
 
-	Vector3 GetWorldPosition();
-	AABB GetAABB();
-	void OnCollision(Bonjin::BaseEnemy* enemy);
+	/// <summary>
+	/// 次のフィールドへ移る (アンカーやテレポートを取り消して指定位置に置き直す。HPなどはそのまま)
+	/// 新しいフィールドのマップを読み込んだ後に呼ぶこと
+	/// </summary>
+	void WarpToField(const Bonjin::Vector3& position);
+
+	Bonjin::Vector3 GetWorldPosition();
+	Bonjin::AABB GetAABB();
+	void OnCollision(BaseEnemy* enemy);
 	bool ConsumeLandingEffectRequest();
 	bool HasAnchor() const {
 		return anchor_ != nullptr;
@@ -114,11 +119,11 @@ public:
 		return *anchor_;
 	}
 
-	void SetLockedOnEnemiesList(std::list<Bonjin::BaseEnemy*>* enemiesList) {
+	void SetLockedOnEnemiesList(std::list<BaseEnemy*>* enemiesList) {
 		lockedOnEnemies_ = enemiesList;
 	}
 
-	void AddLockedOnEnemy(Bonjin::BaseEnemy* enemy) {
+	void AddLockedOnEnemy(BaseEnemy* enemy) {
 		if (lockedOnEnemies_ && enemy) {
 			lockedOnEnemies_->push_back(enemy);
 		}
@@ -157,14 +162,14 @@ public:
 	// レベル・経験値関連
 	void GainExp(int amount);
 
-	bool GetIsInvincible() const { return isInvincible_; }
+	bool IsInvincible() const { return isInvincible_; }
 
 	// 接地しているか
 	bool IsOnGround() const { return onGround_; }
 	// 空中ジャンプ(2段ジャンプ)がまだ残っているか (着地 / 空中で電撃撃破すると回復)
 	bool CanAirJump() const { return canAirJump_; }
 
-	bool GetIsGoalReached() const { return isGoalReached_; }
+	bool IsGoalReached() const { return isGoalReached_; }
 	void SetIsGoalReached(bool reached) { isGoalReached_ = reached; }
 
 	/// <summary>
@@ -196,26 +201,25 @@ public:
 	// Flairループの回数 (カメラの寄りの回数を数える用)
 	int GetClearFlairLoopCount() const { return clearPerformance_.GetSettings().flairLoopCount; }
 	// テレポートの雷の色 (クリア演出で色を合わせる用)
-	const Vector4& GetLightningColor() const { return lightningColor_; }
+	const Bonjin::Vector4& GetLightningColor() const { return lightningColor_; }
 
 	// 撃破の命令が来ていたら、ロックオン中の敵をすべて倒す
 	void HandleDefeatLockedOnRequest();
 
 	// ロックオン中の敵をすべて倒す
-	void RemoveLockedOnEnemies(std::list<Bonjin::BaseEnemy*>& enemies);
+	void RemoveLockedOnEnemies(std::list<BaseEnemy*>& enemies);
 
 	void DrawImGui();
 
 	// 衝突コールバックのオーバーライド
-	void OnCollision(Bonjin::Collider* other) override;
-
-	void EmitAnchorHitEffect(const Vector3& position);
+	void OnCollision(Collider* other) override;
 
 	void UpdateWorldTransform() { model_->Update(worldTransform_, camera_); }
 
 	// ステータス関連
 	const PlayerStatusData& GetFinalStatus() const { return statusComponent_.GetFinalStatus(); }
 	const PlayerRuntimeStatus& GetRuntimeStatus() const { return statusComponent_.GetRuntimeStatus(); }
+	int GetBuffStack(BuffType type) const { return statusComponent_.GetBuffStack(type); }
 
 	// アンカーストック・リチャージ関連
 	int GetAnchorStock() const { return anchorStock_; }
@@ -240,7 +244,7 @@ private:
 
 	static inline const float kAcceleration = 0.010f;
 	static inline const float kAttenuation = 0.8f;
-	static inline const float kLimitRunSpeed = 0.15f;
+	// 走りの最高速度は player_status.json の move_speed (GetRunSpeedLimit)
 
 	static inline const float kAccelerationInAir = 0.010f;
 
@@ -329,13 +333,13 @@ private:
 	ActionRequest request_;
 
 	// --- アンカー関連 ---
-	float kAnchorSpeed = 0.1f; // アンカーの初速の大きさ
+	static constexpr float kAnchorSpeed = 0.1f; // アンカーの初速の大きさ
 
 	// --- アンカー ---
 	std::unique_ptr<Anchor> anchor_;
 	std::unique_ptr<Bonjin::Line3D> anchorLine_;
-	Vector4 lineColor_ = { 0.5f, 0.85f, 1.f, 0.5f };
-	void shootAnchor();
+	Bonjin::Vector4 lineColor_ = { 0.5f, 0.85f, 1.f, 0.5f };
+	void ShootAnchor();
 
 	// アンカーストック管理
 	static inline const int kMaxAnchorStock = 3;
@@ -350,7 +354,7 @@ private:
 	void UpdateStockGainEffect();
 	int prevAnchorStockForFx_ = kMaxAnchorStock;
 	bool enableStockGainRing_ = true;
-	Vector4 stockGainRingColor_ = { 0.0f, 0.1f, 1.0f, 1.0f }; // 頭上インジケーターのグリーンに合わせる
+	Bonjin::Vector4 stockGainRingColor_ = { 0.0f, 0.1f, 1.0f, 1.0f }; // 頭上インジケーターのグリーンに合わせる
 	float stockGainRingScale_ = 7.5f;
 	float stockGainRingLifeTime_ = 0.3f;
 	float stockGainRingIntensity_ = 10.0f;
@@ -368,8 +372,8 @@ private:
 	float shortCircuitFadeSpeed_ = 6.0f;       // 暗転/復帰の速さ
 	float currentBodyBrightness_ = 1.0f;
 	float shortCircuitSparkSpeed_ = 4.5f;
-	Vector4 shortCircuitSparkColor_ = { 1.0f, 0.55f, 0.15f, 1.0f };  // オレンジの火花
-	Vector4 shortCircuitArcColor_ = { 1.0f, 0.25f, 0.2f, 1.0f };     // 赤い放電
+	Bonjin::Vector4 shortCircuitSparkColor_ = { 1.0f, 0.55f, 0.15f, 1.0f };  // オレンジの火花
+	Bonjin::Vector4 shortCircuitArcColor_ = { 1.0f, 0.25f, 0.2f, 1.0f };     // 赤い放電
 
 	// アンカー回収用（長押し判定・ほつれ演出）
 	float anchorHoldTimer_ = 0.0f;
@@ -378,15 +382,15 @@ private:
 	std::unique_ptr<Bonjin::FrayLine3D> frayLineEffect_;
 	float frayTimer_ = 0.0f;
 	static inline const float kFrayDuration = 0.45f;
-	Vector3 lastAnchorRetractPos_{};
+	Bonjin::Vector3 lastAnchorRetractPos_{};
 	bool isFrayActive_ = false;
 
 	// アンカー回収時のフェードアウト表示用モデル
-	std::unique_ptr<Object3D> retractAnchorModel_;
-	WorldTransform retractAnchorTransform_{};
+	std::unique_ptr<Bonjin::Object3D> retractAnchorModel_;
+	Bonjin::WorldTransform retractAnchorTransform_{};
 
 	// ロックオンされた敵のリストへのポインタ
-	std::list<Bonjin::BaseEnemy*>* lockedOnEnemies_ = nullptr;
+	std::list<BaseEnemy*>* lockedOnEnemies_ = nullptr;
 
 	PlayerStatusComponent statusComponent_;
 
@@ -396,12 +400,12 @@ private:
 	bool isGoalReached_ = false;
 
 	// 順次テレポート用
-	std::list<Vector3> teleportQueue_;
+	std::list<Bonjin::Vector3> teleportQueue_;
 	float teleportTimer_ = 0.0f;
 	float teleportInterval_ = 0.15f;
 	// 電撃で敵へテレポートするときの、敵の中心からのずらし (左上)
 	// 敵(2x2)のすぐ左に、足元が敵の頭の高さになる位置。天井にめり込む場合は ResolveMapEmbedding で下へ押し出す
-	Vector3 teleportOffsetFromEnemy_ = { -1.5f, 2.9f, 0.0f };
+	Bonjin::Vector3 teleportOffsetFromEnemy_ = { -1.5f, 2.9f, 0.0f };
 
 	// テレポート直後の滞空（急落下防止）
 	void StartPostTeleportFloat();
@@ -411,11 +415,11 @@ private:
 	float postTeleportFloatDuration_ = 0.2f;
 
 	// GPU雷霆テレポートエフェクト用
-	void EmitTeleportLightning(const Vector3& start, const Vector3& end);
-	Vector3 lastTeleportStartPos_{};
+	void EmitTeleportLightning(const Bonjin::Vector3& start, const Bonjin::Vector3& end);
+	Bonjin::Vector3 lastTeleportStartPos_{};
 	bool enableTeleportLightning_ = true;
-	Vector4 lightningCoreColor_ = { 1.0f, 1.0f, 1.0f, 1.0f };
-	Vector4 lightningColor_ = { 0.3f, 0.7f, 1.0f, 1.0f };
+	Bonjin::Vector4 lightningCoreColor_ = { 1.0f, 1.0f, 1.0f, 1.0f };
+	Bonjin::Vector4 lightningColor_ = { 0.3f, 0.7f, 1.0f, 1.0f };
 	float lightningShowDuration_ = 1.0f;
 	float lightningBoltRadius_ = 0.35f;
 	float lightningBoltScale_ = 0.22f;
@@ -437,8 +441,12 @@ private:
 	// ダメージVignette演出用
 	float damageEffectTimer_ = 0.0f;
 	static inline const float kDamageEffectMaxTime = 0.5f;
+	// ダメージ直後のビネットの大きさ（小さいほど画面の端が赤く覆われる）
+	static inline const float kDamageVignetteStartScale = 3.0f;
+	// 演出の最後に戻すビネットの大きさの下限
+	static inline const float kDamageVignetteMinEndScale = 24.0f;
 	bool wasVignette_ = false;
-	Vector3 origVignetteColor_ = { 0.0f, 0.0f, 0.0f };
+	Bonjin::Vector3 origVignetteColor_ = { 0.0f, 0.0f, 0.0f };
 	float origVignetteScale_ = 16.0f;
 	float origVignettePower_ = 0.8f;
 
@@ -460,8 +468,7 @@ private:
 	static inline const float kDashBurstSpeed_ = 0.2995f;
 	// ダッシュバーストの持続時間
 	static inline const float kDashBurstTime_ = 0.15f;
-	// ダッシュの最高速度
-	static inline const float kDashMaxSpeed_ = 0.25f;
+	// ダッシュの最高速度は player_status.json の dash_speed (GetRunSpeedLimit)
 
 	float dashBurstTimer_ = 0.0f; // 0より大きい間は踏み込み中
 	bool isDashing_ = false;      // 長押しでダッシュ状態になっているか
@@ -472,7 +479,11 @@ private:
 	/// </summary>
 	void UpdateDash();
 
-	// 今の走りの最高速度 (ダッシュ状態なら速くなる)
-	float GetRunSpeedLimit() const { return isDashing_ ? kDashMaxSpeed_ : kLimitRunSpeed; }
+	// 今の走りの最高速度 (ダッシュ状態なら速くなる。値はステータスから取るのでバフが効く)
+	float GetRunSpeedLimit() const {
+		const PlayerStatusData& status = statusComponent_.GetFinalStatus();
+		return isDashing_ ? status.dashSpeed : status.moveSpeed;
+	}
 
+	void ExecuteTeleport();
 };

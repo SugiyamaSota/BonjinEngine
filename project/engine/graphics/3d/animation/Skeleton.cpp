@@ -5,6 +5,12 @@
 #include "Convert.h"
 #include "Matrix.h"
 
+#include "SrvManager.h"
+#include "function/function.h"
+#include <algorithm>
+
+namespace Bonjin {
+
 Skeleton SkeletonBuilder::CreateSkeleton(const Node& rootNode) {
 	Skeleton skeleton;
 	skeleton.root = CreateJoint(rootNode, std::nullopt, skeleton.joints);
@@ -81,10 +87,6 @@ int32_t SkeletonBuilder::CreateJoint(
 	return joint.index;
 }
 
-#include "SrvManager.h"
-#include "function/function.h"
-#include <algorithm>
-
 SkinCluster SkeletonBuilder::CreateSkinCluster(
 	ID3D12Device* device,
 	const Skeleton& skeleton,
@@ -102,7 +104,7 @@ SkinCluster SkeletonBuilder::CreateSkinCluster(
 	uint32_t srvIndex = SrvManager::GetInstance()->Allocate();
 	skinCluster.paletteSrvHandle.first = SrvManager::GetInstance()->GetCPUHandle(srvIndex);
 	skinCluster.paletteSrvHandle.second = SrvManager::GetInstance()->GetGPUHandle(srvIndex);
-	SrvManager::GetInstance()->CreateSrv(srvIndex, skinCluster.paletteResource.Get(), SrvType::StructuredBuffer, static_cast<uint32_t>(skeleton.joints.size()), sizeof(WellForGPU));
+	SrvManager::GetInstance()->CreateSrv(srvIndex, skinCluster.paletteResource.Get(), SrvType::kStructuredBuffer, static_cast<uint32_t>(skeleton.joints.size()), sizeof(WellForGPU));
 
 	// 2. influence用のResourceを確保
 	skinCluster.influenceResource = CreateBufferResource(device, sizeof(VertexInfluence) * modelData.vertices.size());
@@ -155,3 +157,5 @@ void SkeletonBuilder::Update(
 			Transpose(Inverse(skinCluster.mappedPalette[jointIndex].skeletonSpaceMatrix));
 	}
 }
+
+} // namespace Bonjin

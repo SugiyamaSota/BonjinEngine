@@ -3,6 +3,8 @@
 #include "DirectXCommon.h"
 #include <cassert>
 
+namespace Bonjin {
+
 ModelManager* ModelManager::GetInstance()
 {
     static ModelManager instance;
@@ -99,3 +101,5 @@ void ModelManager::Finalize()
     modelDataCache_.clear();
     keyAliases_.clear();
 }
+
+} // namespace Bonjin

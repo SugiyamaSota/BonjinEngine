@@ -7,7 +7,9 @@
 #include <algorithm>
 #include <cmath>
 
-namespace Bonjin::GamePhase {
+using namespace Bonjin;
+
+namespace GamePhase {
 
 void GameOver::BuildSpawnList() {
 	spawnList_.clear();

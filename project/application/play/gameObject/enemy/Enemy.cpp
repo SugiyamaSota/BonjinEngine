@@ -1,15 +1,16 @@
 #include "Enemy.h"
 #include "ImGuiManager.h"
+#include "time/Time.h"
 #include "../../logic/Collision.h"
 #include "../player/Player.h"
 #include <cmath>
 #include <string>
 
-namespace Bonjin {
+using namespace Bonjin;
 
 void Enemy::Initialize(Object3D* model, Camera* camera, const Vector3& position) {
 	GameObjectInitConfig config;
-	config.physicsType = PhysicsType::Gravity;
+	config.physicsType = PhysicsType::kGravity;
 	config.hasCollider = true;
 	config.categoryAttr = kAttributeEnemy;
 	config.collisionMask = kAttributePlayer | kAttributeAnchor;
@@ -36,7 +37,7 @@ void Enemy::UpdateMotion() {
 	}
 
 	// 歩くときに左右に揺れる
-	walkTimer_ += 1.0f / 60.0f;
+	walkTimer_ += Bonjin::Time::kFixedDeltaTime;
 
 	float param = std::sin(kPi * 2 * walkTimer_ / kWalkTimer);
 	float radian = kWalkMotionAngleStart + kWalkMotionAngleEnd * (param + 1.0f) / 2.0f;
@@ -55,7 +56,7 @@ void Enemy::OnLoseChase() {
 void Enemy::OnMapCollision(const CollisionMapInfo& collisionMapinfo) {
 	GameObject::OnMapCollision(collisionMapinfo);
 
-	if (collisionMapinfo.isHitWall_) {
+	if (collisionMapinfo.isHitWall) {
 		if (state_ == State::kPatrol) {
 			velocity_.x *= -1.0f;
 			lrDirection_ =
@@ -94,5 +95,3 @@ void Enemy::DrawImGui(int index) {
 	(void)index;
 #endif
 }
-
-} // namespace Bonjin

@@ -1,10 +1,14 @@
 #include "SceneManager.h"
 #include "time/Time.h" // デルタタイムを取得するため（Timeクラスのパスは適宜修正）
 #include "DirectXCommon.h"
+#include "windows/WinApp.h"
 #include "SrvManager.h"
 #include "ImGuiEditorWindows.h"
 
-using namespace Bonjin;
+#include <chrono>
+#include <sstream>
+
+namespace Bonjin {
 
 SceneManager* SceneManager::GetInstance() {
 	static SceneManager instance;
@@ -31,13 +35,13 @@ void SceneManager::Finalize() {
 
 void SceneManager::Initialize() {
 	camera_ = std::make_unique<Camera>();
-	camera_->Initialize(1280, 720);
+	camera_->Initialize(WinApp::kClientWidth, WinApp::kClientHeight);
 	transition_ = std::make_unique<SceneTransition>();
 	transition_->Initialize();
 }
 
 // 💡 4. シーンの登録
-void SceneManager::AddScene(SceneType type, std::unique_ptr<IScene> scene) {
+void SceneManager::AddScene(const SceneType& type, std::unique_ptr<IScene> scene) {
 	// 既に登録されているかチェック（オプション）
 	if (scenes_.find(type) != scenes_.end()) {
 		// エラー処理または上書き処理
@@ -128,10 +132,7 @@ void SceneManager::DrawImGui() {
 #endif
 }
 
-#include <chrono>
-#include <sstream>
-
-void SceneManager::ChangeScene(SceneType nextSceneType) {
+void SceneManager::ChangeScene(const SceneType& nextSceneType) {
 	if (transition_) {
 		transition_->Reset();
 	}
@@ -139,7 +140,7 @@ void SceneManager::ChangeScene(SceneType nextSceneType) {
 	ExecuteSceneChange(nextSceneType);
 }
 
-void SceneManager::ExecuteSceneChange(SceneType nextSceneType) {
+void SceneManager::ExecuteSceneChange(const SceneType& nextSceneType) {
 	if (nextSceneType == "Exit") {
 		// 終了処理
 		return;
@@ -176,7 +177,7 @@ void SceneManager::ExecuteSceneChange(SceneType nextSceneType) {
 	OutputDebugStringA(ss.str().c_str());
 }
 
-void SceneManager::RequestSceneChange(SceneType nextSceneType) {
+void SceneManager::RequestSceneChange(const SceneType& nextSceneType) {
 	TransitionDesc desc;
 
 	// 1. 遷移元シーンのアウト演出設定を反映
@@ -206,7 +207,7 @@ void SceneManager::RequestSceneChange(SceneType nextSceneType) {
 	RequestSceneChange(nextSceneType, desc);
 }
 
-void SceneManager::RequestSceneChange(SceneType nextSceneType, const TransitionDesc& desc) {
+void SceneManager::RequestSceneChange(const SceneType& nextSceneType, const TransitionDesc& desc) {
 	if (currentScene_ != nullptr && nextSceneType == currentScene_->GetCurrentSceneType()) {
 		return;
 	}
@@ -271,8 +272,8 @@ void SceneManager::ClearPostEffects() {
 void SceneManager::ResetPostEffects() {
 	SetFullScreenVignette(false);
 	SetFullScreenVignetteColor({ 0.0f, 0.0f, 0.0f });
-	SetFullScreenVignetteScale(16.0f);
-	SetFullScreenVignettePower(0.8f);
+	SetFullScreenVignetteScale(DirectXCommon::kDefaultVignetteScale);
+	SetFullScreenVignettePower(DirectXCommon::kDefaultVignettePower);
 	SetCRTShutDownProgress(0.0f);
 }
 
@@ -427,3 +428,5 @@ void SceneManager::SetCRTShutDownProgress(float progress) {
 float SceneManager::GetCRTShutDownProgress() const {
 	return DirectXCommon::GetInstance()->GetCRTShutDownProgress();
 }
+
+} // namespace Bonjin

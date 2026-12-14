@@ -6,7 +6,7 @@
 #include <functional>
 #include <unordered_map>
 
-namespace Bonjin {
+using namespace Bonjin;
 
 namespace {
 
@@ -43,6 +43,4 @@ std::unique_ptr<BaseEnemy> EnemyFactory::Create(const std::string& type) {
 	}
 	OutputDebugStringA(("[EnemyFactory] Unknown enemy type: " + type + " (use walking enemy)\n").c_str());
 	return CreateWalkingEnemy();
-}
-
 }

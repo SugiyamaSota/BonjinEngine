@@ -6,10 +6,10 @@
 #include <memory>
 #include <vector>
 
-class BaseObject;
-
 namespace Bonjin
 {
+	class BaseObject;
+
 	// シーンの種類を識別するための型エイリアス
 	using SceneType = std::string;
 
@@ -72,7 +72,7 @@ namespace Bonjin
 		/// シーン名の登録兼取得
 		/// </summary>
 		/// <returns></returns>
-		virtual const char* GetScenename()const = 0;
+		virtual const char* GetSceneName()const = 0;
 
 		/// <summary>
 		/// シーン退場（Out）時の演出タイプ（デフォルトは DigitalDissolve）
@@ -80,7 +80,7 @@ namespace Bonjin
 		virtual TransitionType GetTransitionOutType() const { return TransitionType::kDigitalDissolve; }
 		virtual float GetTransitionOutDuration() const { return 0.8f; }
 		virtual float GetTransitionWaitDuration() const { return 0.2f; }
-		virtual Vector3 GetTransitionEdgeColor() const { return { 0.0f, 1.5f, 2.0f }; }
+		virtual Vector3 GetTransitionEdgeColor() const { return kTransitionEdgeColor; }
 
 		/// <summary>
 		/// シーン入場（In）時の演出タイプ（デフォルトは DigitalDissolve）

@@ -1,6 +1,8 @@
 #include "PlayerClearPerformance.h"
 #include <algorithm>
 
+using namespace Bonjin;
+
 using AnimState = PlayerAnimator::State;
 
 namespace {

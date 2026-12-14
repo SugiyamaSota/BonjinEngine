@@ -1,5 +1,6 @@
 #pragma once
 
+namespace Bonjin {
 
 ///// 前方宣言 /////
 struct Vector3;
@@ -40,9 +41,18 @@ Matrix4x4 MakeRotateYMatrix(float radian);
 Matrix4x4 MakeRotateZMatrix(float radian);
 
 //XYZ軸
-Matrix4x4 MakeRotateMatrix(Vector3 rotate);
+Matrix4x4 MakeRotateMatrix(const Vector3& rotate);
 
 Matrix4x4 MakeRotateMatrix(const Quaternion& quaternion);
+
+/// <summary>
+/// 球面線形補間 (クォータニオン)
+/// </summary>
+/// <param name="start">開始</param>
+/// <param name="end">終了</param>
+/// <param name="t">補間率 (0～1)</param>
+/// <returns>補間後のクォータニオン (正規化済み)</returns>
+Quaternion Slerp(const Quaternion& start, const Quaternion& end, float t);
 
 /// <summary>
 /// 合成された行列の作成
@@ -71,3 +81,5 @@ WorldTransform InitializeWorldTransform();
 
 // マテリアルの初期化
 Material InitializeMaterial();
+
+} // namespace Bonjin

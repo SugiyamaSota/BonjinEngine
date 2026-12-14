@@ -15,20 +15,19 @@
 #include "SkyBox.h"
 #include "gameObject/GameObject.h"
 #include "gameObject/goal/Goal.h"
+#include "gameObject/item/BuffItem.h"
 #include "gameObject/camera/CameraController.h"
 #include "hud/HUD.h"
 #include "hud/GoSignalBanner.h"
 #include "hud/AnchorStockIndicator.h"
 #include "hud/ControlGuide.h"
 
-namespace Bonjin {
-
 /// <summary>
 /// GameSceneとTutorialSceneがそれぞれ所有するバトル進行処理
 /// </summary>
 class BattleController {
 public:
-	void Initialize(Camera* camera, const char* mapFilePath);
+	void Initialize(Bonjin::Camera* camera, const char* mapFilePath);
 	void Unload();
 	void Update(float deltaTime);
 	void Draw();
@@ -43,13 +42,20 @@ public:
 	const std::list<std::unique_ptr<BaseEnemy>>& GetEnemies() const { return enemies_; }
 	void SetEnemyRespawnEnabled(bool enabled) { isEnemyRespawnEnabled_ = enabled; }
 	bool IsEnemyRespawnEnabled() const { return isEnemyRespawnEnabled_; }
+	// 最後のフィールドのゴールに着いたらtrue (途中のフィールドのゴールでは次のフィールドへ移るだけ)
 	bool IsGoalReached() const { return isGoalReached_; }
+	// フィールド (1ステージ内の区画) の数と、今いるフィールドの番号 (0始まり)
+	size_t GetFieldCount() const { return fieldPaths_.size(); }
+	size_t GetCurrentFieldIndex() const { return currentFieldIndex_; }
+	bool HasNextField() const { return currentFieldIndex_ + 1 < fieldPaths_.size(); }
 	bool IsHitStopActive() const { return hitStopTimer_ > 0.0f; }
+	// このステージで拾ったバフアイテムの数 (フィールドをまたいで数える)
+	int GetCollectedItemCount() const { return collectedItemCount_; }
 	// ゴールの位置 (ゴールが無ければ原点)
-	Vector3 GetGoalPosition() const { return goal_ ? goal_->GetPosition() : Vector3{}; }
+	Bonjin::Vector3 GetGoalPosition() const { return goal_ ? goal_->GetPosition() : Bonjin::Vector3{}; }
 
 	CameraController* GetCameraController() const { return cameraController_.get(); }
-	Camera* GetCamera() const { return camera_; }
+	Bonjin::Camera* GetCamera() const { return camera_; }
 	void UpdateVisuals(float deltaTime);
 
 	/// <summary>
@@ -67,20 +73,58 @@ public:
 
 private:
 	bool isHudVisible_ = true;
-	Camera* camera_ = nullptr;
+	Bonjin::Camera* camera_ = nullptr;
 	std::unique_ptr<CameraController> cameraController_;
 	std::unique_ptr<GoSignalBanner> goSignalBanner_;
 
 	std::unique_ptr<Player> player_;
 	std::unique_ptr<IPlayerController> playerController_; // プレイヤーへの命令を出す側
 	PlayerCommandList playerCommands_;                    // このフレームの命令
-	std::unique_ptr<Object3D> playerModel_;
+	std::unique_ptr<Bonjin::Object3D> playerModel_;
 
 	std::list<std::unique_ptr<BaseEnemy>> enemies_;
-	std::list<std::unique_ptr<Object3D>> enemyModels_;
+	std::list<std::unique_ptr<Bonjin::Object3D>> enemyModels_;
 	std::list<BaseEnemy*> lockedOnEnemies_;
 
 	std::unique_ptr<MapChipField> mapChipField_;
+	// ステージを構成するフィールドのパス (ゴールに入るたびに次へ進む)
+	std::vector<std::string> fieldPaths_;
+	size_t currentFieldIndex_ = 0;
+	// フィールド切り替えの暗転・明転
+	enum class FieldFadePhase {
+		kNone, // 切り替え中ではない
+		kOut,   // 暗くしている
+		kBlack, // 真っ暗な画面を表示してからフィールドを差し替える
+		kIn,    // 明るくしている
+	};
+	FieldFadePhase fieldFadePhase_ = FieldFadePhase::kNone;
+	float fieldFadeTimer_ = 0.0f;
+	// 差し替える前に真っ暗なフレームを何枚表示するか
+	static inline const int kFieldBlackHoldFrames = 2;
+	int fieldBlackFrameCount_ = 0;
+	// 差し替え直後の1フレームは deltaTime を使わない (読み込みで長くなっているため)
+	bool isFieldFadeDeltaSkipped_ = false;
+	float fieldFadeOutDuration_ = 0.4f; // 暗くなるまでの秒数
+	float fieldFadeInDuration_ = 0.4f;  // 明るくなるまでの秒数
+	// 暗転を始める (真っ暗になったところで次のフィールドへ移る)
+	void StartFieldChange();
+	void UpdateFieldFade(float deltaTime);
+	// 暗転を終えて画面を元に戻す
+	void EndFieldFade();
+	// 指定したフィールドを読み込み、プレイヤーをその開始位置へ移す
+	void ChangeField(size_t fieldIndex);
+	// 今のフィールドの敵を生成する
+	void SpawnEnemies();
+
+	// --- バフアイテム ---
+	std::list<std::unique_ptr<BuffItem>> items_;
+	int collectedItemCount_ = 0;
+	// 今のフィールドのバフアイテムを生成する
+	void SpawnItems();
+	// 見た目と当たり判定の更新
+	void UpdateItems(float deltaTime);
+	// 拾われたアイテムを演出を出して取り除く (当たり判定の後に呼ぶ)
+	void RemoveCollectedItems();
 	// ステージのブロック (当たり判定のあるブロック + 見た目だけの飾り) の表示
 	StageBlockRenderer stageBlocks_;
 	std::unique_ptr<Goal> goal_;
@@ -90,9 +134,9 @@ private:
 	float GetGoalLightningBlend() const;
 	// Flairループ中にカメラが寄る回数の合計
 	int GetClearPulseTotal() const;
-	std::unique_ptr<SkyBox> skyBox_;
+	std::unique_ptr<Bonjin::SkyBox> skyBox_;
 
-	ParticleManager* particleManager_ = nullptr;
+	Bonjin::ParticleManager* particleManager_ = nullptr;
 	std::mt19937 randomEngine_{std::random_device{}()};
 
 	std::unique_ptr<HUD> hud_;
@@ -140,13 +184,13 @@ private:
 	};
 	int previewEffect_ = 0;
 	bool previewFollowPlayer_ = true;        // プレイヤー位置を基準にするか
-	Vector3 previewOffset_ = { 4.0f, 0.0f, 0.0f }; // 基準位置からのずらし
-	Vector3 previewPosition_ = {};           // 基準位置を固定するときの座標
+	Bonjin::Vector3 previewOffset_ = { 4.0f, 0.0f, 0.0f }; // 基準位置からのずらし
+	Bonjin::Vector3 previewPosition_ = {};           // 基準位置を固定するときの座標
 	bool previewAutoEmit_ = false;           // 一定間隔で出し続ける
 	float previewInterval_ = 0.5f;
 	float previewTimer_ = 0.0f;
 
-	Vector3 GetPreviewPosition() const;
+	Bonjin::Vector3 GetPreviewPosition() const;
 	void EmitPreviewEffect(PreviewEffect effect);
 	void UpdateParticlePreview(float deltaTime);
 	void DrawParticlePreviewImGui();
@@ -158,10 +202,8 @@ private:
 
 	void GenerateBlocksAndGoal();
 	void ResolveAnchorInstantLanding(class Anchor& anchor);
-	void EmitAnchorHitEffect(const Vector3& position);
+	void EmitAnchorHitEffect(const Bonjin::Vector3& position);
 	// tilt: エフェクト全体の傾き(ラジアン, XYZ)。リングの面と火花の飛ぶ面が一緒に傾く
-	void EmitEnemyDefeatEffect(const Vector3& position, const Vector3& tilt = { 0.0f, 0.0f, 0.0f });
-	void EmitLandingDustEffect(const Vector3& position);
+	void EmitEnemyDefeatEffect(const Bonjin::Vector3& position, const Bonjin::Vector3& tilt = { 0.0f, 0.0f, 0.0f });
+	void EmitLandingDustEffect(const Bonjin::Vector3& position);
 };
-
-}

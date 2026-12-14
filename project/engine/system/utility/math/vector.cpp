@@ -2,6 +2,8 @@
 #include<math.h>
 #include"Struct.h"
 
+namespace Bonjin {
+
 Vector3 Add(const Vector3& vector1, const Vector3& vector2) {
 	Vector3 result = {};
 	result.x = vector1.x + vector2.x;
@@ -71,3 +73,5 @@ Vector3 Lerp(const Vector3& start, const Vector3& end, float t) {
 	result.z = start.z + t * (end.z - start.z);
 	return result;
 }
+
+} // namespace Bonjin

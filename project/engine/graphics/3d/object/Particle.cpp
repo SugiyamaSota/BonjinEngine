@@ -4,7 +4,9 @@
 
 #include "TextureManager.h"
 #include "SrvManager.h"
+#include "time/Time.h"
 
+namespace Bonjin {
 
 Particle::Particle() :BaseObject() {
 
@@ -35,7 +37,7 @@ Particle::~Particle() {
 }
 
 void Particle::Update(Camera* camera) {
-	const float kDeltaTime = 1.0f / 60.0f;
+	const float kDeltaTime = Bonjin::Time::kFixedDeltaTime;
 
 	Matrix4x4 backTofrontMatrix = MakeRotateYMatrix(std::numbers::pi_v<float>);
 	Matrix4x4 billboardMatrix = Multiply(backTofrontMatrix, Inverse(camera->GetViewMatrix()));
@@ -49,7 +51,6 @@ void Particle::Update(Camera* camera) {
 
 		// 時間を進める
 		particles_[index].currentTime += kDeltaTime;
-
 
 		// 寿命判定
 		if (particles_[index].currentTime >= particles_[index].lifeTime) {
@@ -173,8 +174,6 @@ uint32_t Particle::GetActiveCount() const {
 void Particle::DrawImGui()
 {
 
-
-
 }
 
 void Particle::SetupResources() {
@@ -193,9 +192,11 @@ void Particle::SetupResources() {
 	SrvManager::GetInstance()->CreateSrv(
 		srvIndex_,
 		instancingResource_.Get(),
-		SrvType::StructuredBuffer,
+		SrvType::kStructuredBuffer,
 		kNumInstance_,
 		sizeof(ParticleForGPU)
 	);
 	srvhandleGPU_ = SrvManager::GetInstance()->GetGPUHandle(srvIndex_);
 }
+
+} // namespace Bonjin

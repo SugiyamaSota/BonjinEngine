@@ -15,7 +15,7 @@
 #include "ImGuiManager.h"
 #endif
 
-namespace Bonjin {
+using namespace Bonjin;
 
 TutorialManager::TutorialManager() = default;
 TutorialManager::~TutorialManager() = default;
@@ -361,7 +361,7 @@ bool TutorialManager::CheckCondition(BattleController* battleController, float d
 		bool anyDefeated = false;
 		if (battleController) {
 			for (const auto& enemy : battleController->GetEnemies()) {
-				if (enemy->GetIsDead()) {
+				if (enemy->IsDead()) {
 					anyDefeated = true;
 					break;
 				}
@@ -497,5 +497,3 @@ void TutorialManager::DrawImGui() {
 	}
 #endif
 }
-
-} // namespace Bonjin

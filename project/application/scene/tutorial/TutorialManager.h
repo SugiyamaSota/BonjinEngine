@@ -6,8 +6,6 @@
 #include "TextSprite.h"
 #include "Vector.h"
 
-namespace Bonjin {
-
 class BattleController;
 
 /// <summary>
@@ -44,12 +42,12 @@ struct TutorialStepData {
 /// バナーUIの設定データ
 /// </summary>
 struct TutorialBannerData {
-	Vector2 position = { 340.0f, 20.0f };
-	Vector2 size = { 600.0f, 95.0f };
-	Vector4 color = { 0.04f, 0.07f, 0.12f, 0.85f };
+	Bonjin::Vector2 position = { 340.0f, 20.0f };
+	Bonjin::Vector2 size = { 600.0f, 95.0f };
+	Bonjin::Vector4 color = { 0.04f, 0.07f, 0.12f, 0.85f };
 	float transitionDuration = 0.16f;
 	std::wstring skipGuideText = L"[TAB]: チュートリアルをスキップ";
-	Vector2 skipGuidePosition = { 1020.0f, 25.0f };
+	Bonjin::Vector2 skipGuidePosition = { 1020.0f, 25.0f };
 	int skipGuideFontSize = 32;
 	COLORREF skipGuideColor = RGB(160, 170, 190);
 };
@@ -178,13 +176,11 @@ private:
 	bool hasKilledEnemy_ = false;
 
 	// UIスプライト
-	std::unique_ptr<Sprite> bannerBgSprite_;
-	std::unique_ptr<TextSprite> titleTextSprite_;
-	std::unique_ptr<TextSprite> detailTextSprite_;
-	std::unique_ptr<TextSprite> skipGuideTextSprite_;
+	std::unique_ptr<Bonjin::Sprite> bannerBgSprite_;
+	std::unique_ptr<Bonjin::TextSprite> titleTextSprite_;
+	std::unique_ptr<Bonjin::TextSprite> detailTextSprite_;
+	std::unique_ptr<Bonjin::TextSprite> skipGuideTextSprite_;
 
 	void UpdateBannerTexts();
 	bool CheckCondition(BattleController* battleController, float deltaTime);
 };
-
-}

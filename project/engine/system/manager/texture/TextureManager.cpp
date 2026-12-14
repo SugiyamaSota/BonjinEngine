@@ -1,6 +1,8 @@
 #include "TextureManager.h"
 #include"../srv/SrvManager.h"
 
+namespace Bonjin {
+
 namespace {
 DirectX::ScratchImage ConvertHorizontalCrossToCube(const DirectX::ScratchImage& source) {
 	const DirectX::TexMetadata& sourceMetadata = source.GetMetadata();
@@ -113,7 +115,7 @@ int TextureManager::LoadTexture(const std::string& filePath) {
 
 	// リソースの desc を見て自動判別、または明示的に指定
 	auto resDesc = textureResource->GetDesc();
-	SrvType type = (resDesc.DepthOrArraySize == 6) ? SrvType::TextureCube : SrvType::Texture2D;
+	SrvType type = (resDesc.DepthOrArraySize == 6) ? SrvType::kTextureCube : SrvType::kTexture2D;
 
 	SrvManager::GetInstance()->CreateSrv(srvIndex, textureResource.Get(), type);
 
@@ -240,3 +242,5 @@ Microsoft::WRL::ComPtr<ID3D12Resource> TextureManager::UploadTextureDataInternal
 
 	return intermediateResource;
 }
+
+} // namespace Bonjin

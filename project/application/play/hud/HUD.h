@@ -6,8 +6,6 @@
 
 class Player;
 
-namespace Bonjin {
-
 /// <summary>
 /// 画面左上に表示するHUD（レベル、HP数値、HPバー、ステータス）
 /// </summary>
@@ -40,16 +38,16 @@ public:
 
 private:
 	// スプライト
-	std::unique_ptr<Sprite> bgPanelSprite_;
-	std::unique_ptr<Sprite> hpBarBgSprite_;
-	std::unique_ptr<Sprite> hpBarDamageSprite_;
-	std::unique_ptr<Sprite> hpBarFillSprite_;
+	std::unique_ptr<Bonjin::Sprite> bgPanelSprite_;
+	std::unique_ptr<Bonjin::Sprite> hpBarBgSprite_;
+	std::unique_ptr<Bonjin::Sprite> hpBarDamageSprite_;
+	std::unique_ptr<Bonjin::Sprite> hpBarFillSprite_;
 
 	// テキストスプライト
-	std::unique_ptr<TextSprite> levelTextSprite_;
-	std::unique_ptr<TextSprite> hpTextSprite_;
-	std::unique_ptr<TextSprite> statusTextSprite_;
-	std::unique_ptr<TextSprite> anchorTextSprite_;
+	std::unique_ptr<Bonjin::TextSprite> levelTextSprite_;
+	std::unique_ptr<Bonjin::TextSprite> hpTextSprite_;
+	std::unique_ptr<Bonjin::TextSprite> statusTextSprite_;
+	std::unique_ptr<Bonjin::TextSprite> anchorTextSprite_;
 
 	// 前フレームの状態キャッシュ（テキスト更新頻度の最適化用）
 	int cachedLevel_ = -1;
@@ -65,12 +63,10 @@ private:
 	float displayedDamageHp_ = 0.0f;
 
 	// 配置・外観パラメータ
-	Vector2 basePosition_ = { 20.0f, 20.0f };
-	Vector2 panelSize_ = { 290.0f, 135.0f };
-	Vector2 hpBarSize_ = { 250.0f, 16.0f };
+	Bonjin::Vector2 basePosition_ = { 20.0f, 20.0f };
+	Bonjin::Vector2 panelSize_ = { 290.0f, 135.0f };
+	Bonjin::Vector2 hpBarSize_ = { 250.0f, 16.0f };
 	bool isVisible_ = true;
 
 	void UpdateTextSprites(int level, int hp, int maxHp, int exp, int reqExp);
 };
-
-}

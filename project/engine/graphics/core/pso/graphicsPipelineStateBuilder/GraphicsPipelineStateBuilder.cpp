@@ -1,6 +1,8 @@
 #include "GraphicsPipelineStateBuilder.h"
 #include <cassert>
 
+namespace Bonjin {
+
 GraphicsPipelineStateBuilder::GraphicsPipelineStateBuilder() {
     // デフォルト値を設定
     ZeroMemory(&desc_, sizeof(desc_));
@@ -68,7 +70,6 @@ GraphicsPipelineStateBuilder& GraphicsPipelineStateBuilder::SetSampleMask(UINT m
     return *this;
 }
 
-
 Microsoft::WRL::ComPtr<ID3D12PipelineState> GraphicsPipelineStateBuilder::Build(ID3D12Device* device) {
     // RTVFormatsをコピー
     desc_.NumRenderTargets = static_cast<UINT>(rtvFormats_.size());
@@ -135,3 +136,5 @@ GraphicsPipelineStateBuilder& GraphicsPipelineStateBuilder::SetBlendMode(BlendMo
 
     return *this;
 }
+
+} // namespace Bonjin

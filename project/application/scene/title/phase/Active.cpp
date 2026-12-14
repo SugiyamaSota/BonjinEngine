@@ -6,7 +6,9 @@
 #include "input/Gamepad.h"
 #include "../../../demo/DemoManager.h"
 
-namespace Bonjin::TitlePhase {
+using namespace Bonjin;
+
+namespace TitlePhase {
 
 void Active::Enter(TitleScene* scene) {
 	(void)scene;

@@ -1,9 +1,7 @@
 #pragma once
 #include "PlayerCommand.h"
 
-namespace Bonjin {
 class BattleController;
-}
 
 /// <summary>
 /// プレイヤーへの命令を出す側 (人の入力・デモのAI など)
@@ -15,7 +13,7 @@ public:
 	/// <summary>
 	/// このフレームの命令を commands に積む
 	/// </summary>
-	virtual void Update(const Bonjin::BattleController& battleController, float deltaTime, PlayerCommandList& commands) = 0;
+	virtual void Update(const BattleController& battleController, float deltaTime, PlayerCommandList& commands) = 0;
 };
 
 /// <summary>
@@ -24,7 +22,7 @@ public:
 /// </summary>
 class HumanPlayerController : public IPlayerController {
 public:
-	void Update(const Bonjin::BattleController& battleController, float deltaTime, PlayerCommandList& commands) override;
+	void Update(const BattleController& battleController, float deltaTime, PlayerCommandList& commands) override;
 
 private:
 	static inline const long kMoveDeadZone = 750; // 移動のスティック入力のデッドゾーン

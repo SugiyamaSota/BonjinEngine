@@ -1,6 +1,8 @@
 #pragma once
 #include "BaseObject.h" 
 
+namespace Bonjin {
+
 class SkyBox : public BaseObject
 {
 public:
@@ -9,7 +11,7 @@ public:
     ~SkyBox() override;
 
     // 更新・描画処理関数
-    void Update(WorldTransform worldTransform, Camera* camera);
+    void Update(const WorldTransform& worldTransform, Camera* camera);
     void Draw() override;
 
     /// <summary>
@@ -35,3 +37,5 @@ private:
     Matrix4x4 projectionMatrix_;
     Matrix4x4 viewProjectionMatrix_;
 };
+
+} // namespace Bonjin

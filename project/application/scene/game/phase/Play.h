@@ -2,7 +2,7 @@
 
 #include "IGamePhase.h"
 
-namespace Bonjin::GamePhase {
+namespace GamePhase {
 
 /// <summary>
 /// 通常プレイフェーズ（プレイヤー操作、敵挙動、ゴール/ゲームオーバー判定）

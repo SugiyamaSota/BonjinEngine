@@ -22,7 +22,7 @@ Anchor::Anchor(const Vector3& position, const Vector3& velocity, MapChipField* m
 	anchorModel_->SetEnableEnableEnvironmentMap(false);
 
 	GameObjectInitConfig config;
-	config.physicsType = PhysicsType::Linear;
+	config.physicsType = PhysicsType::kLinear;
 	config.hasCollider = true;
 	config.categoryAttr = kAttributeAnchor;
 	config.collisionMask = kAttributeEnemy;
@@ -36,15 +36,15 @@ Anchor::Anchor(const Vector3& position, const Vector3& velocity, MapChipField* m
 		float angle = atan2f(velocity_.y, velocity_.x) + std::numbers::pi_v<float> / 2.0f;
 		worldTransform_.rotate.z = angle;
 	}
-	isStandBy = false;
+	isStandBy_ = false;
 	isInstantResolved_ = false;
 }
 
 void Anchor::Update() {
 	// マップ衝突判定
-	isCollisionMap();
+	IsCollisionMap();
 
-	if (isStandBy) {
+	if (isStandBy_) {
 		if (model_) {
 			model_->Update(worldTransform_, camera_);
 		}
@@ -57,28 +57,36 @@ void Anchor::Update() {
 	GameObject::Update();
 }
 
-void Anchor::OnCollision(Bonjin::Collider* other) {
+void Anchor::OnCollision(Collider* other) {
+	// 役目を終えたアンカー (即着弾で敵に当たった/外れた) はもう反応しない
+	if (IsDead()) {
+		return;
+	}
 	if (other->GetCategoryAttr() == kAttributeEnemy) {
 		BaseEnemy* enemy = static_cast<BaseEnemy*>(other->GetOwner());
+		// 即着弾判定でロックオン済みの敵には反応しない (二重ヒット防止)
+		if (enemy->IsDead() || enemy->IsLockedOn()) {
+			return;
+		}
 		enemy->OnAnchorHit();
 		if (player_) {
 			player_->AddLockedOnEnemy(enemy);
 		}
-		isStandBy = true;
+		isStandBy_ = true;
 		SetDead(true);
 
-		if (player_) {
-			player_->EmitAnchorHitEffect(GetPosition());
-		}
+		// エフェクトは BattleController が出す
+		hasEnemyHit_ = true;
+		enemyHitPosition_ = GetPosition();
 	}
 }
 
 void Anchor::OnCollision() {
-	isStandBy = true;
+	isStandBy_ = true;
 	SetDead(true);
 }
 
-bool Anchor::isCollisionMap() {
+bool Anchor::IsCollisionMap() {
 	if (mapChipField_ == nullptr) {
 		return false;
 	}
@@ -94,7 +102,7 @@ bool Anchor::isCollisionMap() {
 		IndexSet indexSet = mapChipField_->GetMapChipIndexSetByPosition(corner);
 		MapChipType mapChipType = mapChipField_->GetMapChipTypeByIndex(indexSet.xIndex, indexSet.yIndex);
 		if (mapChipType == MapChipType::kBlock) {
-			isStandBy = true;
+			isStandBy_ = true;
 			return true;
 		}
 	}

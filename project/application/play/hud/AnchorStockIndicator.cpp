@@ -11,7 +11,7 @@
 #include "ImGuiManager.h"
 #endif
 
-namespace Bonjin {
+using namespace Bonjin;
 
 namespace {
 	const Vector3 kReadyColor = { 0.35f, 1.0f, 0.55f };  // ストックあり（グリーン）
@@ -314,6 +314,4 @@ void AnchorStockIndicator::DrawImGui() {
 		ImGui::TreePop();
 	}
 #endif
-}
-
 }

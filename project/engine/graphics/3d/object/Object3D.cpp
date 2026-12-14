@@ -1,10 +1,14 @@
 #include "Object3D.h"
 #include "ModelManager.h"
+#include "Camera.h"
+#include "windows/WinApp.h"
+
+namespace Bonjin {
 
 Object3D::Object3D() : BaseObject() {
     transform_ = InitializeWorldTransform();
     viewMatrix_ = MakeIdentity4x4();
-    projectionMatrix_ = MakePerspectiveFovMatrix(0.45f, float(1280) / float(720), 0.1f, 100.0f);
+    projectionMatrix_ = MakePerspectiveFovMatrix(Camera::kDefaultFovY, float(WinApp::kClientWidth) / float(WinApp::kClientHeight), Camera::kDefaultNearZ, Camera::kDefaultFarZ);
     viewProjectionMatrix_ = MakeIdentity4x4();
 }
 
@@ -49,7 +53,7 @@ void Object3D::SetupResources() {
     }
 }
 
-void Object3D::Update(WorldTransform worldTransform, Camera* camera) {
+void Object3D::Update(const WorldTransform& worldTransform, Camera* camera) {
     transform_ = worldTransform;
 
     if (primitiveType_ == PrimitiveType::kSkyBox) {
@@ -144,46 +148,12 @@ void Object3D::DrawImGui(const std::string& label) {
 #ifdef USE_IMGUI
     if (!materialData_) return;
 
-    // 一度基底のノードを展開するために、TreeNodeの状態を確認しながら開く形にします。
     if (ImGui::TreeNode(label.c_str())) {
-        // 親ノードはすでに開いているので、中身を直接記述していきます
-
-        // 💡 共通項目の描画（二重ノードにならないよう、BaseObject側の関数内 TreeNode と並列にします）
-        if (ImGui::TreeNode("Base Material")) {
-            ImGui::ColorEdit4("Color", &materialData_->color.x);
-
-            bool enableLight = (materialData_->enableLighting != 0);
-            if (ImGui::Checkbox("Enable Lighting", &enableLight)) { materialData_->enableLighting = enableLight ? 1 : 0; }
-
-            ImGui::Separator();
-
-            bool enableEnv = (materialData_->enableEnvironmentMap != 0);
-            if (ImGui::Checkbox("Enable EnvMap", &enableEnv)) { materialData_->enableEnvironmentMap = enableEnv ? 1 : 0; }
-
-            if (enableEnv) {
-                ImGui::SliderFloat("EnvMap Coefficient", &materialData_->environmentCoefficient, 0.0f, 1.0f);
-            }
-            ImGui::TreePop();
-        }
-
-        // 💡 ここから Object3D 特有の拡張項目
-        if (ImGui::TreeNode("Object3D Specular")) {
-            // 鏡面反射のON/OFF
-            bool enableSpecular = (materialData_->enableSpecular != 0);
-            if (ImGui::Checkbox("Enable Specular", &enableSpecular)) {
-                materialData_->enableSpecular = enableSpecular ? 1 : 0;
-            }
-
-            // 鏡面反射の輝度（シャイニネス）
-            if (enableSpecular) {
-                ImGui::DragFloat("Shininess", &materialData_->shininess, 0.1f, 0.1f, 100.0f);
-            }
-
-            ImGui::TreePop();
-        }
-
-        // 親ノード（label）を閉じる
+        DrawBaseMaterialImGui();               // 共通項目
+        DrawSpecularImGui("Object3D Specular"); // Object3D 特有の拡張項目
         ImGui::TreePop();
     }
 #endif
 }
+
+} // namespace Bonjin

@@ -1,5 +1,6 @@
 #include "NoGravityEnemy.h"
 #include "ImGuiManager.h"
+#include "time/Time.h"
 #include "../../logic/Collision.h"
 #include "../player/Player.h"
 #include <cmath>
@@ -7,11 +8,11 @@
 #include <algorithm>
 #include <string>
 
-namespace Bonjin {
+using namespace Bonjin;
 
 void NoGravityEnemy::Initialize(Object3D* model, Camera* camera, const Vector3& position) {
 	GameObjectInitConfig config;
-	config.physicsType = PhysicsType::Linear; // 重力なし
+	config.physicsType = PhysicsType::kLinear; // 重力なし
 	config.hasCollider = true;
 	config.categoryAttr = kAttributeEnemy;
 	config.collisionMask = kAttributePlayer | kAttributeAnchor;
@@ -55,7 +56,7 @@ void NoGravityEnemy::ChaseBehavior() {
 	}
 
 	// 2. 角度の更新
-	chaseAngle_ += orbitDirection_ * noGravityStatus_.orbitSpeed * (1.0f / 60.0f);
+	chaseAngle_ += orbitDirection_ * noGravityStatus_.orbitSpeed * Bonjin::Time::kFixedDeltaTime;
 
 	// 3. 限界角度に達したら反転
 	if (chaseAngle_ >= maxOrbitAngle_) {
@@ -88,7 +89,7 @@ void NoGravityEnemy::ChaseBehavior() {
 
 void NoGravityEnemy::UpdateMotion() {
 	// 浮遊アニメーション (緩やかに傾く)
-	floatingTimer_ += 1.0f / 60.0f;
+	floatingTimer_ += Bonjin::Time::kFixedDeltaTime;
 	float param = std::sin(kPi * 2 * floatingTimer_ / 1.5f);
 	worldTransform_.rotate.z = param * 0.1f;
 }
@@ -108,7 +109,7 @@ void NoGravityEnemy::OnMapCollision(const CollisionMapInfo& collisionMapinfo) {
 	GameObject::OnMapCollision(collisionMapinfo);
 
 	// 壁に当たったら反転
-	if (collisionMapinfo.isHitWall_ || collisionMapinfo.isHotTop_ || collisionMapinfo.isLandin_) {
+	if (collisionMapinfo.isHitWall || collisionMapinfo.isHitTop || collisionMapinfo.isLanding) {
 		if (state_ == State::kPatrol) {
 			lrDirection_ = (lrDirection_ == LRDirection::kRight) ? LRDirection::kLeft : LRDirection::kRight;
 		} else if (state_ == State::kChase) {
@@ -151,5 +152,3 @@ void NoGravityEnemy::DrawImGui(int index) {
 	(void)index;
 #endif
 }
-
-} // namespace Bonjin

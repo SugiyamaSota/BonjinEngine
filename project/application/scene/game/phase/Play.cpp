@@ -7,7 +7,9 @@
 #include "SceneManager.h"
 #include "../../../demo/DemoManager.h"
 
-namespace Bonjin::GamePhase {
+using namespace Bonjin;
+
+namespace GamePhase {
 
 void Play::Enter(GameScene* scene) {
 	auto bc = scene->GetBattleController();

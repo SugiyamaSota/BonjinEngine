@@ -4,6 +4,8 @@
 #include <string>
 #include <dxcapi.h>
 
+namespace Bonjin {
+
 // シェーダーをコンパイルするクラス
 class ShaderCompiler {
 public:
@@ -22,3 +24,5 @@ private:
     Microsoft::WRL::ComPtr<IDxcCompiler3> dxcCompiler_;
     Microsoft::WRL::ComPtr<IDxcIncludeHandler> includeHandler_;
 };
+
+} // namespace Bonjin

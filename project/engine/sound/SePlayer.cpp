@@ -3,6 +3,8 @@
 #include <cstring>
 #include <limits>
 
+namespace Bonjin {
+
 namespace {
     bool IsSameFormat(const WAVEFORMATEXTENSIBLE& a, const WAVEFORMATEXTENSIBLE& b) {
         return std::memcmp(&a, &b, sizeof(WAVEFORMATEXTENSIBLE)) == 0;
@@ -216,3 +218,5 @@ void SePlayer::SetVolume(float volume) {
         }
     }
 }
+
+} // namespace Bonjin

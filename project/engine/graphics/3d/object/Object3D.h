@@ -3,6 +3,8 @@
 #include "Skeleton.h"
 #include <optional>
 
+namespace Bonjin {
+
 class Object3D : public BaseObject
 {
 public:
@@ -11,7 +13,7 @@ public:
     ~Object3D() override;
 
 	// 更新・描画処理関数
-    void Update(WorldTransform worldTransform, Camera* camera);
+    void Update(const WorldTransform& worldTransform, Camera* camera);
     void Update(const Matrix4x4& worldMatrix, Camera* camera);
     void Draw() override;
 
@@ -56,3 +58,5 @@ private:
     std::optional<Skeleton> skeleton_;
     std::optional<SkinCluster> skinCluster_;
 };
+
+} // namespace Bonjin

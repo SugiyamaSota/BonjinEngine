@@ -5,6 +5,8 @@
 #include <windows.h>
 #include <xaudio2.h>
 
+namespace Bonjin {
+
 /// <summary>
 /// 音声データ構造体
 /// </summary>
@@ -14,3 +16,5 @@ struct SoundData {
     std::string filePath;
     uint32_t id = 0;
 };
+
+} // namespace Bonjin

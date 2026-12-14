@@ -8,23 +8,23 @@
 #include "../../externals/imgui/imgui_impl_win32.h"
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
+namespace Bonjin {
 
-WinApp* WinApp::instance_ = nullptr;
+std::unique_ptr<WinApp> WinApp::instance_;
 
-WinApp::WinApp() {
+WinApp::WinApp(ConstructorKey) {
 }
 
 WinApp* WinApp::GetInstance() {
 	if (instance_ == nullptr) {
-		instance_ = new WinApp();
+		instance_ = std::make_unique<WinApp>(ConstructorKey{});
 		instance_->Initialize();
 	}
-	return instance_;
+	return instance_.get();
 }
 
 void WinApp::DestroyInstance() {
-	delete instance_;
-	instance_ = nullptr;
+	instance_.reset();
 }
 
 void WinApp::Initialize() {
@@ -91,7 +91,6 @@ bool WinApp::ProcessMessage() {
 	return false;
 }
 
-
 LRESULT CALLBACK WinApp::WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 #ifdef USE_IMGUI
 	if (ImGui_ImplWin32_WndProcHandler(hwnd, msg, wparam, lparam)) {
@@ -140,3 +139,4 @@ LONG WINAPI WinApp::ExportDump(EXCEPTION_POINTERS* exception) {
 	return EXCEPTION_EXECUTE_HANDLER;
 }
 
+} // namespace Bonjin

@@ -21,7 +21,7 @@ namespace Bonjin
         //
         void Initialize();
         // 💡 全シーンを登録
-        void AddScene(SceneType type, std::unique_ptr<IScene> scene);
+        void AddScene(const SceneType& type, std::unique_ptr<IScene> scene);
 
         // 💡 エンジンのループから呼ばれる更新関数
         void Update(float deltaTime);
@@ -32,9 +32,9 @@ namespace Bonjin
 		void DrawImGui();
 
         // 💡 シーン切り替えロジック
-        void ChangeScene(SceneType nextSceneType);
-        void RequestSceneChange(SceneType nextSceneType);
-        void RequestSceneChange(SceneType nextSceneType, const TransitionDesc& desc);
+        void ChangeScene(const SceneType& nextSceneType);
+        void RequestSceneChange(const SceneType& nextSceneType);
+        void RequestSceneChange(const SceneType& nextSceneType, const TransitionDesc& desc);
         void StartTransition(const TransitionDesc& desc);
         void RestartCurrentScene();
         void RequestSceneRestart();
@@ -108,7 +108,7 @@ namespace Bonjin
         std::unique_ptr<Camera> camera_ = nullptr;
         std::unique_ptr<SceneTransition> transition_ = nullptr;
 
-        void ExecuteSceneChange(SceneType nextSceneType);
+        void ExecuteSceneChange(const SceneType& nextSceneType);
     };
 
 }

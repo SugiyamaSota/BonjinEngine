@@ -6,10 +6,8 @@
 #include "TextSprite.h"
 #include "Vector.h"
 
-class Camera;
+namespace Bonjin { class Camera; }
 class Player;
-
-namespace Bonjin {
 
 /// <summary>
 /// アンカー操作（Jキー / Xボタン）時にプレイヤー頭上へポップアップ表示する
@@ -26,7 +24,7 @@ public:
 	/// <summary>
 	/// 更新処理（入力要求の受け取り、アニメーション、画面座標追従）
 	/// </summary>
-	void Update(Player* player, Camera* camera, float deltaTime);
+	void Update(Player* player, Bonjin::Camera* camera, float deltaTime);
 
 	void Draw();
 
@@ -34,18 +32,18 @@ public:
 
 private:
 	struct Pip {
-		std::unique_ptr<Sprite> glow;   // 背面の柔らかい発光
-		std::unique_ptr<Sprite> core;   // 本体の玉
-		std::unique_ptr<Sprite> burst;  // 消費/回復時に広がるリング風の光
+		std::unique_ptr<Bonjin::Sprite> glow;   // 背面の柔らかい発光
+		std::unique_ptr<Bonjin::Sprite> core;   // 本体の玉
+		std::unique_ptr<Bonjin::Sprite> burst;  // 消費/回復時に広がるリング風の光
 		float burstTimer = 0.0f;        // >0 の間バースト演出
 		bool burstIsGain = false;       // 回復(true) / 消費(false)
 		float popTimer = 0.0f;          // 回復時のポップ
 	};
 
 	std::vector<Pip> pips_;
-	std::unique_ptr<Sprite> barBgSprite_;
-	std::unique_ptr<Sprite> barFillSprite_;
-	std::unique_ptr<TextSprite> labelSprite_;
+	std::unique_ptr<Bonjin::Sprite> barBgSprite_;
+	std::unique_ptr<Bonjin::Sprite> barFillSprite_;
+	std::unique_ptr<Bonjin::TextSprite> labelSprite_;
 
 	// 表示状態
 	bool isVisible_ = false;
@@ -74,5 +72,3 @@ private:
 	void EnsurePipCount(int count);
 	void SetLabel(const std::wstring& text);
 };
-
-}

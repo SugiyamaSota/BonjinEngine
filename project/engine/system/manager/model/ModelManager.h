@@ -4,6 +4,8 @@
 #include <memory>
 #include "ModelBuilder.h"
 
+namespace Bonjin {
+
 class ModelManager final
 {
 public:
@@ -42,3 +44,5 @@ private:
     // モデルデータのキー生成
     std::string CreateModelKey(const std::string& directoryPath, const std::string& filename);
 };
+
+} // namespace Bonjin

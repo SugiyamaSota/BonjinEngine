@@ -12,6 +12,8 @@
 #pragma comment(lib, "mfuuid.lib")
 #pragma comment(lib, "ole32.lib")
 
+namespace Bonjin {
+
 namespace {
     // 文字列をwstringへ変換する補助関数
     std::wstring ConvertToWString(const std::string& str) {
@@ -213,3 +215,5 @@ bool SoundManager::LoadAudioFileInternal(const std::string& filePath, SoundData&
 
     return !outData.buffer.empty();
 }
+
+} // namespace Bonjin

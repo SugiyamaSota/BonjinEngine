@@ -2,6 +2,7 @@
 #include "ControlGuide.h"
 #include "input/Input.h"
 #include "input/Gamepad.h"
+#include "windows/WinApp.h"
 #include "../gameObject/player/Player.h"
 #include <algorithm>
 #include <cmath>
@@ -11,11 +12,11 @@
 #include "ImGuiManager.h"
 #endif
 
-namespace Bonjin {
+using namespace Bonjin;
 
 namespace {
-	const float kScreenWidth = 1280.0f;
-	const float kScreenHeight = 720.0f;
+	const float kScreenWidth = static_cast<float>(WinApp::kClientWidth);
+	const float kScreenHeight = static_cast<float>(WinApp::kClientHeight);
 
 	const long kStickThreshold = 12000; // デバイス判定・押下判定に使うスティックの傾き
 	const float kOpenSpeed = 8.0f;      // 開閉アニメーションの速さ
@@ -404,6 +405,4 @@ void ControlGuide::DrawImGui() {
 		ImGui::TreePop();
 	}
 #endif
-}
-
 }

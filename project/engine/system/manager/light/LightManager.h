@@ -3,6 +3,8 @@
 #include <wrl/client.h>
 #include "math/Struct.h"
 
+namespace Bonjin {
+
 class LightManager {
 public:
     static LightManager* GetInstance();
@@ -35,3 +37,5 @@ private:
     SpotLight* spotLightData_ = nullptr;
 
 };
+
+} // namespace Bonjin

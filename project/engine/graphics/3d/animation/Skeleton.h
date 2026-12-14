@@ -11,6 +11,8 @@
 
 #include "Struct.h"
 
+namespace Bonjin {
+
 struct Animation;
 
 struct Joint {
@@ -61,3 +63,5 @@ private:
 		const std::optional<int32_t>& parent,
 		std::vector<Joint>& joints);
 };
+
+} // namespace Bonjin

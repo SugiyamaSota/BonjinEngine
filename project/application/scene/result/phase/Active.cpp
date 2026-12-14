@@ -6,7 +6,9 @@
 #include "input/Gamepad.h"
 #include "SceneManager.h"
 
-namespace Bonjin::ResultPhase {
+using namespace Bonjin;
+
+namespace ResultPhase {
 
 void Active::Update(ResultScene* scene, float deltaTime) {
 	(void)deltaTime;

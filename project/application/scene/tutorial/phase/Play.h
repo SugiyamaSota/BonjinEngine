@@ -2,7 +2,7 @@
 
 #include "ITutorialPhase.h"
 
-namespace Bonjin::TutorialPhase {
+namespace TutorialPhase {
 
 /// <summary>
 /// チュートリアル進行フェーズ（完了判定でGameSceneへ）

@@ -1,0 +1,27 @@
+{
+  "stage_name": "Cyber Stronghold - Sector 01 / Shaft",
+  "player_spawn": { "x": 3.0, "y": 37.0 },
+  "enemies": [
+    { "type": "normalenemy",    "x": 5.0,  "y": 31.0 },
+    { "type": "nogravityenemy", "x": 8.0,  "y": 23.0 },
+    { "type": "normalenemy",    "x": 13.0, "y": 16.0 },
+    { "type": "nogravityenemy", "x": 7.0,  "y": 11.0 }
+  ],
+  "items": [
+    { "type": "speedup",  "x": 15.0, "y": 35.0 },
+    { "type": "recharge", "x": 6.0,  "y": 20.0 },
+    { "type": "maxhp",    "x": 12.0, "y": 11.0 }
+  ],
+  "highlights": [
+    {
+      "name": "Shaft Top & Goal",
+      "type": "goal",
+      "panDirection": { "x": 0.0, "y": -8.0, "z": 0.0 },
+      "duration": 2.5
+    }
+  ],
+  "decorations": [
+    { "z": 0.0, "padding": 8, "outside": true },
+    { "z": 2.0, "padding": 8, "fill": true, "color": [0.55, 0.6, 0.7, 1.0] }
+  ]
+}

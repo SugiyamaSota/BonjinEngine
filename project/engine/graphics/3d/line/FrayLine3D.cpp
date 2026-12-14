@@ -5,6 +5,8 @@
 #include "PSOManager.h"
 #include "Matrix.h"
 #include "vector.h"
+#include "math/MathConstants.h"
+#include "time/Time.h"
 #include <cmath>
 #include <cstdlib>
 #include <numbers>
@@ -13,30 +15,16 @@
 namespace Bonjin {
 
 FrayLine3D::FrayLine3D() {
-    dxCommon_ = DirectXCommon::GetInstance();
-    device_ = dxCommon_->GetDevice();
 }
 
 FrayLine3D::~FrayLine3D() {
-    if (vertexResource_) {
-        vertexResource_->Unmap(0, nullptr);
-    }
-    if (matrixResource_) {
-        matrixResource_->Unmap(0, nullptr);
-    }
+    // バッファの解放は lineBuffer_ が行う
 }
 
 void FrayLine3D::Initialize() {
-    vertexResource_ = CreateBufferResource(device_, sizeof(LineVertex) * kVertexCount);
-    vertexResource_->Map(0, nullptr, reinterpret_cast<void**>(&vertexData_));
-
-    vertexBufferView_.BufferLocation = vertexResource_->GetGPUVirtualAddress();
-    vertexBufferView_.SizeInBytes = sizeof(LineVertex) * kVertexCount;
-    vertexBufferView_.StrideInBytes = sizeof(LineVertex);
-
-    matrixResource_ = CreateBufferResource(device_, sizeof(Matrix4x4));
-    matrixResource_->Map(0, nullptr, reinterpret_cast<void**>(&matrixData_));
-    *matrixData_ = MakeIdentity4x4();
+    lineBuffer_.Initialize(kVertexCount);
+    vertexData_ = lineBuffer_.GetVertexData();
+    matrixData_ = lineBuffer_.GetMatrixData();
 }
 
 void FrayLine3D::Update(
@@ -47,11 +35,11 @@ void FrayLine3D::Update(
     float progress,
     float tension)
 {
-    animTime_ += 1.0f / 60.0f;
+    animTime_ += Bonjin::Time::kFixedDeltaTime;
 
     Vector3 dir = Subtract(end, start);
     float length = Length(dir);
-    if (length < 0.001f || (progress >= 1.0f && tension <= 0.0f)) {
+    if (length < kEpsilon || (progress >= 1.0f && tension <= 0.0f)) {
         // 長さがゼロまたは消滅完了時は透明化して終了
         for (int i = 0; i < kVertexCount; ++i) {
             vertexData_[i] = { {start.x, start.y, start.z, 1.0f}, {0.0f, 0.0f, 0.0f, 0.0f} };
@@ -64,7 +52,7 @@ void FrayLine3D::Update(
 
     // 糸の横方向（法線）ベクトル
     Vector3 right = { -dirNorm.y, dirNorm.x, 0.0f };
-    if (Length(right) < 0.001f) {
+    if (Length(right) < kEpsilon) {
         right = { 0.0f, 1.0f, 0.0f };
     } else {
         right = Normalize(right);
@@ -188,22 +176,7 @@ void FrayLine3D::Update(
 }
 
 void FrayLine3D::Draw() {
-    ID3D12GraphicsCommandList* commandList = dxCommon_->GetCommandList();
-    PSOManager* psoManager = dxCommon_->GetPSO();
-
-    ID3D12PipelineState* pipelineState = psoManager->GetPipelineState(
-        device_,
-        PrimitiveType::kLine,
-        BlendMode::kNormal,
-        D3D12_FILL_MODE_SOLID,
-        D3D12_CULL_MODE_NONE);
-
-    commandList->SetGraphicsRootSignature(psoManager->GetRootSignature(PrimitiveType::kLine));
-    commandList->SetPipelineState(pipelineState);
-    commandList->IASetVertexBuffers(0, 1, &vertexBufferView_);
-    commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_LINELIST);
-    commandList->SetGraphicsRootConstantBufferView(0, matrixResource_->GetGPUVirtualAddress());
-    commandList->DrawInstanced(kVertexCount, 1, 0, 0);
+    lineBuffer_.Draw(kVertexCount);
 }
 
 }

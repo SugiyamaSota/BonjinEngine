@@ -16,6 +16,7 @@
 #include <chrono>
 #include <sstream>
 
+#include "math/MathConstants.h"
 using namespace Bonjin;
 
 void BattleController::Initialize(Camera* camera, const char* mapFilePath) {
@@ -27,9 +28,17 @@ void BattleController::Initialize(Camera* camera, const char* mapFilePath) {
 	enemies_.clear();
 	enemyModels_.clear();
 	lockedOnEnemies_.clear();
+	items_.clear();
+	collectedItemCount_ = 0;
+
+	// ステージを構成するフィールドを順に並べ、最初のフィールドを読み込む
+	fieldPaths_ = MapChipField::ListFieldPaths(mapFilePath);
+	currentFieldIndex_ = 0;
+	fieldFadePhase_ = FieldFadePhase::kNone;
+	fieldFadeTimer_ = 0.0f;
 
 	mapChipField_ = std::make_unique<MapChipField>();
-	mapChipField_->LoadStage(mapFilePath);
+	mapChipField_->LoadStage(fieldPaths_[currentFieldIndex_]);
 
 	isGoalReached_ = false;
 
@@ -54,23 +63,8 @@ void BattleController::Initialize(Camera* camera, const char* mapFilePath) {
 	cameraController_ = std::make_unique<CameraController>();
 	cameraController_->Initialize(camera_, player_->GetPosition());
 
-	// 敵の生成
-	const auto& enemySpawns = mapChipField_->GetEnemySpawns();
-	for (const auto& spawn : enemySpawns) {
-		enemyModels_.push_back(std::make_unique<Object3D>());
-		enemyModels_.back()->CreateModel(ModelBuilder::ModelType::kSphere, "resources/textures/default.png");
-		enemyModels_.back()->SetEnableEnableEnvironmentMap(false);
-
-		const Vector3 enemyPosition = mapChipField_->GetMapChipPosition(spawn.x, spawn.y);
-
-		// 種類ごとの違い (色・出現する高さ・動き) はそれぞれの敵クラスが持っている
-		std::unique_ptr<BaseEnemy> enemy = EnemyFactory::Create(spawn.type);
-		enemy->Initialize(enemyModels_.back().get(), camera_, enemyPosition);
-		enemy->SetMapChipField(mapChipField_.get());
-		enemy->SetPlayer(player_.get());
-		enemy->Update();
-		enemies_.push_back(std::move(enemy));
-	}
+	SpawnEnemies();
+	SpawnItems();
 
 	skyBox_ = std::make_unique<SkyBox>();
 	skyBox_->CreateModel(
@@ -128,6 +122,8 @@ void BattleController::Initialize(Camera* camera, const char* mapFilePath) {
 }
 
 void BattleController::Unload() {
+	// 暗転したまま次のシーンへ持ち越さない
+	EndFieldFade();
 	// 出しっぱなしのポータルの柱を次のシーンに持ち越さない
 	if (particleManager_) {
 		Goal::ClearPortalParticles();
@@ -146,6 +142,7 @@ void BattleController::Unload() {
 	lockedOnEnemies_.clear();
 	enemies_.clear();
 	enemyModels_.clear();
+	items_.clear();
 	player_.reset();
 	playerModel_.reset();
 	goal_.reset();
@@ -156,7 +153,176 @@ void BattleController::Unload() {
 	camera_ = nullptr;
 }
 
+void BattleController::SpawnEnemies() {
+	const auto& enemySpawns = mapChipField_->GetEnemySpawns();
+	for (const auto& spawn : enemySpawns) {
+		enemyModels_.push_back(std::make_unique<Object3D>());
+		enemyModels_.back()->CreateModel(ModelBuilder::ModelType::kSphere, "resources/textures/default.png");
+		enemyModels_.back()->SetEnableEnableEnvironmentMap(false);
+
+		const Vector3 enemyPosition = mapChipField_->GetMapChipPosition(spawn.x, spawn.y);
+
+		// 種類ごとの違い (色・出現する高さ・動き) はそれぞれの敵クラスが持っている
+		std::unique_ptr<BaseEnemy> enemy = EnemyFactory::Create(spawn.type);
+		enemy->Initialize(enemyModels_.back().get(), camera_, enemyPosition);
+		enemy->SetMapChipField(mapChipField_.get());
+		enemy->SetPlayer(player_.get());
+		enemy->Update();
+		enemies_.push_back(std::move(enemy));
+	}
+}
+
+void BattleController::ChangeField(size_t fieldIndex) {
+	if (fieldIndex >= fieldPaths_.size()) {
+		return;
+	}
+	currentFieldIndex_ = fieldIndex;
+
+	// 前のフィールドのもの (敵・ゴール・ブロック・エフェクト) を片付ける
+	lockedOnEnemies_.clear();
+	enemies_.clear();
+	enemyModels_.clear();
+	items_.clear(); // 拾ったバフはプレイヤーが持っているので次のフィールドでも効く
+	goal_.reset();
+	// ブロックは消さない (GenerateBlocksAndGoal の Build で前のブロックを使い回す)
+	Goal::ClearPortalParticles();
+	if (particleManager_) {
+		particleManager_->Clear("anchorHitRay");
+		particleManager_->Clear("anchorHitFlash");
+		particleManager_->Clear("enemyDefeatSpark");
+		particleManager_->Clear("enemyDefeatRing");
+		particleManager_->Clear("landingDust");
+	}
+	GpuParticleManager::GetInstance()->Clear();
+
+	// 新しいフィールドを読み込む (プレイヤー・敵は同じ MapChipField を指しているので差し替え不要)
+	mapChipField_->LoadStage(fieldPaths_[currentFieldIndex_]);
+	GenerateBlocksAndGoal();
+	if (goal_) {
+		goal_->EmitPortalPillar();
+	}
+
+	// プレイヤーを新しいフィールドの開始位置へ (HPなどは引き継ぐ)
+	const Vector2 pSpawn = mapChipField_->GetPlayerSpawn();
+	player_->WarpToField(mapChipField_->GetMapChipPosition(pSpawn.x, pSpawn.y));
+	player_->Update();
+	player_->UpdateModel();
+
+	SpawnEnemies();
+	SpawnItems();
+
+	if (cameraController_) {
+		cameraController_->SetTargetInstant(player_->GetWorldPosition());
+	}
+}
+
+void BattleController::SpawnItems() {
+	for (const auto& spawn : mapChipField_->GetItemSpawns()) {
+		const std::optional<BuffType> type = BuffTypeFromString(spawn.type);
+		if (!type) {
+			OutputDebugStringA(("[BattleController] Unknown item type: " + spawn.type + "\n").c_str());
+			continue;
+		}
+		auto item = std::make_unique<BuffItem>();
+		item->Initialize(camera_, mapChipField_->GetMapChipPosition(spawn.x, spawn.y), *type);
+		item->Update(0.0f); // 当たり判定の範囲を設定しておく
+		items_.push_back(std::move(item));
+	}
+}
+
+void BattleController::UpdateItems(float deltaTime) {
+	for (const auto& item : items_) {
+		item->Update(deltaTime);
+	}
+}
+
+void BattleController::RemoveCollectedItems() {
+	for (auto it = items_.begin(); it != items_.end();) {
+		if ((*it)->IsCollected()) {
+			EmitEnemyDefeatEffect((*it)->GetPosition());
+			++collectedItemCount_;
+			it = items_.erase(it); // コライダーもここで登録解除される
+		} else {
+			++it;
+		}
+	}
+}
+
+void BattleController::StartFieldChange() {
+	if (fieldFadePhase_ != FieldFadePhase::kNone || !HasNextField()) {
+		return;
+	}
+	fieldFadePhase_ = FieldFadePhase::kOut;
+	fieldFadeTimer_ = 0.0f;
+
+	auto sm = SceneManager::GetInstance();
+	const auto& effects = sm->GetActiveEffects();
+	if (std::find(effects.begin(), effects.end(), PostEffect::kSimpleFade) == effects.end()) {
+		sm->AddPostEffect(PostEffect::kSimpleFade);
+	}
+	sm->SetFadeAmount(1.0f);
+}
+
+void BattleController::UpdateFieldFade(float deltaTime) {
+	auto sm = SceneManager::GetInstance();
+
+	// 差し替え直後のフレームは、読み込みにかかった時間が deltaTime に乗って明転が飛ぶので進めない
+	if (isFieldFadeDeltaSkipped_) {
+		isFieldFadeDeltaSkipped_ = false;
+		deltaTime = 0.0f;
+	}
+	fieldFadeTimer_ += deltaTime;
+
+	if (fieldFadePhase_ == FieldFadePhase::kOut) {
+		// だんだん暗くする (1:明るい → 0:真っ暗)
+		const float t = std::clamp(fieldFadeTimer_ / fieldFadeOutDuration_, 0.0f, 1.0f);
+		sm->SetFadeAmount(1.0f - t);
+		if (t >= 1.0f) {
+			// まず真っ暗な画面を表示させる (同じフレームで重い差し替えをすると、暗くなりきる前の画面で止まって見える)
+			fieldFadePhase_ = FieldFadePhase::kBlack;
+			fieldBlackFrameCount_ = 0;
+		}
+	} else if (fieldFadePhase_ == FieldFadePhase::kBlack) {
+		sm->SetFadeAmount(0.0f);
+		// 真っ暗なフレームを何枚か表示してから差し替える (画面に出るまで数フレーム遅れるため)
+		if (++fieldBlackFrameCount_ > kFieldBlackHoldFrames) {
+			ChangeField(currentFieldIndex_ + 1);
+			fieldFadePhase_ = FieldFadePhase::kIn;
+			fieldFadeTimer_ = 0.0f;
+			isFieldFadeDeltaSkipped_ = true;
+		}
+	} else if (fieldFadePhase_ == FieldFadePhase::kIn) {
+		// だんだん明るくする (0 → 1)
+		const float t = std::clamp(fieldFadeTimer_ / fieldFadeInDuration_, 0.0f, 1.0f);
+		sm->SetFadeAmount(t);
+		if (t >= 1.0f) {
+			EndFieldFade();
+		}
+	}
+}
+
+void BattleController::EndFieldFade() {
+	if (fieldFadePhase_ == FieldFadePhase::kNone) {
+		return;
+	}
+	fieldFadePhase_ = FieldFadePhase::kNone;
+	fieldFadeTimer_ = 0.0f;
+	auto sm = SceneManager::GetInstance();
+	sm->RemovePostEffect(PostEffect::kSimpleFade);
+	sm->SetFadeAmount(1.0f);
+}
+
 void BattleController::Update(float deltaTime) {
+	// フィールド切り替えの暗転・明転中は操作を止めて見た目だけ更新する
+	if (fieldFadePhase_ != FieldFadePhase::kNone) {
+		UpdateFieldFade(deltaTime);
+		if (cameraController_ && player_) {
+			cameraController_->SetTargetInstant(player_->GetWorldPosition());
+		}
+		UpdateVisuals(deltaTime);
+		return;
+	}
+
 	// ヒットストップ中の処理（時間停止中ならカメラをプレイヤーに固定し、全ビジュアルをフリーズ状態で同期）
 	if (hitStopTimer_ > 0.0f) {
 		hitStopTimer_ -= deltaTime;
@@ -198,7 +364,7 @@ void BattleController::Update(float deltaTime) {
 	// アンカーの即着地処理
 	if (player_->HasAnchor()) {
 		Anchor& anchor = player_->GetAnchor();
-		if (!anchor.GetStandBy() && !anchor.IsInstantResolved()) {
+		if (!anchor.IsStandBy() && !anchor.IsInstantResolved()) {
 			ResolveAnchorInstantLanding(anchor);
 		}
 	}
@@ -212,12 +378,30 @@ void BattleController::Update(float deltaTime) {
 		EmitLandingDustEffect(dustPosition);
 	}
 
+	UpdateItems(deltaTime);
+
 	// 共通衝突判定の実行
 	CollisionManager::GetInstance()->CheckAllCollisions();
 
+	// 拾われたバフアイテムを取り除く
+	RemoveCollectedItems();
+
+	// 置きアンカーに敵が触れたときのヒットエフェクト
+	if (player_->HasAnchor()) {
+		Vector3 hitPosition;
+		if (player_->GetAnchor().ConsumeEnemyHit(hitPosition)) {
+			EmitAnchorHitEffect(hitPosition);
+		}
+	}
+
 	// プレイヤーのゴール到達フラグチェック
-	if (player_ && player_->GetIsGoalReached()) {
-		isGoalReached_ = true;
+	// 最後のフィールドならステージクリア、まだ続きがあれば次のフィールドへ
+	if (player_ && player_->IsGoalReached()) {
+		if (HasNextField()) {
+			StartFieldChange();
+		} else {
+			isGoalReached_ = true;
+		}
 	}
 
 	for (const auto& enemy : enemies_) {
@@ -225,7 +409,7 @@ void BattleController::Update(float deltaTime) {
 			EmitEnemyDefeatEffect(enemy->GetWorldPosition());
 		}
 
-		if (enemy->GetIsDead()) {
+		if (enemy->IsDead()) {
 			enemy->UpdateRespawn(deltaTime, enemyRespawnTime_, isEnemyRespawnEnabled_);
 		} else {
 			enemy->Update();
@@ -281,9 +465,13 @@ void BattleController::Draw() {
 		goal_->Draw();
 	}
 
+	for (const auto& item : items_) {
+		item->Draw();
+	}
+
 	player_->Draw();
 	for (const auto& enemy : enemies_) {
-		if (!enemy->GetIsDead()) {
+		if (!enemy->IsDead()) {
 			enemy->Draw();
 		}
 	}
@@ -381,6 +569,13 @@ void BattleController::DrawImGui() {
 
 	if (ImGui::TreeNode("Goal Debug")) {
 		ImGui::Text("Goal Reached: %s", isGoalReached_ ? "TRUE" : "FALSE");
+		ImGui::Text("Field: %zu / %zu (%s)", currentFieldIndex_ + 1, fieldPaths_.size(),
+			fieldPaths_.empty() ? "-" : fieldPaths_[currentFieldIndex_].c_str());
+		if (HasNextField() && ImGui::Button("Next Field")) {
+			StartFieldChange();
+		}
+		ImGui::DragFloat("Field Fade Out", &fieldFadeOutDuration_, 0.01f, 0.05f, 3.0f);
+		ImGui::DragFloat("Field Fade In", &fieldFadeInDuration_, 0.01f, 0.05f, 3.0f);
 		if (goal_) {
 			Vector3 goalPos = goal_->GetPosition();
 			ImGui::Text("Goal Pos: (%.2f, %.2f, %.2f)", goalPos.x, goalPos.y, goalPos.z);
@@ -760,7 +955,7 @@ void BattleController::EmitLandingDustEffect(const Vector3& position) {
 void BattleController::ResolveAnchorInstantLanding(Anchor& anchor) {
 	Vector3 start = anchor.GetPosition();
 	Vector3 velocity = anchor.GetVelocity();
-	if (Length(velocity) <= 0.001f) {
+	if (Length(velocity) <= kEpsilon) {
 		return;
 	}
 	Vector3 dir = Normalize(velocity);
@@ -795,7 +990,7 @@ void BattleController::ResolveAnchorInstantLanding(Anchor& anchor) {
 
 		BaseEnemy* hitEnemy = nullptr;
 		for (const auto& enemy : enemies_) {
-			if (enemy->GetIsDead() || enemy->GetIsLockedOn()) {
+			if (enemy->IsDead() || enemy->IsLockedOn()) {
 				continue;
 			}
 			if (IsCollision(tempAABB, enemy->GetAABB())) {
@@ -885,6 +1080,7 @@ void BattleController::UpdateVisuals(float deltaTime) {
 		skyBox_->Update(InitializeWorldTransform(), camera_);
 	}
 	UpdateGoal(deltaTime);
+	UpdateItems(deltaTime);
 	stageBlocks_.Update(camera_);
 	if (particleManager_) {
 		particleManager_->Update(camera_);
@@ -893,7 +1089,7 @@ void BattleController::UpdateVisuals(float deltaTime) {
 
 	// 敵やプレイヤーの描画用モデル（カメラ追従WVP行列）を更新
 	for (const auto& enemy : enemies_) {
-		if (!enemy->GetIsDead()) {
+		if (!enemy->IsDead()) {
 			enemy->UpdateModel();
 		}
 	}

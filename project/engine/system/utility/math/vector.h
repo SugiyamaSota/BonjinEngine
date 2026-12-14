@@ -1,5 +1,7 @@
 #pragma once
 
+namespace Bonjin {
+
 ///// 前方宣言 /////
 struct Vector2;
 struct Vector3;
@@ -28,3 +30,5 @@ Vector3 Normalize(const Vector3& vector);
 Vector3 Cross(const Vector3& vector1, const Vector3& vector2);
 
 Vector3 Lerp(const Vector3& start, const Vector3& end, float t);
+
+} // namespace Bonjin

@@ -1,26 +1,26 @@
 #include "Time.h"
 #include <iostream> // デバッグ用など (必要に応じて)
 
-using namespace Bonjin;
+namespace Bonjin {
+
 using namespace std::chrono;
 
 // 1. シングルトンインスタンスの実体
-Time* Time::instance = nullptr;
+std::unique_ptr<Time> Time::instance_;
 
 // 2. シングルトン: インスタンスの取得と初期化
 Time* Time::GetInstance() {
-    if (instance == nullptr) {
-        instance = new Time();
+    if (instance_ == nullptr) {
+        instance_ = std::make_unique<Time>(ConstructorKey{});
         // 💡 最初のフレームの基準時間を設定
-        instance->prevTime_ = steady_clock::now();
+        instance_->prevTime_ = steady_clock::now();
     }
-    return instance;
+    return instance_.get();
 }
 
 // 3. シングルトン: インスタンスの破棄
 void Time::DestroyInstance() {
-    delete instance;
-    instance = nullptr;
+    instance_.reset();
 }
 
 // 4. 毎フレームの更新処理
@@ -47,3 +47,5 @@ void Time::Update() {
         deltaTime_ = kMaxDeltaTime;
     }
 }
+
+} // namespace Bonjin

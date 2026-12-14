@@ -1,4 +1,13 @@
 {
+  "base": {
+    "move_speed": 0.15,
+    "dash_speed": 0.25
+  },
+  "buffs": {
+    "speed_rate_per_stack": 0.1,
+    "recharge_rate_per_stack": 0.85,
+    "max_hp_per_stack": 1
+  },
   "status_table": [
     { "level": 1, "maxHp": 3, "attackPower": 1, "requiredExp": 100, "anchor_recharge_time": 7.0 },
     { "level": 2, "maxHp": 5, "attackPower": 2, "requiredExp": 250, "anchor_recharge_time": 5.0 },

@@ -1,4 +1,5 @@
 #include "Lightning3D.h"
+#include "math/MathConstants.h"
 #include "Camera.h"
 #include "DirectXCommon.h"
 #include "function/function.h"
@@ -11,30 +12,16 @@
 namespace Bonjin {
 
 Lightning3D::Lightning3D() {
-    dxCommon_ = DirectXCommon::GetInstance();
-    device_ = dxCommon_->GetDevice();
 }
 
 Lightning3D::~Lightning3D() {
-    if (vertexResource_) {
-        vertexResource_->Unmap(0, nullptr);
-    }
-    if (matrixResource_) {
-        matrixResource_->Unmap(0, nullptr);
-    }
+    // バッファの解放は lineBuffer_ が行う
 }
 
 void Lightning3D::Initialize() {
-    vertexResource_ = CreateBufferResource(device_, sizeof(LineVertex) * kVertexCount);
-    vertexResource_->Map(0, nullptr, reinterpret_cast<void**>(&vertexData_));
-    
-    vertexBufferView_.BufferLocation = vertexResource_->GetGPUVirtualAddress();
-    vertexBufferView_.SizeInBytes = sizeof(LineVertex) * kVertexCount;
-    vertexBufferView_.StrideInBytes = sizeof(LineVertex);
-
-    matrixResource_ = CreateBufferResource(device_, sizeof(Matrix4x4));
-    matrixResource_->Map(0, nullptr, reinterpret_cast<void**>(&matrixData_));
-    *matrixData_ = MakeIdentity4x4();
+    lineBuffer_.Initialize(kVertexCount);
+    vertexData_ = lineBuffer_.GetVertexData();
+    matrixData_ = lineBuffer_.GetMatrixData();
 }
 
 void Lightning3D::Update(const Vector3& start, const Vector3& end, const Camera* camera, const Vector4& color, float offsetRatio, float minOffset, float maxOffsetLimit) {
@@ -43,7 +30,7 @@ void Lightning3D::Update(const Vector3& start, const Vector3& end, const Camera*
     // 開始から終了へのベクトル
     Vector3 dir = Subtract(end, start);
     float length = Length(dir);
-    if (length < 0.001f) {
+    if (length < kEpsilon) {
         // 長さが極小の場合は、何も描画しないように頂点色を透明にするか、縮退させる
         for (int i = 0; i < kVertexCount; ++i) {
             vertexData_[i] = { {start.x, start.y, start.z, 1.0f}, {0.0f, 0.0f, 0.0f, 0.0f} };
@@ -56,7 +43,7 @@ void Lightning3D::Update(const Vector3& start, const Vector3& end, const Camera*
 
     // 稲妻の法線ベクトル方向 (XY平面での垂直ベクトル + Z軸方向)
     Vector3 right = { -dirNorm.y, dirNorm.x, 0.0f };
-    if (Length(right) < 0.001f) {
+    if (Length(right) < kEpsilon) {
         right = { 0.0f, 1.0f, 0.0f };
     } else {
         right = Normalize(right);
@@ -103,22 +90,7 @@ void Lightning3D::Update(const Vector3& start, const Vector3& end, const Camera*
 }
 
 void Lightning3D::Draw() {
-    ID3D12GraphicsCommandList* commandList = dxCommon_->GetCommandList();
-    PSOManager* psoManager = dxCommon_->GetPSO();
-    
-    ID3D12PipelineState* pipelineState = psoManager->GetPipelineState(
-        device_,
-        PrimitiveType::kLine,
-        BlendMode::kNormal,
-        D3D12_FILL_MODE_SOLID,
-        D3D12_CULL_MODE_NONE);
-
-    commandList->SetGraphicsRootSignature(psoManager->GetRootSignature(PrimitiveType::kLine));
-    commandList->SetPipelineState(pipelineState);
-    commandList->IASetVertexBuffers(0, 1, &vertexBufferView_);
-    commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_LINELIST);
-    commandList->SetGraphicsRootConstantBufferView(0, matrixResource_->GetGPUVirtualAddress());
-    commandList->DrawInstanced(kVertexCount, 1, 0, 0);
+    lineBuffer_.Draw(kVertexCount);
 }
 
 }

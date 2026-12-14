@@ -2,6 +2,8 @@
 
 #include "Particle.h"
 
+namespace Bonjin {
+
 ParticleManager* ParticleManager::GetInstance() {
 	static ParticleManager instance;
 	return &instance;
@@ -37,8 +39,6 @@ void ParticleManager::Update(Camera* camera) {
 void ParticleManager::Draw() {
 	// スライドの「描画」手順：共通設定を先に行う
 	auto commandList = dxCommon_->GetCommandList();
-
-
 
 	for (auto& [name, group] : particleGroups_) {
 		group->Draw(); // 1グループ1DrawCall
@@ -94,3 +94,5 @@ void ParticleManager::SetCullMode(const std::string& name, CullMode cullMode) {
 		it->second->BaseObject::SetCullMode(cullMode);
 	}
 }
+
+} // namespace Bonjin

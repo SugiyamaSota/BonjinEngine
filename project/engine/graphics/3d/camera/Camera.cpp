@@ -1,6 +1,8 @@
 #include "Camera.h"
 #include"../bonjin/BonjinEngine.h"
 
+namespace Bonjin {
+
 const float PI = 3.1415926535f;
 
 float DegToRad(float deg) {
@@ -19,10 +21,10 @@ void Camera::Initialize(uint32_t clientWidth, uint32_t clientHeight) {
 	phi_ = DegToRad(75.0f);
 	targetPosition_ = { 0,0,0 };
 	isTargeting_ = true;
-	farZ_ = 1000.0f;
+	farZ_ = kDefaultFarZ;
 
 	viewMatrix_ = MakeIdentity4x4();
-	projectionMatrix_ = MakePerspectiveFovMatrix(0.45f, float(clientWidth) / float(clientHeight), 0.1f, farZ_);
+	projectionMatrix_ = MakePerspectiveFovMatrix(kDefaultFovY, float(clientWidth) / float(clientHeight), kDefaultNearZ, farZ_);
 }
 
 void Camera::Update(CameraType type) {
@@ -52,7 +54,7 @@ void Camera::Update(CameraType type) {
 		shakeOffset_.y = ((float)rand() / RAND_MAX * 2.0f - 1.0f) * shakeIntensity_;
 
 		// 時間を減衰させる (deltaTimeが引数にない場合は固定値 1/60等)
-		shakeDuration_ -= 1.0f / 60.0f;
+		shakeDuration_ -= Bonjin::Time::kFixedDeltaTime;
 	}
 
 	// --- 行列生成 ---
@@ -81,7 +83,6 @@ void Camera::Move() {
 		long mouseDeltaX = input->GetMouseDeltaX();
 		long mouseDeltaY = input->GetMouseDeltaY();
 
-
 		Vector3 moveLocal = {
 			// multiSpeed_ -> moveSpeed_ に変更
 			static_cast<float>(-mouseDeltaX) * moveSpeed_, // X軸方向 (左右)
@@ -89,7 +90,6 @@ void Camera::Move() {
 			static_cast<float>(mouseDeltaY) * moveSpeed_,  // Y軸方向 (上下)
 			0.0f
 		};
-
 
 		// ローカル移動ベクトルをワールド座標系に変換
 		Matrix4x4 cameraWorldMatrix = Inverse(viewMatrix_);
@@ -175,7 +175,7 @@ Matrix4x4 Camera::MakeLookAtMatrix(const Vector3& eye, const Vector3& target, co
 	return result;
 }
 
-void Camera::SetTarget(Vector3 targetPosition) {
+void Camera::SetTarget(const Vector3& targetPosition) {
 	targetPosition_ = targetPosition; isTargeting_ = true;
 }
 
@@ -201,3 +201,5 @@ Vector3 Camera::Project(const Vector3& worldPos) {
 Vector3 Camera::GetWorldPosition() const{
 	return translation_;
 }
+
+} // namespace Bonjin

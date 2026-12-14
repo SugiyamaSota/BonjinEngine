@@ -5,6 +5,8 @@
 #include<assimp/scene.h>
 #include<assimp/postprocess.h>
 
+namespace Bonjin {
+
 class ModelBuilder
 {
 public:
@@ -49,3 +51,4 @@ private:
 	static Node ReadNode(aiNode* node);
 };
 
+} // namespace Bonjin

@@ -6,7 +6,7 @@
 #include "imgui.h"
 #endif
 
-namespace Bonjin {
+using namespace Bonjin;
 
 DemoManager* DemoManager::GetInstance() {
 	static DemoManager instance;
@@ -68,6 +68,4 @@ void DemoManager::DrawImGui() {
 	}
 	ImGui::End();
 #endif
-}
-
 }

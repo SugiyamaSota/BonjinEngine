@@ -1,6 +1,8 @@
 #include "PlayerCommand.h"
 #include "Player.h"
 
+using namespace Bonjin;
+
 void MoveCommand::Execute(Player& player) const { player.RequestMove(direction_); }
 void JumpCommand::Execute(Player& player) const { player.RequestJump(); }
 void TriggerAnchorCommand::Execute(Player& player) const { player.RequestAnchorTrigger(); }

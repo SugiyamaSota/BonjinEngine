@@ -11,6 +11,8 @@
 #include "graphicsPipelineStateBuilder/GraphicsPipelineStateBuilder.h"
 #include "config/IPipelineConfig.h"
 
+namespace Bonjin {
+
 enum class PrimitiveType {
 	kObject3D,   // 3Dオブジェクト
 	kSprite,
@@ -152,3 +154,5 @@ private:
 	}
 
 };
+
+} // namespace Bonjin

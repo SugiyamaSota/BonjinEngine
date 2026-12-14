@@ -1,6 +1,8 @@
 #pragma once
 #include "../IPipelineConfig.h"
 
+namespace Bonjin {
+
 class SkinningObject3DConfig : public IPipelineConfig {
 public:
 
@@ -15,3 +17,5 @@ public:
         D3D12_FILL_MODE fillMode,
         D3D12_CULL_MODE cullMode) override;
 };
+
+} // namespace Bonjin

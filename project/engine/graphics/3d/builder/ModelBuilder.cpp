@@ -5,46 +5,7 @@
 
 #include "Convert.h"
 
-namespace {
-Quaternion Slerp(const Quaternion& start, const Quaternion& end, float t) {
-	Quaternion result{};
-	Quaternion to = end;
-	float dot = start.x * to.x + start.y * to.y + start.z * to.z + start.w * to.w;
-
-	if (dot < 0.0f) {
-		dot = -dot;
-		to.x = -to.x;
-		to.y = -to.y;
-		to.z = -to.z;
-		to.w = -to.w;
-	}
-
-	if (dot >= 1.0f - 0.0005f) {
-		result.x = start.x + (to.x - start.x) * t;
-		result.y = start.y + (to.y - start.y) * t;
-		result.z = start.z + (to.z - start.z) * t;
-		result.w = start.w + (to.w - start.w) * t;
-		float length = std::sqrt(result.x * result.x + result.y * result.y + result.z * result.z + result.w * result.w);
-		assert(length != 0.0f);
-		result.x /= length;
-		result.y /= length;
-		result.z /= length;
-		result.w /= length;
-		return result;
-	}
-
-	float theta = std::acos(dot);
-	float sinTheta = std::sin(theta);
-	float scale0 = std::sin((1.0f - t) * theta) / sinTheta;
-	float scale1 = std::sin(t * theta) / sinTheta;
-
-	result.x = scale0 * start.x + scale1 * to.x;
-	result.y = scale0 * start.y + scale1 * to.y;
-	result.z = scale0 * start.z + scale1 * to.z;
-	result.w = scale0 * start.w + scale1 * to.w;
-	return result;
-}
-}
+namespace Bonjin {
 
 ModelData ModelBuilder::LoadModelFile(const std::string& directoryPath, const std::string& filename) {
 	Assimp::Importer importer;
@@ -190,13 +151,11 @@ ModelData ModelBuilder::CreateSphereModel(uint32_t subdivision) {
 			uint32_t p2 = start + (subdivision + 1);
 			uint32_t p3 = start + (subdivision + 1) + 1;
 
-
 			// 外側が表面になるよう、時計回りで三角形を構成
 			// 三角形1 (p0, p2, p1)
 			modelData.vertices.push_back(GetSphereVertex(p0, subdivision));
 			modelData.vertices.push_back(GetSphereVertex(p2, subdivision));
 			modelData.vertices.push_back(GetSphereVertex(p1, subdivision));
-
 
 			// 三角形2 (p1, p2, p3)
 			modelData.vertices.push_back(GetSphereVertex(p1, subdivision));
@@ -289,7 +248,7 @@ ModelData ModelBuilder::CreateCubeModel() {
 }
 
 ModelData ModelBuilder::CreateSkyBoxModel() {
-	ModelData modelData; auto addFaceDirect = [&](std::vector<Vector4> p, std::vector<int> indices) {
+	ModelData modelData; auto addFaceDirect = [&](const std::vector<Vector4>& p, const std::vector<int>& indices) {
 
 		for (int index : indices) {
 
@@ -486,7 +445,6 @@ ModelData ModelBuilder::CreateCylinderModel() {
 		modelData.vertices.push_back(v3);
 		modelData.vertices.push_back(v2);
 
-
 		// 2つ目の三角形
 		VertexData v4, v5, v6;
 		v4.position = { -sin * kBottomRadius, kHeight, cos * kBottomRadius, 1.0f }; // 0.0f から kHeight に
@@ -587,3 +545,4 @@ Node ModelBuilder::ReadNode(aiNode* node) {
 
 }
 
+} // namespace Bonjin

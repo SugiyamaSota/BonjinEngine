@@ -2,8 +2,27 @@
 #include<Windows.h>
 #include<stdint.h>
 #include<filesystem>
+#include<memory>
+
+namespace Bonjin {
 
 class WinApp {
+public:
+	// クライアント領域（ゲーム画面）の大きさ
+	static constexpr int32_t kClientWidth = 1280;
+	static constexpr int32_t kClientHeight = 720;
+	// 画面の中心座標
+	static constexpr float kClientCenterX = kClientWidth * 0.5f;
+	static constexpr float kClientCenterY = kClientHeight * 0.5f;
+
+private:
+	// GetInstance() の中でしか作れないようにするための鍵
+	struct ConstructorKey { explicit ConstructorKey() = default; };
+
+public:
+	// make_unique で生成するためのコンストラクタ（鍵がないと呼べない）
+	explicit WinApp(ConstructorKey);
+
 public:
 	/// --- インスタンス関連 ---
 	/// <summary>
@@ -39,7 +58,6 @@ public:
 	/// <returns>ウィンドウの有無</returns>
 	bool ProcessMessage();
 
-
 	/// --- 取得関数 ---
 	/// <summary>
 	/// クライアント領域の幅を取得
@@ -68,11 +86,7 @@ public:
 private:
 	/// --- 変数 --- 
 	// シングルトンインスタンス
-	static WinApp* instance_;
-
-	// クライアント領域
-	const int32_t kClientWidth = 1280;
-	const int32_t kClientHeight = 720;
+	static std::unique_ptr<WinApp> instance_;
 
 	// ウィンドウハンドル
 	HWND hwnd_ = nullptr;
@@ -81,11 +95,6 @@ private:
 	HINSTANCE hInstance_ = nullptr;
 
 	/// --- 関数 ---
-	/// <summary>
-	/// 空のコンストラクタ
-	/// </summary>
-	WinApp();
-
 	/// <summary>
 	/// 初期化処理
 	/// </summary>
@@ -101,3 +110,5 @@ private:
 	/// </summary>
 	static LONG WINAPI ExportDump(EXCEPTION_POINTERS* exception);
 };
+
+} // namespace Bonjin
