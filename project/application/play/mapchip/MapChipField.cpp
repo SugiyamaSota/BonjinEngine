@@ -6,6 +6,7 @@
 #include <cassert>
 #include <algorithm> // std::max用
 #include <cctype>    // std::tolower用
+#include <filesystem>
 
 #include "../../../../externals/nlohmann/json.hpp"
 
@@ -24,6 +25,7 @@ namespace {
 void MapChipField::ResetMapChipData() {
     mapChipData_.data.clear();
     enemySpawns_.clear();
+    itemSpawns_.clear();
     highlights_.clear();
     decorations_.clear();
     playerSpawn_ = { 2.0f, 1.0f };
@@ -59,6 +61,38 @@ void MapChipField::LoadStage(const std::string& filePath) {
             assert(false && "Failed to load stage folder");
         }
     }
+}
+
+std::vector<std::string> MapChipField::ListFieldPaths(const std::string& stagePath) {
+    // ファイル指定 (.json / .csv) はそれ自体が1つのフィールド
+    if (EndsWith(stagePath, ".json") || EndsWith(stagePath, ".csv")) {
+        return { stagePath };
+    }
+
+    std::string dir = stagePath;
+    if (!dir.empty() && dir.back() != '/' && dir.back() != '\\') {
+        dir += '/';
+    }
+
+    // field1, field2, ... を番号が途切れるまで探す
+    //   fieldN/ (stage.csv + objects.json) または fieldN.json
+    std::vector<std::string> fieldPaths;
+    for (int number = 1;; ++number) {
+        const std::string fieldName = dir + "field" + std::to_string(number);
+        if (std::filesystem::exists(fieldName + "/stage.csv")) {
+            fieldPaths.push_back(fieldName);
+        } else if (std::filesystem::exists(fieldName + ".json")) {
+            fieldPaths.push_back(fieldName + ".json");
+        } else {
+            break;
+        }
+    }
+
+    // フィールド分けしていないステージ (stage.csv + objects.json が直下にある) は1フィールド
+    if (fieldPaths.empty()) {
+        fieldPaths.push_back(stagePath);
+    }
+    return fieldPaths;
 }
 
 bool MapChipField::LoadFromFolder(const std::string& folderPath) {
@@ -189,6 +223,16 @@ bool MapChipField::LoadObjectsJson(const std::string& filePath) {
             float x = item.value("x", 0.0f);
             float y = item.value("y", 0.0f);
             enemySpawns_.push_back({ type, x, y });
+        }
+    }
+
+    // 2.5 バフアイテムの配置 (type: speedup / recharge / maxhp)
+    if (root.contains("items") && root["items"].is_array()) {
+        for (const auto& item : root["items"]) {
+            std::string type = item.value("type", "speedup");
+            float x = item.value("x", 0.0f);
+            float y = item.value("y", 0.0f);
+            itemSpawns_.push_back({ type, x, y });
         }
     }
 

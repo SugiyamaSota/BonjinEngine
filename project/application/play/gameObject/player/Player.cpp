@@ -2,6 +2,7 @@
 #include "Player.h"
 #include "GpuParticleManager.h"
 #include "../enemy/BaseEnemy.h"
+#include "../item/BuffItem.h"
 #include "SceneManager.h"
 #include "time/Time.h"
 #include "math/MathConstants.h"
@@ -21,7 +22,7 @@ void Player::Initialize(Object3D* model, Camera* camera, const Vector3& position
 	config.physicsType = PhysicsType::kGravity;
 	config.hasCollider = true;
 	config.categoryAttr = kAttributePlayer;
-	config.collisionMask = kAttributeEnemy | kAttributeGoal | kAttributeEnemyBullet;
+	config.collisionMask = kAttributeEnemy | kAttributeGoal | kAttributeEnemyBullet | kAttributeItem;
 	config.tag = "Player";
 	GameObject::Initialize(model, camera, position, config);
 
@@ -148,6 +149,26 @@ void Player::ResolveMapEmbedding() {
 	}
 }
 
+void Player::WarpToField(const Vector3& position) {
+	// 前のフィールドに残っているものを片付ける
+	anchor_ = nullptr;
+	anchorHoldTimer_ = 0.0f;
+	isFrayActive_ = false;
+	teleportQueue_.clear();
+	teleportTimer_ = 0.0f;
+	postTeleportFloatTimer_ = 0.0f;
+	isGravitySuspended_ = false;
+	isKnockedBack_ = false;
+	dashBurstTimer_ = 0.0f;
+	isDashing_ = false;
+	isGoalReached_ = false;
+
+	SetPosition(position);
+	SetVelocity({ 0.0f, 0.0f, 0.0f });
+	// プレイヤーは2マス分の高さがあり、マスの中心に置くと足が床に埋まるので押し出す
+	ResolveMapEmbedding();
+}
+
 void Player::StartClearPerformance() {
 	if (clearPerformance_.IsActive()) {
 		return;
@@ -216,6 +237,13 @@ void Player::OnCollision(Collider* other) {
 		OnCollision(enemy);
 	} else if (other->GetCategoryAttr() == kAttributeGoal) {
 		isGoalReached_ = true;
+	} else if (other->GetCategoryAttr() == kAttributeItem) {
+		// バフアイテムを拾う (消すのは BattleController。ここで消すと当たり判定の途中でリストが変わる)
+		BuffItem* item = static_cast<BuffItem*>(static_cast<GameObject*>(other->GetOwner()));
+		if (!item->IsCollected() && !statusComponent_.IsDead()) {
+			statusComponent_.AddBuff(item->GetBuffType());
+			item->Collect();
+		}
 	}
 }
 

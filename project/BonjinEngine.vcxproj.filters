@@ -402,6 +402,9 @@
     <ClCompile Include="application\play\gameObject\goal\Goal.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="application\play\gameObject\item\BuffItem.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
     <ClCompile Include="application\play\gameObject\enemy\NoGravityEnemy.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
@@ -792,6 +795,12 @@
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="application\play\gameObject\goal\Goal.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="application\play\gameObject\item\BuffItem.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="application\play\gameObject\item\BuffType.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="application\play\gameObject\enemy\NoGravityEnemy.h">

@@ -49,7 +49,12 @@ bool IsSphereVisible(const std::array<FrustumPlane, 5>& planes, const Vector3& c
 }
 
 void StageBlockRenderer::Build(const MapChipField& mapChipField) {
-	Clear();
+	// 今のブロックは捨てずに、見た目ごとの置き場へ戻して使い回す
+	for (Block& block : blocks_) {
+		templates_[block.templateIndex].pool.push_back(std::move(block.model));
+	}
+	blocks_.clear();
+	visibleBlocks_.clear();
 
 	const uint32_t vertical = mapChipField.GetNumBlockVirtical();
 	const uint32_t horizontal = mapChipField.GetNumBlockHorizontal();
@@ -89,6 +94,7 @@ void StageBlockRenderer::Build(const MapChipField& mapChipField) {
 		}
 	}
 
+	// 余ったブロックは置き場に残しておく (次のフィールドで数が増えたときに使う。Clear で破棄)
 	visibleBlocks_.reserve(blocks_.size());
 }
 
@@ -98,25 +104,37 @@ void StageBlockRenderer::Clear() {
 	templates_.clear();
 }
 
-std::unique_ptr<Object3D> StageBlockRenderer::CreateModel(const std::string& texture, const Vector4& color) {
-	auto model = std::make_unique<Object3D>();
-	for (const ModelTemplate& t : templates_) {
+size_t StageBlockRenderer::FindOrCreateTemplate(const std::string& texture, const Vector4& color) {
+	for (size_t i = 0; i < templates_.size(); ++i) {
+		const ModelTemplate& t = templates_[i];
 		if (t.texture == texture && t.color.x == color.x && t.color.y == color.y && t.color.z == color.z && t.color.w == color.w) {
-			// 同じ見た目のブロックは、頂点・テクスチャ・マテリアルを共有する
-			model->CopyModelResourceFrom(*t.model);
-			return model;
+			return i;
 		}
 	}
-	model->CreateModel(ModelBuilder::ModelType::kCube, texture);
-	model->SetEnableEnableEnvironmentMap(false);
-	model->SetColor(color);
-	templates_.push_back({ texture, color, model.get() });
-	return model;
+	ModelTemplate t;
+	t.texture = texture;
+	t.color = color;
+	t.model = std::make_unique<Object3D>();
+	t.model->CreateModel(ModelBuilder::ModelType::kCube, texture);
+	t.model->SetEnableEnableEnvironmentMap(false);
+	t.model->SetColor(color);
+	templates_.push_back(std::move(t));
+	return templates_.size() - 1;
 }
 
 void StageBlockRenderer::AddBlock(const std::string& texture, const Vector4& color, const Vector3& position, float scale) {
 	Block block;
-	block.model = CreateModel(texture, color);
+	block.templateIndex = FindOrCreateTemplate(texture, color);
+	ModelTemplate& t = templates_[block.templateIndex];
+	if (!t.pool.empty()) {
+		// 前のフィールドで使っていたブロックを使い回す (GPUバッファを作らずに済む)
+		block.model = std::move(t.pool.back());
+		t.pool.pop_back();
+	} else {
+		// 同じ見た目のブロックは、頂点・テクスチャ・マテリアルを共有する
+		block.model = std::make_unique<Object3D>();
+		block.model->CopyModelResourceFrom(*t.model);
+	}
 	// 動かないので、ワールド行列 (と逆行列) はここで1回だけ計算する
 	const Vector3 scale3 = { scale, scale, scale };
 	const Vector3 rotate = { 0.0f, 0.0f, 0.0f };
