@@ -311,6 +311,12 @@ void BaseEnemy::SetIsDead(bool flag) {
 		defeatEffectRequested_ = true;
 		respawnTimer_ = 0.0f;
 		collider_.reset();
+
+		// 撃った弾も一緒に消す (死んだ敵は Update されないので、残すと空中で止まったままになる)
+		bullets_.clear();
+		// 撃つ途中だったチャージも打ち切る
+		isCharging_ = false;
+		chargeTimer_ = 0.0f;
 	}
 	isDead_ = flag;
 }
