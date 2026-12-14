@@ -1,16 +1,22 @@
 {
   "stage_name": "Cyber Stronghold - Sector 01 / Shaft",
-  "player_spawn": { "x": 3.0, "y": 37.0 },
+  "player_spawn": { "x": 3.0, "y": 9.0 },
   "enemies": [
-    { "type": "normalenemy",    "x": 5.0,  "y": 31.0 },
-    { "type": "nogravityenemy", "x": 8.0,  "y": 23.0 },
-    { "type": "normalenemy",    "x": 13.0, "y": 16.0 },
-    { "type": "nogravityenemy", "x": 7.0,  "y": 11.0 }
+    { "type": "normalenemy",    "x": 8.0,  "y": 9.0 },
+    { "type": "normalenemy",    "x": 12.0, "y": 6.0 },
+    { "type": "normalenemy",    "x": 17.0, "y": 6.0 },
+    { "type": "normalenemy",    "x": 21.0, "y": 9.0 },
+    { "type": "nogravityenemy", "x": 25.0, "y": 5.0 },
+    { "type": "nogravityenemy", "x": 31.0, "y": 3.0 },
+    { "type": "normalenemy",    "x": 38.0, "y": 9.0 },
+    { "type": "nogravityenemy", "x": 48.0, "y": 6.0 },
+    { "type": "nogravityenemy", "x": 47.0, "y": 16.0 },
+    { "type": "nogravityenemy", "x": 41.0, "y": 23.0 },
+    { "type": "nogravityenemy", "x": 52.0, "y": 22.0 },
+    { "type": "nogravityenemy", "x": 62.0, "y": 22.0 }
   ],
   "items": [
-    { "type": "speedup",  "x": 15.0, "y": 35.0 },
-    { "type": "recharge", "x": 6.0,  "y": 20.0 },
-    { "type": "maxhp",    "x": 12.0, "y": 11.0 }
+    { "type": "speedup", "x": 56.0, "y": 4.0 }
   ],
   "highlights": [
     {
