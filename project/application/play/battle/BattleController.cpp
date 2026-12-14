@@ -28,6 +28,8 @@ void BattleController::Initialize(Camera* camera, const char* mapFilePath) {
 	enemies_.clear();
 	enemyModels_.clear();
 	lockedOnEnemies_.clear();
+	items_.clear();
+	collectedItemCount_ = 0;
 
 	// ステージを構成するフィールドを順に並べ、最初のフィールドを読み込む
 	fieldPaths_ = MapChipField::ListFieldPaths(mapFilePath);
@@ -62,6 +64,7 @@ void BattleController::Initialize(Camera* camera, const char* mapFilePath) {
 	cameraController_->Initialize(camera_, player_->GetPosition());
 
 	SpawnEnemies();
+	SpawnItems();
 
 	skyBox_ = std::make_unique<SkyBox>();
 	skyBox_->CreateModel(
@@ -139,6 +142,7 @@ void BattleController::Unload() {
 	lockedOnEnemies_.clear();
 	enemies_.clear();
 	enemyModels_.clear();
+	items_.clear();
 	player_.reset();
 	playerModel_.reset();
 	goal_.reset();
@@ -178,6 +182,7 @@ void BattleController::ChangeField(size_t fieldIndex) {
 	lockedOnEnemies_.clear();
 	enemies_.clear();
 	enemyModels_.clear();
+	items_.clear(); // 拾ったバフはプレイヤーが持っているので次のフィールドでも効く
 	goal_.reset();
 	// ブロックは消さない (GenerateBlocksAndGoal の Build で前のブロックを使い回す)
 	Goal::ClearPortalParticles();
@@ -204,9 +209,42 @@ void BattleController::ChangeField(size_t fieldIndex) {
 	player_->UpdateModel();
 
 	SpawnEnemies();
+	SpawnItems();
 
 	if (cameraController_) {
 		cameraController_->SetTargetInstant(player_->GetWorldPosition());
+	}
+}
+
+void BattleController::SpawnItems() {
+	for (const auto& spawn : mapChipField_->GetItemSpawns()) {
+		const std::optional<BuffType> type = BuffTypeFromString(spawn.type);
+		if (!type) {
+			OutputDebugStringA(("[BattleController] Unknown item type: " + spawn.type + "\n").c_str());
+			continue;
+		}
+		auto item = std::make_unique<BuffItem>();
+		item->Initialize(camera_, mapChipField_->GetMapChipPosition(spawn.x, spawn.y), *type);
+		item->Update(0.0f); // 当たり判定の範囲を設定しておく
+		items_.push_back(std::move(item));
+	}
+}
+
+void BattleController::UpdateItems(float deltaTime) {
+	for (const auto& item : items_) {
+		item->Update(deltaTime);
+	}
+}
+
+void BattleController::RemoveCollectedItems() {
+	for (auto it = items_.begin(); it != items_.end();) {
+		if ((*it)->IsCollected()) {
+			EmitEnemyDefeatEffect((*it)->GetPosition());
+			++collectedItemCount_;
+			it = items_.erase(it); // コライダーもここで登録解除される
+		} else {
+			++it;
+		}
 	}
 }
 
@@ -340,8 +378,13 @@ void BattleController::Update(float deltaTime) {
 		EmitLandingDustEffect(dustPosition);
 	}
 
+	UpdateItems(deltaTime);
+
 	// 共通衝突判定の実行
 	CollisionManager::GetInstance()->CheckAllCollisions();
+
+	// 拾われたバフアイテムを取り除く
+	RemoveCollectedItems();
 
 	// 置きアンカーに敵が触れたときのヒットエフェクト
 	if (player_->HasAnchor()) {
@@ -420,6 +463,10 @@ void BattleController::Draw() {
 
 	if (goal_) {
 		goal_->Draw();
+	}
+
+	for (const auto& item : items_) {
+		item->Draw();
 	}
 
 	player_->Draw();
@@ -1033,6 +1080,7 @@ void BattleController::UpdateVisuals(float deltaTime) {
 		skyBox_->Update(InitializeWorldTransform(), camera_);
 	}
 	UpdateGoal(deltaTime);
+	UpdateItems(deltaTime);
 	stageBlocks_.Update(camera_);
 	if (particleManager_) {
 		particleManager_->Update(camera_);

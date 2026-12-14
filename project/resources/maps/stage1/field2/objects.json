@@ -8,6 +8,10 @@
     { "type": "nogravityenemy", "x": 38.0, "y": 6.0 },
     { "type": "normalenemy",    "x": 44.0, "y": 11.0 }
   ],
+  "items": [
+    { "type": "speedup",  "x": 20.0, "y": 8.0 },
+    { "type": "recharge", "x": 34.0, "y": 9.0 }
+  ],
   "decorations": [
     { "z": 0.0, "padding": 8, "outside": true },
     { "z": 2.0, "padding": 8, "fill": true, "color": [0.55, 0.6, 0.7, 1.0] }

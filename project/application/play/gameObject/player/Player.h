@@ -219,6 +219,7 @@ public:
 	// ステータス関連
 	const PlayerStatusData& GetFinalStatus() const { return statusComponent_.GetFinalStatus(); }
 	const PlayerRuntimeStatus& GetRuntimeStatus() const { return statusComponent_.GetRuntimeStatus(); }
+	int GetBuffStack(BuffType type) const { return statusComponent_.GetBuffStack(type); }
 
 	// アンカーストック・リチャージ関連
 	int GetAnchorStock() const { return anchorStock_; }
@@ -243,7 +244,7 @@ private:
 
 	static inline const float kAcceleration = 0.010f;
 	static inline const float kAttenuation = 0.8f;
-	static inline const float kLimitRunSpeed = 0.15f;
+	// 走りの最高速度は player_status.json の move_speed (GetRunSpeedLimit)
 
 	static inline const float kAccelerationInAir = 0.010f;
 
@@ -461,8 +462,7 @@ private:
 	static inline const float kDashBurstSpeed_ = 0.2995f;
 	// ダッシュバーストの持続時間
 	static inline const float kDashBurstTime_ = 0.15f;
-	// ダッシュの最高速度
-	static inline const float kDashMaxSpeed_ = 0.25f;
+	// ダッシュの最高速度は player_status.json の dash_speed (GetRunSpeedLimit)
 
 	float dashBurstTimer_ = 0.0f; // 0より大きい間は踏み込み中
 	bool isDashing_ = false;      // 長押しでダッシュ状態になっているか
@@ -473,8 +473,11 @@ private:
 	/// </summary>
 	void UpdateDash();
 
-	// 今の走りの最高速度 (ダッシュ状態なら速くなる)
-	float GetRunSpeedLimit() const { return isDashing_ ? kDashMaxSpeed_ : kLimitRunSpeed; }
+	// 今の走りの最高速度 (ダッシュ状態なら速くなる。値はステータスから取るのでバフが効く)
+	float GetRunSpeedLimit() const {
+		const PlayerStatusData& status = statusComponent_.GetFinalStatus();
+		return isDashing_ ? status.dashSpeed : status.moveSpeed;
+	}
 
 	void ExecuteTeleport();
 };

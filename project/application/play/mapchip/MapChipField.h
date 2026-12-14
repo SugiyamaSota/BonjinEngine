@@ -21,6 +21,13 @@ struct EnemySpawnData {
 	float y;
 };
 
+// ステージに置くバフアイテム (type は BuffTypeFromString で変換する)
+struct ItemSpawnData {
+	std::string type;
+	float x;
+	float y;
+};
+
 struct StageHighlightData {
 	std::string name;
 	Bonjin::Vector3 startWorldPos = { 0.0f, 0.0f, 0.0f };
@@ -52,6 +59,7 @@ private:
 
 	MapChipData mapChipData_;
 	std::vector<EnemySpawnData> enemySpawns_;
+	std::vector<ItemSpawnData> itemSpawns_;
 	Bonjin::Vector2 playerSpawn_ = { 2.0f, 1.0f };
 	std::vector<StageHighlightData> highlights_;
 	std::vector<DecorationLayerData> decorations_;
@@ -62,7 +70,7 @@ private:
 	// マップチップを読み終えた後の共通処理 (行の長さ揃え・ゴール位置の計算)
 	void FinalizeMapChipData();
 
-	// JSONからマップ上に置くもの (player_spawn / enemies / highlights / decorations) を読む
+	// JSONからマップ上に置くもの (player_spawn / enemies / items / highlights / decorations) を読む
 	// 位置計算にマップサイズを使うので、マップチップを読んだ後に呼ぶこと
 	bool LoadObjectsJson(const std::string& filePath);
 
@@ -121,6 +129,7 @@ public:
 	IndexSet GetMapChipIndexSetByCenter() const;
 
 	const std::vector<EnemySpawnData>& GetEnemySpawns() const { return enemySpawns_; }
+	const std::vector<ItemSpawnData>& GetItemSpawns() const { return itemSpawns_; }
 	const std::vector<StageHighlightData>& GetHighlights() const { return highlights_; }
 	const std::vector<DecorationLayerData>& GetDecorations() const { return decorations_; }
 	const Bonjin::Vector2& GetPlayerSpawn() const { return playerSpawn_; }

@@ -25,6 +25,7 @@ namespace {
 void MapChipField::ResetMapChipData() {
     mapChipData_.data.clear();
     enemySpawns_.clear();
+    itemSpawns_.clear();
     highlights_.clear();
     decorations_.clear();
     playerSpawn_ = { 2.0f, 1.0f };
@@ -222,6 +223,16 @@ bool MapChipField::LoadObjectsJson(const std::string& filePath) {
             float x = item.value("x", 0.0f);
             float y = item.value("y", 0.0f);
             enemySpawns_.push_back({ type, x, y });
+        }
+    }
+
+    // 2.5 バフアイテムの配置 (type: speedup / recharge / maxhp)
+    if (root.contains("items") && root["items"].is_array()) {
+        for (const auto& item : root["items"]) {
+            std::string type = item.value("type", "speedup");
+            float x = item.value("x", 0.0f);
+            float y = item.value("y", 0.0f);
+            itemSpawns_.push_back({ type, x, y });
         }
     }
 

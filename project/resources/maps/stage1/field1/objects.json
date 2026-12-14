@@ -7,6 +7,11 @@
     { "type": "normalenemy",    "x": 13.0, "y": 16.0 },
     { "type": "nogravityenemy", "x": 7.0,  "y": 11.0 }
   ],
+  "items": [
+    { "type": "speedup",  "x": 15.0, "y": 35.0 },
+    { "type": "recharge", "x": 6.0,  "y": 20.0 },
+    { "type": "maxhp",    "x": 12.0, "y": 11.0 }
+  ],
   "highlights": [
     {
       "name": "Shaft Top & Goal",

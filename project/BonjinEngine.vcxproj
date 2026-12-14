@@ -162,6 +162,7 @@
     <ClCompile Include="application\play\gameObject\enemy\EnemyFactory.cpp" />
     <ClCompile Include="application\play\gameObject\enemy\EnemyStatusRepository.cpp" />
     <ClCompile Include="application\play\gameObject\goal\Goal.cpp" />
+    <ClCompile Include="application\play\gameObject\item\BuffItem.cpp" />
     <ClCompile Include="application\play\gameObject\GameObject.cpp" />
     <ClCompile Include="application\play\gameObject\player\Player.cpp" />
     <ClCompile Include="application\play\gameObject\player\PlayerCommand.cpp" />
@@ -300,6 +301,8 @@
     <ClInclude Include="application\play\gameObject\enemy\EnemyStatus.h" />
     <ClInclude Include="application\play\gameObject\enemy\EnemyStatusRepository.h" />
     <ClInclude Include="application\play\gameObject\goal\Goal.h" />
+    <ClInclude Include="application\play\gameObject\item\BuffItem.h" />
+    <ClInclude Include="application\play\gameObject\item\BuffType.h" />
     <ClInclude Include="application\play\gameObject\GameObject.h" />
     <ClInclude Include="application\play\gameObject\player\Player.h" />
     <ClInclude Include="application\play\gameObject\player\PlayerCommand.h" />

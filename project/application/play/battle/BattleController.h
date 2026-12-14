@@ -15,6 +15,7 @@
 #include "SkyBox.h"
 #include "gameObject/GameObject.h"
 #include "gameObject/goal/Goal.h"
+#include "gameObject/item/BuffItem.h"
 #include "gameObject/camera/CameraController.h"
 #include "hud/HUD.h"
 #include "hud/GoSignalBanner.h"
@@ -48,6 +49,8 @@ public:
 	size_t GetCurrentFieldIndex() const { return currentFieldIndex_; }
 	bool HasNextField() const { return currentFieldIndex_ + 1 < fieldPaths_.size(); }
 	bool IsHitStopActive() const { return hitStopTimer_ > 0.0f; }
+	// このステージで拾ったバフアイテムの数 (フィールドをまたいで数える)
+	int GetCollectedItemCount() const { return collectedItemCount_; }
 	// ゴールの位置 (ゴールが無ければ原点)
 	Bonjin::Vector3 GetGoalPosition() const { return goal_ ? goal_->GetPosition() : Bonjin::Vector3{}; }
 
@@ -112,6 +115,16 @@ private:
 	void ChangeField(size_t fieldIndex);
 	// 今のフィールドの敵を生成する
 	void SpawnEnemies();
+
+	// --- バフアイテム ---
+	std::list<std::unique_ptr<BuffItem>> items_;
+	int collectedItemCount_ = 0;
+	// 今のフィールドのバフアイテムを生成する
+	void SpawnItems();
+	// 見た目と当たり判定の更新
+	void UpdateItems(float deltaTime);
+	// 拾われたアイテムを演出を出して取り除く (当たり判定の後に呼ぶ)
+	void RemoveCollectedItems();
 	// ステージのブロック (当たり判定のあるブロック + 見た目だけの飾り) の表示
 	StageBlockRenderer stageBlocks_;
 	std::unique_ptr<Goal> goal_;

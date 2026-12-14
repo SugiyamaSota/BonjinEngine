@@ -29,6 +29,15 @@ void PlayerStatusRepository::Load(const std::string& filePath) {
 	}
 	defaultStatus_ = common;
 
+	// アイテムで得られるバフの強さ
+	buffParams_ = {};
+	if (jsonData.contains("buffs") && jsonData["buffs"].is_object()) {
+		const auto& buffs = jsonData["buffs"];
+		buffParams_.speedRatePerStack = buffs.value("speed_rate_per_stack", buffParams_.speedRatePerStack);
+		buffParams_.rechargeRatePerStack = buffs.value("recharge_rate_per_stack", buffParams_.rechargeRatePerStack);
+		buffParams_.maxHpPerStack = buffs.value("max_hp_per_stack", buffParams_.maxHpPerStack);
+	}
+
 	// JSON配列をループ処理 (レベルごとのステータス)
 	if (jsonData.contains("status_table") && jsonData["status_table"].is_array()) {
 		for (const auto& item : jsonData["status_table"]) {
