@@ -337,6 +337,7 @@ void Player::Move() {
 
 			// 宙返りアニメを先頭から再生 (クリップが無ければ長さ0なので通常ジャンプのまま)
 			doubleJumpAnimTimer_ = GetAnimationPlayLength(PlayerAnimator::State::kDoubleJump);
+			kickAnimTimer_ = 0.0f; // キックの途中でも宙返りに切り替える
 			if (hasAnimator_ && doubleJumpAnimTimer_ > 0.0f) {
 				animator_.Restart(PlayerAnimator::State::kDoubleJump);
 			}
@@ -447,6 +448,7 @@ void Player::Update() {
 			}
 
 			StartPostTeleportFloat(); // 速度リセット＋滞空開始
+			StartTeleportKickAnimation(); // ライダーキックのポーズ
 
 			// カメラシェイク
 			if (enableTeleportShake_ && camera_) {
@@ -469,6 +471,10 @@ void Player::Update() {
 	// 2段ジャンプアニメの残り時間
 	if (doubleJumpAnimTimer_ > 0.0f) {
 		doubleJumpAnimTimer_ = (std::max)(doubleJumpAnimTimer_ - 1.0f / 60.0f, 0.0f);
+	}
+	// ライダーキックアニメの残り時間
+	if (kickAnimTimer_ > 0.0f) {
+		kickAnimTimer_ = (std::max)(kickAnimTimer_ - 1.0f / 60.0f, 0.0f);
 	}
 
 	// 1.移動処理
@@ -503,11 +509,14 @@ void Player::Update() {
 
 	// アニメーション状態の更新 (空中:2段ジャンプ中なら宙返り,それ以外はジャンプ / 地上で移動中:走り / それ以外:待機)
 	if (onGround_) {
-		doubleJumpAnimTimer_ = 0.0f; // 着地したら宙返りは打ち切る
+		doubleJumpAnimTimer_ = 0.0f; // 着地したら宙返り・キックは打ち切る
+		kickAnimTimer_ = 0.0f;
 	}
 	if (hasAnimator_) {
 		PlayerAnimator::State animState = PlayerAnimator::State::kIdle;
-		if (!onGround_ && doubleJumpAnimTimer_ > 0.0f) {
+		if (!onGround_ && kickAnimTimer_ > 0.0f) {
+			animState = PlayerAnimator::State::kTeleportKick;
+		} else if (!onGround_ && doubleJumpAnimTimer_ > 0.0f) {
 			animState = PlayerAnimator::State::kDoubleJump;
 		} else if (!onGround_) {
 			animState = PlayerAnimator::State::kJump;
@@ -876,6 +885,7 @@ void Player::RemoveLockedOnEnemies(std::list<Bonjin::BaseEnemy*>& enemies) {
 		}
 
 		StartPostTeleportFloat(); // 速度リセット＋滞空開始
+		StartTeleportKickAnimation(); // ライダーキックのポーズ
 
 		// カメラシェイク
 		if (enableTeleportShake_ && camera_) {
@@ -898,6 +908,22 @@ void Player::RemoveLockedOnEnemies(std::list<Bonjin::BaseEnemy*>& enemies) {
 void Player::StartPostTeleportFloat() {
 	velocity_ = { 0.0f, 0.0f, 0.0f };
 	postTeleportFloatTimer_ = postTeleportFloatDuration_;
+}
+
+void Player::StartTeleportKickAnimation() {
+	// クリップが無ければ長さ0なので何もしない (通常ジャンプのまま)
+	const float kickLength = GetAnimationPlayLength(PlayerAnimator::State::kTeleportKick);
+	if (kickLength <= 0.0f) {
+		return;
+	}
+	// テレポート直後のヒットストップ中は時間が止まるので、構えを飛ばして決めポーズにする
+	// (連続テレポート中も決めポーズのまま、時間だけ延ばす)
+	if (hasAnimator_) {
+		animator_.SnapToEnd(PlayerAnimator::State::kTeleportKick);
+		UpdateModel(); // 止まる前のこのフレームで、モデルにポーズを反映しておく
+	}
+	kickAnimTimer_ = kickLength;
+	doubleJumpAnimTimer_ = 0.0f; // 宙返りの途中でもキックを優先
 }
 
 void Player::AddAnchorRechargeProgress(float seconds) {

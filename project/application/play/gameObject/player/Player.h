@@ -263,6 +263,8 @@ private:
 	float doubleJumpCooldownTimer_ = 0.0f;
 	// 2段ジャンプ(宙返り)アニメの残り時間。0より大きい間は宙返りを再生する
 	float doubleJumpAnimTimer_ = 0.0f;
+	// ライダーキックアニメの残り時間。0より大きい間はキックのポーズにする (攻撃テレポートのたびに延びる)
+	float kickAnimTimer_ = 0.0f;
 	// 前フレームにジャンプ命令が来ていたか (押した瞬間の判定用)
 	bool wasJumpRequested_ = false;
 
@@ -403,6 +405,8 @@ private:
 
 	// テレポート直後の滞空（急落下防止）
 	void StartPostTeleportFloat();
+	// 攻撃テレポート時のライダーキックアニメを開始 (キック中なら時間だけ延ばす)
+	void StartTeleportKickAnimation();
 	float postTeleportFloatTimer_ = 0.0f;
 	float postTeleportFloatDuration_ = 0.2f;
 

@@ -35,6 +35,10 @@ PROJECT_DIR = "C:/dev/BonjinEngine/project"
 SOURCE_FBX = os.path.join(PROJECT_DIR, "resources/models/player/animation/jump/Jump.fbx")
 OUTPUT_GLTF = os.path.join(PROJECT_DIR, "resources/models/player/animation/doubleJump/doubleJump.gltf")
 
+# Blender の画面で見るとき、メッシュ (体の見た目) を隠して骨だけ表示するか
+# 書き出しは骨だけなので、隠してもゲームには影響しない
+HIDE_MESH = True
+
 FPS = 30
 DURATION = 0.5  # 秒。回転1周にかける時間
 
@@ -135,9 +139,20 @@ def clear_scene():
         bpy.data.actions.remove(action)
 
 
+def show_bones_only(armature):
+    """骨を棒で表示し、メッシュより手前に描く。HIDE_MESH ならメッシュは隠す"""
+    armature.show_in_front = True
+    armature.data.display_type = "STICK"
+    if HIDE_MESH:
+        for obj in bpy.context.scene.objects:
+            if obj.type == "MESH":
+                obj.hide_set(True)
+
+
 def import_armature():
     bpy.ops.import_scene.fbx(filepath=SOURCE_FBX)
     armature = next(o for o in bpy.context.scene.objects if o.type == "ARMATURE")
+    show_bones_only(armature)
 
     # 読み込んだジャンプのアニメは要らないので外して消す (書き出しを1アニメにするため)
     armature.animation_data_clear()

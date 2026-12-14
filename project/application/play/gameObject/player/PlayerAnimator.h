@@ -25,6 +25,7 @@ public:
 		kRun,
 		kJump,
 		kDoubleJump,  // 2段ジャンプ: 前方宙返り
+		kTeleportKick, // 攻撃テレポート: ライダーキックの決めポーズ
 		kFlairStart,  // クリア演出: Flair開始
 		kFlairing,    // クリア演出: Flairループ
 		kFlairFinish, // クリア演出: Flair終了
@@ -46,6 +47,12 @@ public:
 	/// 直前のポーズからクロスフェードする
 	/// </summary>
 	void Restart(State state);
+
+	/// <summary>
+	/// クロスフェードせず、指定した状態のクリップの最後のポーズに即座に切り替える
+	/// (ヒットストップのように時間が止まる瞬間に、決めポーズを見せたいとき用)
+	/// </summary>
+	void SnapToEnd(State state);
 
 	/// <summary>
 	/// 現在のポーズをスケルトンに書き込む（何度呼んでも同じ結果）
