@@ -261,6 +261,8 @@ private:
 	bool canAirJump_ = true;
 	// 2段ジャンプ受付までの残り時間
 	float doubleJumpCooldownTimer_ = 0.0f;
+	// 2段ジャンプ(宙返り)アニメの残り時間。0より大きい間は宙返りを再生する
+	float doubleJumpAnimTimer_ = 0.0f;
 	// 前フレームにジャンプ命令が来ていたか (押した瞬間の判定用)
 	bool wasJumpRequested_ = false;
 

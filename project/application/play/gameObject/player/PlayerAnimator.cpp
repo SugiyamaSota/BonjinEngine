@@ -127,6 +127,7 @@ const char* StateName(PlayerAnimator::State state) {
 	case PlayerAnimator::State::kIdle: return "Idle";
 	case PlayerAnimator::State::kRun: return "Run";
 	case PlayerAnimator::State::kJump: return "Jump";
+	case PlayerAnimator::State::kDoubleJump: return "DoubleJump";
 	case PlayerAnimator::State::kFlairStart: return "FlairStart";
 	case PlayerAnimator::State::kFlairing: return "Flairing";
 	case PlayerAnimator::State::kFlairFinish: return "FlairFinish";
@@ -294,6 +295,9 @@ void PlayerAnimator::Initialize(const Skeleton& skeleton) {
 	clips_[static_cast<size_t>(State::kJump)].startTime = 0.75f;
 	clips_[static_cast<size_t>(State::kJump)].endTime = 1.25f;
 
+	// 2段ジャンプの宙返り (tools/blender/make_double_jump.py で生成)。上下移動は物理側なのでHipsの移動は使わない
+	clips_[static_cast<size_t>(State::kDoubleJump)] = LoadClip(std::string(kDirectory) + "/doubleJump", "doubleJump.gltf", false, false);
+
 	// クリア演出のFlair (開始 -> ループ -> 終了)
 	// 床に手をついて回る動きなので、腰の上下に加えてループと終了は前後左右の移動も使う。
 	// 開始は横に約0.9m流れてループの開始位置とずれるため、上下のみにしてつなぎ目を揃える
@@ -357,6 +361,13 @@ void PlayerAnimator::Update(float deltaTime, State state) {
 		AdvanceTime(previous_, deltaTime);
 		blendTimer_ = (std::max)(blendTimer_ - deltaTime, 0.0f);
 	}
+}
+
+void PlayerAnimator::Restart(State state) {
+	// 今のポーズをフェード元に残し、指定のクリップを先頭から始める
+	previous_ = current_;
+	current_ = { state, clips_[static_cast<size_t>(state)].startTime };
+	blendTimer_ = blendDuration_;
 }
 
 void PlayerAnimator::SamplePose(const Playback& playback, std::vector<QuaternionTransform>& outLocal) const {
