@@ -1,16 +1,20 @@
 {
   "stage_name": "Cyber Stronghold - Sector 01 / Corridor",
-  "player_spawn": { "x": 3.0, "y": 11.0 },
+  "player_spawn": { "x": 3.0, "y": 8.0 },
   "enemies": [
-    { "type": "normalenemy",    "x": 9.0,  "y": 11.0 },
-    { "type": "nogravityenemy", "x": 20.0, "y": 5.0 },
-    { "type": "normalenemy",    "x": 30.0, "y": 11.0 },
-    { "type": "nogravityenemy", "x": 38.0, "y": 6.0 },
-    { "type": "normalenemy",    "x": 44.0, "y": 11.0 }
+    { "type": "nogravityenemy", "x": 44.0, "y": 3.0 },
+    { "type": "nogravityenemy", "x": 20.0, "y": 4.0 },
+    { "type": "nogravityenemy", "x": 36.0, "y": 4.0 },
+    { "type": "nogravityenemy", "x": 13.0, "y": 5.0 },
+    { "type": "nogravityenemy", "x": 30.0, "y": 7.0 },
+    { "type": "nogravityenemy", "x": 32.0, "y": 7.0 },
+    { "type": "nogravityenemy", "x": 41.0, "y": 16.0 },
+    { "type": "nogravityenemy", "x": 48.0, "y": 21.0 },
+    { "type": "nogravityenemy", "x": 41.0, "y": 32.0 },
+    { "type": "nogravityenemy", "x": 52.0, "y": 35.0 }
   ],
   "items": [
-    { "type": "speedup",  "x": 20.0, "y": 8.0 },
-    { "type": "recharge", "x": 34.0, "y": 9.0 }
+    { "type": "recharge", "x": 58.0, "y": 38.0 }
   ],
   "decorations": [
     { "z": 0.0, "padding": 8, "outside": true },
