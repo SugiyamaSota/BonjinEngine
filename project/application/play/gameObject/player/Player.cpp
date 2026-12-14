@@ -306,54 +306,48 @@ void Player::Move() {
 	if (dashBurstTimer_ > 0.0f) {
 		return;
 	}
+
+	// 左右の移動の命令
+	bool isMovingRight = request_.moveRight;
+	bool isMovingLeft = request_.moveLeft;
+
+	Vector3 acceleration = {};
+
+	// 左右移動操作
+	if (isMovingRight) { // 右に移動
+
+		acceleration.x += GetRunSpeedLimit();
+		// 向きが変わったら旋回処理を開始
+		if (lrDirection_ != LRDirection::kRight) {
+			lrDirection_ = LRDirection::kRight;
+			turnFirstRotationY_ = worldTransform_.rotate.y;
+			turnTimer_ = kTimeTurn;
+		}
+	} else if (isMovingLeft) { // 左に移動
+
+		acceleration.x -= GetRunSpeedLimit();
+		// 向きが変わったら旋回処理を開始
+		if (lrDirection_ != LRDirection::kLeft) {
+			lrDirection_ = LRDirection::kLeft;
+			turnFirstRotationY_ = worldTransform_.rotate.y;
+			turnTimer_ = kTimeTurn;
+		}
+	}
+
+	// 加速/減速
+	velocity_ = Add(velocity_, acceleration);
+
+	// 最大速度制限
+	velocity_.x = std::clamp(velocity_.x, -GetRunSpeedLimit(), GetRunSpeedLimit());
+
+	if (!isMovingLeft && !isMovingRight) {
+		velocity_.x = 0.0f;
+	}
+
 	// 移動入力
 	// 接地状態
 	if (onGround_) {
-		// 左右の移動の命令
-		bool isMovingRight = request_.moveRight;
-		bool isMovingLeft = request_.moveLeft;
-
-		Vector3 acceleration = {};
-
-		// 左右移動操作
-		if (isMovingRight) { // 右に移動
-			if (velocity_.x < 0.0f) {
-				// 向きが変わるときは減速させる
-				velocity_.x *= (1.0f - kAttenuation);
-			}
-			acceleration.x += kAcceleration;
-			// 向きが変わったら旋回処理を開始
-			if (lrDirection_ != LRDirection::kRight) {
-				lrDirection_ = LRDirection::kRight;
-				turnFirstRotationY_ = worldTransform_.rotate.y;
-				turnTimer_ = kTimeTurn;
-			}
-		} else if (isMovingLeft) { // 左に移動
-			if (velocity_.x > 0.0f) {
-				// 向きが変わるときは減速させる
-				velocity_.x *= (1.0f - kAttenuation);
-			}
-			acceleration.x -= kAcceleration;
-			// 向きが変わったら旋回処理を開始
-			if (lrDirection_ != LRDirection::kLeft) {
-				lrDirection_ = LRDirection::kLeft;
-				turnFirstRotationY_ = worldTransform_.rotate.y;
-				turnTimer_ = kTimeTurn;
-			}
-		}
-
-		// 加速/減速
-		velocity_ = Add(velocity_, acceleration);
-
-		// 最大速度制限
-		velocity_.x = std::clamp(velocity_.x, -GetRunSpeedLimit(), GetRunSpeedLimit());
-
-		// 💡 入力がない場合は減衰をかける
-		if (!isMovingRight && !isMovingLeft) {
-			// 非入力時は移動減衰をかける
-			velocity_.x *= (1.0f - kAttenuation);
-		}
-
+		
 		// 接地中は空中ジャンプを回復
 		canAirJump_ = true;
 
@@ -369,37 +363,15 @@ void Player::Move() {
 		if (request_.jumpTrigger && canAirJump_ && doubleJumpCooldownTimer_ <= 0.0f) {
 			velocity_.y = kDoubleJumpVelocity;
 			canAirJump_ = false;
-		}
 
-		// === ここから空中での移動処理を修正 ===
-		// 空中での左右の移動の命令
-		bool isMovingRightInAir = request_.moveRight;
-		bool isMovingLeftInAir = request_.moveLeft;
-
-		// 左右移動操作 (空中での左右入力)
-		if (isMovingRightInAir || isMovingLeftInAir) {
-			Vector3 acceleration = {};
-			if (isMovingRightInAir) { // 右に移動
-				acceleration.x += kAccelerationInAir;
-				if (lrDirection_ != LRDirection::kRight) {
-					lrDirection_ = LRDirection::kRight;
-					turnFirstRotationY_ = worldTransform_.rotate.y;
-					turnTimer_ = kTimeTurn;
-				}
-			} else if (isMovingLeftInAir) { // 左に移動
-				acceleration.x -= kAccelerationInAir;
-				if (lrDirection_ != LRDirection::kLeft) {
-					lrDirection_ = LRDirection::kLeft;
-					turnFirstRotationY_ = worldTransform_.rotate.y;
-					turnTimer_ = kTimeTurn;
-				}
+			// 宙返りアニメを先頭から再生 (クリップが無ければ長さ0なので通常ジャンプのまま)
+			doubleJumpAnimTimer_ = GetAnimationPlayLength(PlayerAnimator::State::kDoubleJump);
+			kickAnimTimer_ = 0.0f; // キックの途中でも宙返りに切り替える
+			if (hasAnimator_ && doubleJumpAnimTimer_ > 0.0f) {
+				animator_.Restart(PlayerAnimator::State::kDoubleJump);
 			}
-			velocity_ = Add(velocity_, acceleration);
-
-			// 最大速度制限
-			velocity_.x = std::clamp(velocity_.x, -GetRunSpeedLimit(), GetRunSpeedLimit());
 		}
-		// === ここまで空中での移動処理を修正 ===
+
 	}
 }
 
@@ -498,6 +470,14 @@ void Player::Update() {
 	if (doubleJumpCooldownTimer_ > 0.0f) {
 		doubleJumpCooldownTimer_ -= Time::kFixedDeltaTime;
 	}
+	// 2段ジャンプアニメの残り時間
+	if (doubleJumpAnimTimer_ > 0.0f) {
+		doubleJumpAnimTimer_ = (std::max)(doubleJumpAnimTimer_ - 1.0f / 60.0f, 0.0f);
+	}
+	// ライダーキックアニメの残り時間
+	if (kickAnimTimer_ > 0.0f) {
+		kickAnimTimer_ = (std::max)(kickAnimTimer_ - 1.0f / 60.0f, 0.0f);
+	}
 
 	// 1.移動処理
 	UpdateDash();
@@ -529,10 +509,18 @@ void Player::Update() {
 		}
 	}
 
-	// アニメーション状態の更新 (空中:ジャンプ / 地上で移動中:走り / それ以外:待機)
+	// アニメーション状態の更新 (空中:2段ジャンプ中なら宙返り,それ以外はジャンプ / 地上で移動中:走り / それ以外:待機)
+	if (onGround_) {
+		doubleJumpAnimTimer_ = 0.0f; // 着地したら宙返り・キックは打ち切る
+		kickAnimTimer_ = 0.0f;
+	}
 	if (hasAnimator_) {
 		PlayerAnimator::State animState = PlayerAnimator::State::kIdle;
-		if (!onGround_) {
+		if (!onGround_ && kickAnimTimer_ > 0.0f) {
+			animState = PlayerAnimator::State::kTeleportKick;
+		} else if (!onGround_ && doubleJumpAnimTimer_ > 0.0f) {
+			animState = PlayerAnimator::State::kDoubleJump;
+		} else if (!onGround_) {
 			animState = PlayerAnimator::State::kJump;
 		} else if (std::abs(velocity_.x) > runAnimationSpeedThreshold_) {
 			animState = PlayerAnimator::State::kRun;
@@ -896,6 +884,22 @@ void Player::StartPostTeleportFloat() {
 	postTeleportFloatTimer_ = postTeleportFloatDuration_;
 }
 
+void Player::StartTeleportKickAnimation() {
+	// クリップが無ければ長さ0なので何もしない (通常ジャンプのまま)
+	const float kickLength = GetAnimationPlayLength(PlayerAnimator::State::kTeleportKick);
+	if (kickLength <= 0.0f) {
+		return;
+	}
+	// テレポート直後のヒットストップ中は時間が止まるので、構えを飛ばして決めポーズにする
+	// (連続テレポート中も決めポーズのまま、時間だけ延ばす)
+	if (hasAnimator_) {
+		animator_.SnapToEnd(PlayerAnimator::State::kTeleportKick);
+		UpdateModel(); // 止まる前のこのフレームで、モデルにポーズを反映しておく
+	}
+	kickAnimTimer_ = kickLength;
+	doubleJumpAnimTimer_ = 0.0f; // 宙返りの途中でもキックを優先
+}
+
 void Player::AddAnchorRechargeProgress(float seconds) {
 	if (anchorStock_ >= kMaxAnchorStock) {
 		return;
@@ -1132,6 +1136,7 @@ void Player::ExecuteTeleport() {
 	}
 
 	StartPostTeleportFloat(); // 速度リセット＋滞空開始
+	StartTeleportKickAnimation(); // ライダーキックのポーズ
 
 	// カメラシェイク
 	if (enableTeleportShake_ && camera_) {
