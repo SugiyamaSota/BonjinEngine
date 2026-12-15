@@ -1,8 +1,8 @@
 #pragma once
 #include "../../logic/Data.h"
 #include "../GameObject.h"
-#include "EnemyBullet.h"
-#include "EnemyStatus.h"
+#include "weapon/EnemyBullet.h"
+#include "mob/EnemyStatus.h"
 #include "Object3D.h"
 #include "DebugCircle3D.h"
 #include <list>

@@ -393,10 +393,10 @@
     <ClCompile Include="application\play\gameObject\enemy\BaseEnemy.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="application\play\gameObject\enemy\Enemy.cpp">
+    <ClCompile Include="application\play\gameObject\enemy\mob\Enemy.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="application\play\gameObject\enemy\EnemyBullet.cpp">
+    <ClCompile Include="application\play\gameObject\enemy\weapon\EnemyBullet.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="application\play\gameObject\goal\Goal.cpp">
@@ -405,13 +405,13 @@
     <ClCompile Include="application\play\gameObject\item\BuffItem.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="application\play\gameObject\enemy\NoGravityEnemy.cpp">
+    <ClCompile Include="application\play\gameObject\enemy\mob\NoGravityEnemy.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="application\play\gameObject\enemy\EnemyFactory.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="application\play\gameObject\enemy\EnemyStatusRepository.cpp">
+    <ClCompile Include="application\play\gameObject\enemy\mob\EnemyStatusRepository.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="application\play\gameObject\camera\CameraController.cpp">
@@ -788,10 +788,10 @@
     <ClInclude Include="application\play\gameObject\enemy\BaseEnemy.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="application\play\gameObject\enemy\Enemy.h">
+    <ClInclude Include="application\play\gameObject\enemy\mob\Enemy.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="application\play\gameObject\enemy\EnemyBullet.h">
+    <ClInclude Include="application\play\gameObject\enemy\weapon\EnemyBullet.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="application\play\gameObject\goal\Goal.h">
@@ -803,16 +803,16 @@
     <ClInclude Include="application\play\gameObject\item\BuffType.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="application\play\gameObject\enemy\NoGravityEnemy.h">
+    <ClInclude Include="application\play\gameObject\enemy\mob\NoGravityEnemy.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="application\play\gameObject\enemy\EnemyFactory.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="application\play\gameObject\enemy\EnemyStatus.h">
+    <ClInclude Include="application\play\gameObject\enemy\mob\EnemyStatus.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="application\play\gameObject\enemy\EnemyStatusRepository.h">
+    <ClInclude Include="application\play\gameObject\enemy\mob\EnemyStatusRepository.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="application\play\gameObject\camera\CameraController.h">

@@ -1,5 +1,5 @@
 #pragma once
-#include "BaseEnemy.h"
+#include "../BaseEnemy.h"
 
 /// <summary>
 /// 地上の敵 (重力あり。巡回中は歩き、追跡中は立ち止まって撃つ)

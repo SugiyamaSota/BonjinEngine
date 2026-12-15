@@ -1,8 +1,8 @@
 #include "Enemy.h"
 #include "ImGuiManager.h"
 #include "time/Time.h"
-#include "../../logic/Collision.h"
-#include "../player/Player.h"
+#include "../../../logic/Collision.h"
+#include "../../player/Player.h"
 #include <cmath>
 #include <string>
 
