@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>BonjinEngine ステージエディター</title>
+<!--
+  ステージ (stage.csv + objects.json) を編集するツール。Chrome / Edge で開く。
+  ・「フォルダを開く」で resources/maps/stage1 (field1, field2... が入ったフォルダ) か、
+    stage.csv が直接入ったフォルダ (tutorial など) を選ぶ
+  ・保存すると stage.csv (5マスごとに半角スペース, CRLF) と objects.json を書き出す
+    objects.json の player_spawn / enemies / items 以外 (highlights, decorations など) はそのまま残す
+  ・CSV に目印 (E=敵, B=バフ, S/P=開始位置, I=塗りつぶし) が書いてあれば、読み込み時に取り込む
+-->
+<style>
+  :root { --bg:#1e1f22; --panel:#2b2d31; --line:#3c3f45; --text:#e6e6e6; --sub:#9aa0a6; --accent:#4c8dff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", "Yu Gothic UI", sans-serif; font-size:13px; background:var(--bg); color:var(--text);
+         display:grid; grid-template-rows:auto 1fr auto; grid-template-columns:250px 1fr; height:100vh; }
+  header { grid-column:1 / 3; display:flex; gap:8px; align-items:center; padding:8px 10px; background:var(--panel); border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  aside { background:var(--panel); border-right:1px solid var(--line); padding:10px; overflow-y:auto; }
+  main { overflow:auto; position:relative; }
+  footer { grid-column:1 / 3; padding:4px 10px; background:var(--panel); border-top:1px solid var(--line); color:var(--sub); display:flex; gap:16px; }
+  button, select, input { background:#383a40; color:var(--text); border:1px solid var(--line); border-radius:4px; padding:4px 8px; font:inherit; }
+  button:hover { border-color:var(--accent); cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  input[type=number] { width:64px; }
+  h3 { margin:14px 0 6px; font-size:12px; color:var(--sub); font-weight:600; letter-spacing:.05em; }
+  h3:first-child { margin-top:0; }
+  .tools { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+  .tools button { text-align:left; }
+  .tools button.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .tools kbd { float:right; color:inherit; opacity:.7; font-size:11px; }
+  .row { display:flex; gap:6px; align-items:center; margin:4px 0; flex-wrap:wrap; }
+  .hint { color:var(--sub); font-size:12px; line-height:1.5; margin:4px 0; }
+  #warnings { list-style:none; padding:0; margin:0; }
+  #warnings li { padding:3px 0; color:#ffb454; font-size:12px; }
+  #warnings li.ok { color:#7ee787; }
+  #status { color:var(--sub); }
+  #dirty { color:#ffb454; }
+  canvas { display:block; margin:16px; image-rendering:pixelated; cursor:crosshair; }
+  .legend span { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+</style>
+</head>
+<body>
+<header>
+  <button id="btnOpen" class="primary">フォルダを開く</button>
+  <select id="fieldSelect" disabled><option>(未選択)</option></select>
+  <span style="width:12px"></span>
+  新規: 横 <input type="number" id="newW" value="60" min="3"> × 縦 <input type="number" id="newH" value="30" min="3">
+  <button id="btnNew">新規作成</button>
+  <span style="width:12px"></span>
+  <button id="btnSave" class="primary">保存 (Ctrl+S)</button>
+  <button id="btnSaveAsField">新しいフィールドとして保存</button>
+  <span id="dirty"></span>
+  <span id="status"></span>
+</header>
+
+<aside>
+  <h3>道具</h3>
+  <div class="tools" id="tools">
+    <button data-tool="block">ブロック <kbd>1</kbd></button>
+    <button data-tool="erase">消しゴム <kbd>2</kbd></button>
+    <button data-tool="fill">塗りつぶし <kbd>3</kbd></button>
+    <button data-tool="rect">四角 <kbd>4</kbd></button>
+    <button data-tool="enemy">敵 <kbd>E</kbd></button>
+    <button data-tool="item">バフ <kbd>B</kbd></button>
+    <button data-tool="spawn">開始位置 <kbd>S</kbd></button>
+    <button data-tool="goal">ゴール <kbd>G</kbd></button>
+  </div>
+  <p class="hint" id="toolHint"></p>
+
+  <h3>バフの種類</h3>
+  <select id="buffType"></select>
+
+  <h3>表示</h3>
+  <div class="row">拡大 <input type="range" id="zoom" min="6" max="36" value="16"> <span id="zoomVal"></span></div>
+  <div class="row legend">
+    <span style="background:#e5534b"></span>地面の敵
+    <span style="background:#b083f0;margin-left:8px"></span>飛ぶ敵
+  </div>
+
+  <h3>フィールド</h3>
+  <div class="row">名前 <input id="stageName" style="flex:1"></div>
+  <div class="row">大きさ 横 <input type="number" id="resizeW" min="3"> 縦 <input type="number" id="resizeH" min="3"></div>
+  <div class="row"><label><input type="checkbox" id="resizeBorder" checked> 外周を1で囲む</label> <button id="btnResize">変更</button></div>
+  <p class="hint">大きさの変更は左上を基準に広げる / 削る。外に出た敵・バフは消える。</p>
+
+  <h3>チェック</h3>
+  <ul id="warnings"></ul>
+
+  <h3>操作</h3>
+  <p class="hint">
+    左ドラッグ: 描く / 置く<br>
+    右ドラッグ: 消す (道具ごとの逆の操作)<br>
+    敵を左クリック: 自動 → 地面 → 飛ぶ を切り替え<br>
+    Ctrl+Z / Ctrl+Y: 元に戻す / やり直す<br>
+    Ctrl+ホイール: 拡大・縮小
+  </p>
+</aside>
+
+<main id="view"><canvas id="canvas"></canvas></main>
+
+<footer>
+  <span id="cursorInfo">-</span>
+  <span id="sizeInfo"></span>
+  <span id="pathInfo"></span>
+</footer>
+
+<script>
+"use strict";
+
+// ============================================================
+// 設定 (ゲーム側に種類が増えたらここに足す)
+// ============================================================
+const ENEMY_GROUND = "normalenemy";
+const ENEMY_FLYING = "nogravityenemy";
+const BUFF_TYPES = [
+  { id: "speedup",  label: "スピード (speedup)",  color: "#3fb950" },
+  { id: "recharge", label: "リチャージ (recharge)", color: "#4c8dff" },
+  { id: "maxhp",    label: "最大HP (maxhp)",       color: "#f778ba" },
+];
+const BLANK = 0, BLOCK = 1, GOAL = 2;
+const UNDO_LIMIT = 200;
+
+// ============================================================
+// 状態
+// ============================================================
+let W = 0, H = 0;
+let grid = [];          // grid[y][x] = BLANK / BLOCK / GOAL   ← stage.csv
+let spawn = null;       // { x, y }                            ← objects.json player_spawn
+let enemies = [];       // { x, y, fixedType: null | "normalenemy" | "nogravityenemy" }
+let items = [];         // { x, y, type }
+let jsonRest = {};      // objects.json のそれ以外 (stage_name, highlights, decorations ...)
+let jsonKeyOrder = [];  // 書き出すときのキーの順番
+
+let rootDir = null;     // 開いたフォルダ
+let fields = [];        // { name, handle }
+let currentField = null;
+let dirty = false;
+
+let tool = "block";
+let cell = 16;
+let undoStack = [], redoStack = [];
+
+const $ = id => document.getElementById(id);
+const canvas = $("canvas"), ctx = canvas.getContext("2d");
+
+// ============================================================
+// マップ操作
+// ============================================================
+function makeGrid(w, h, border) {
+  return Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) =>
+    border && (y === 0 || y === h - 1 || x === 0 || x === w - 1) ? BLOCK : BLANK));
+}
+const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
+const isBlock = (x, y) => inside(x, y) && grid[y][x] === BLOCK;
+
+// 上下左右どこかがブロックなら地面の敵 (これまで手で決めていたルール)
+function autoEnemyType(x, y) {
+  return (isBlock(x, y + 1) || isBlock(x, y - 1) || isBlock(x - 1, y) || isBlock(x + 1, y)) ? ENEMY_GROUND : ENEMY_FLYING;
+}
+const enemyType = e => e.fixedType || autoEnemyType(e.x, e.y);
+
+function floodFill(sx, sy, value) {
+  if (!inside(sx, sy)) return 0;
+  const from = grid[sy][sx];
+  if (from === value) return 0;
+  const queue = [[sx, sy]];
+  grid[sy][sx] = value;
+  let count = 1;
+  while (queue.length) {
+    const [x, y] = queue.pop();
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy;
+      if (!inside(nx, ny) || grid[ny][nx] !== from) continue;
+      grid[ny][nx] = value;
+      queue.push([nx, ny]);
+      count++;
+    }
+  }
+  return count;
+}
+
+function setGoal(x, y) {
+  // ゴールは1か所だけ (エンジンは最初に見つけたものしか使わない)
+  for (const row of grid) for (let i = 0; i < row.length; i++) if (row[i] === GOAL) row[i] = BLANK;
+  grid[y][x] = GOAL;
+}
+
+const objectIndexAt = (list, x, y) => list.findIndex(o => o.x === x && o.y === y);
+function removeObjectsAt(x, y) {
+  enemies = enemies.filter(o => !(o.x === x && o.y === y));
+  items = items.filter(o => !(o.x === x && o.y === y));
+  if (spawn && spawn.x === x && spawn.y === y) spawn = null;
+}
+
+function resize(newW, newH, border) {
+  const g = makeGrid(newW, newH, false);
+  for (let y = 0; y < Math.min(H, newH); y++) for (let x = 0; x < Math.min(W, newW); x++) g[y][x] = grid[y][x];
+  W = newW; H = newH; grid = g;
+  if (border) {
+    for (let x = 0; x < W; x++) { grid[0][x] = BLOCK; grid[H - 1][x] = BLOCK; }
+    for (let y = 0; y < H; y++) { grid[y][0] = BLOCK; grid[y][W - 1] = BLOCK; }
+  }
+  enemies = enemies.filter(o => inside(o.x, o.y));
+  items = items.filter(o => inside(o.x, o.y));
+  if (spawn && !inside(spawn.x, spawn.y)) spawn = null;
+}
+
+// ============================================================
+// 元に戻す / やり直す
+// ============================================================
+const snapshot = () => JSON.stringify({ W, H, grid, spawn, enemies, items });
+function restore(s) {
+  const d = JSON.parse(s);
+  ({ W, H, grid, spawn, enemies, items } = d);
+}
+function pushUndo() {
+  undoStack.push(snapshot());
+  if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+  redoStack = [];
+}
+function undo() { if (!undoStack.length) return; redoStack.push(snapshot()); restore(undoStack.pop()); markDirty(); refresh(); }
+function redo() { if (!redoStack.length) return; undoStack.push(snapshot()); restore(redoStack.pop()); markDirty(); refresh(); }
+
+// ============================================================
+// 読み込み
+// ============================================================
+function parseCsv(text) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim() !== "");
+  const markers = [];
+  const rows = lines.map((line, y) => line.split(",").map((raw, x) => {
+    const t = raw.trim();
+    if (t === "1") return BLOCK;
+    if (t === "2" || t === "G" || t === "g") return GOAL;
+    if (t && t !== "0") markers.push({ ch: t.toUpperCase(), x, y });
+    return BLANK;
+  }));
+  const w = Math.max(...rows.map(r => r.length));
+  rows.forEach(r => { while (r.length < w) r.push(BLANK); });
+  return { grid: rows, w, h: rows.length, markers };
+}
+
+function loadData(csvText, jsonText) {
+  const csv = parseCsv(csvText);
+  W = csv.w; H = csv.h; grid = csv.grid;
+
+  let json = {};
+  if (jsonText) {
+    try { json = JSON.parse(jsonText); }
+    catch (e) { alert("objects.json が読めませんでした。中身は空として開きます。\n" + e.message); }
+  }
+  jsonKeyOrder = Object.keys(json);
+  jsonRest = {};
+  for (const k of jsonKeyOrder) if (!["player_spawn", "enemies", "items"].includes(k)) jsonRest[k] = json[k];
+
+  spawn = json.player_spawn ? { x: Math.round(json.player_spawn.x), y: Math.round(json.player_spawn.y) } : null;
+  enemies = (json.enemies || []).map(e => {
+    const x = Math.round(e.x), y = Math.round(e.y);
+    // 自動判定と同じなら「自動」のまま、違えば手で決めた種類として固定する
+    return { x, y, fixedType: e.type === autoEnemyType(x, y) ? null : e.type };
+  });
+  items = (json.items || []).map(i => ({ x: Math.round(i.x), y: Math.round(i.y), type: i.type }));
+
+  // CSV に書いた目印を取り込む
+  const fills = [];
+  for (const m of csv.markers) {
+    if (m.ch === "E" && objectIndexAt(enemies, m.x, m.y) < 0) enemies.push({ x: m.x, y: m.y, fixedType: null });
+    else if (m.ch === "B" && objectIndexAt(items, m.x, m.y) < 0) items.push({ x: m.x, y: m.y, type: BUFF_TYPES[0].id });
+    else if (m.ch === "S" || m.ch === "P") spawn = { x: m.x, y: m.y };
+    else if (m.ch === "I") fills.push(m);
+  }
+  if (fills.length && confirm(`CSV に塗りつぶしの目印 (I) が ${fills.length} 個あります。囲まれた区画を 1 で埋めますか？`)) {
+    for (const m of fills) floodFill(m.x, m.y, BLOCK);
+  }
+
+  undoStack = []; redoStack = [];
+  dirty = csv.markers.length > 0; // 目印を取り込んだら、保存すると CSV が変わる
+  $("stageName").value = jsonRest.stage_name || "";
+  refresh();
+}
+
+const readText = async (dir, name) => {
+  try { return await (await (await dir.getFileHandle(name)).getFile()).text(); }
+  catch { return null; }
+};
+
+async function openFolder() {
+  if (!window.showDirectoryPicker) return openFilesFallback();
+  if (!confirmDiscard()) return;
+  try { rootDir = await window.showDirectoryPicker({ mode: "readwrite" }); }
+  catch { return; } // キャンセル
+
+  fields = [];
+  if (await readText(rootDir, "stage.csv") !== null) {
+    fields.push({ name: rootDir.name, handle: rootDir });
+  } else {
+    for await (const [name, handle] of rootDir.entries()) {
+      if (handle.kind === "directory" && /^field\d+$/.test(name) && await readText(handle, "stage.csv") !== null) {
+        fields.push({ name, handle });
+      }
+    }
+    fields.sort((a, b) => parseInt(a.name.slice(5)) - parseInt(b.name.slice(5)));
+  }
+  if (!fields.length) {
+    alert("stage.csv が入ったフォルダ、または field1, field2... が入ったステージのフォルダを選んでください。");
+    rootDir = null;
+    return;
+  }
+  updateFieldSelect();
+  await openField(fields[0]);
+}
+
+async function openField(field) {
+  const csv = await readText(field.handle, "stage.csv");
+  const json = await readText(field.handle, "objects.json");
+  currentField = field;
+  loadData(csv, json);
+  $("fieldSelect").value = field.name;
+  setStatus(`${field.name} を開きました`);
+}
+
+function updateFieldSelect() {
+  const sel = $("fieldSelect");
+  sel.innerHTML = fields.map(f => `<option>${f.name}</option>`).join("");
+  sel.disabled = fields.length === 0;
+  if (currentField) sel.value = currentField.name;
+}
+
+// File System Access API が無いブラウザ用: ファイルを選んで読み、保存はダウンロード
+function openFilesFallback() {
+  if (!confirmDiscard()) return;
+  const input = document.createElement("input");
+  input.type = "file"; input.multiple = true; input.accept = ".csv,.json";
+  input.onchange = async () => {
+    const files = [...input.files];
+    const csv = files.find(f => f.name.endsWith(".csv"));
+    const json = files.find(f => f.name.endsWith(".json"));
+    if (!csv) { alert("stage.csv を選んでください (objects.json も一緒に選べます)"); return; }
+    rootDir = null; fields = []; currentField = null; updateFieldSelect();
+    loadData(await csv.text(), json ? await json.text() : null);
+    setStatus("ファイルを開きました (保存はダウンロードになります)");
+  };
+  input.click();
+}
+
+// ============================================================
+// 書き出し
+// ============================================================
+function toCsv() {
+  // ゴールは手書きのファイルに合わせて G で書く (エンジンは 2 / G どちらも読める)
+  return grid.map(row => row.map((v, x) => (x > 0 && x % 5 === 0 ? " " : "") + (v === GOAL ? "G" : v)).join(",")).join("\r\n") + "\r\n";
+}
+
+// 座標は 3.0 のように小数で書く (既存ファイルと同じ見た目)
+const F = n => ({ __float: n });
+
+function toJsonObject() {
+  const name = $("stageName").value;
+  if (name || "stage_name" in jsonRest) jsonRest.stage_name = name;
+  const out = {};
+  // 元のキーの順番を保ち、足りないキーは stage_name → player_spawn → enemies → items の順に差し込む
+  const order = [...jsonKeyOrder];
+  let pos = 0;
+  for (const k of ["stage_name", "player_spawn", "enemies", "items"]) {
+    const i = order.indexOf(k);
+    if (i >= 0) pos = i + 1;
+    else order.splice(pos++, 0, k);
+  }
+  for (const k of order) {
+    if (k === "player_spawn") { if (spawn) out[k] = { x: F(spawn.x), y: F(spawn.y) }; }
+    else if (k === "enemies") out[k] = enemies.map(e => ({ type: enemyType(e), x: F(e.x), y: F(e.y) }));
+    else if (k === "items") out[k] = items.map(i => ({ type: i.type, x: F(i.x), y: F(i.y) }));
+    else if (k in jsonRest) out[k] = jsonRest[k];
+  }
+  return out;
+}
+
+// 短いものは1行にまとめる整形 (敵1体 = 1行)
+function stringify(v, indent = 0) {
+  const pad = "  ".repeat(indent);
+  if (v && v.__float !== undefined) return Number.isInteger(v.__float) ? v.__float.toFixed(1) : String(v.__float);
+  if (Array.isArray(v)) {
+    if (!v.length) return "[]";
+    const inner = v.map(x => stringify(x, indent + 1));
+    const hasObject = v.some(x => x && typeof x === "object" && !Array.isArray(x) && x.__float === undefined);
+    const one = "[" + inner.join(", ") + "]";
+    if (!hasObject && one.length <= 80) return one;
+    return "[\n" + inner.map(s => pad + "  " + s).join(",\n") + "\n" + pad + "]";
+  }
+  if (v && typeof v === "object") {
+    const parts = Object.keys(v).map(k => JSON.stringify(k) + ": " + stringify(v[k], indent + 1));
+    if (!parts.length) return "{}";
+    const one = "{ " + parts.join(", ") + " }";
+    if (indent > 0 && one.length <= 80 && !one.includes("\n")) return one;
+    return "{\n" + parts.map(s => pad + "  " + s).join(",\n") + "\n" + pad + "}";
+  }
+  return JSON.stringify(v);
+}
+const toJson = () => stringify(toJsonObject()) + "\n";
+
+async function writeText(dir, name, text) {
+  const w = await (await dir.getFileHandle(name, { create: true })).createWritable();
+  await w.write(text);
+  await w.close();
+}
+
+async function save() {
+  if (!W) return;
+  if (!currentField) {
+    if (!window.showDirectoryPicker) return downloadFallback();
+    // 新規作成したもの: 保存先のフォルダを選ぶ
+    try {
+      const dir = await window.showDirectoryPicker({ mode: "readwrite" });
+      currentField = { name: dir.name, handle: dir };
+      rootDir = dir; fields = [currentField]; updateFieldSelect();
+    } catch { return; }
+  }
+  try {
+    await writeText(currentField.handle, "stage.csv", toCsv());
+    await writeText(currentField.handle, "objects.json", toJson());
+    dirty = false; updateDirty();
+    setStatus(`${currentField.name} に保存しました (${new Date().toLocaleTimeString()})`);
+  } catch (e) {
+    alert("保存できませんでした: " + e.message);
+  }
+}
+
+// 開いているステージに fieldN を新しく作って保存する
+async function saveAsNewField() {
+  if (!W) return;
+  if (!rootDir || (fields.length === 1 && fields[0].handle === rootDir)) {
+    alert("field1, field2... が入ったステージのフォルダ (例: resources/maps/stage1) を開いているときに使えます。");
+    return;
+  }
+  const next = fields.length ? Math.max(...fields.map(f => parseInt(f.name.slice(5)))) + 1 : 1;
+  const name = prompt("新しいフィールドのフォルダ名", "field" + next);
+  if (!name) return;
+  if (fields.some(f => f.name === name)) { alert(`${name} はもうあります。`); return; }
+  const handle = await rootDir.getDirectoryHandle(name, { create: true });
+  currentField = { name, handle };
+  fields.push(currentField);
+  fields.sort((a, b) => parseInt(a.name.slice(5)) - parseInt(b.name.slice(5)));
+  updateFieldSelect();
+  await save();
+}
+
+function downloadFallback() {
+  for (const [name, text] of [["stage.csv", toCsv()], ["objects.json", toJson()]]) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+    a.download = name;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+  dirty = false; updateDirty();
+  setStatus("stage.csv と objects.json をダウンロードしました");
+}
+
+// ============================================================
+// 描画
+// ============================================================
+function draw() {
+  canvas.width = W * cell; canvas.height = H * cell;
+  ctx.fillStyle = "#16171a"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const v = grid[y][x];
+    ctx.fillStyle = v === BLOCK ? "#6b7280" : v === GOAL ? "#f2cc60" : "#2a2c31";
+    ctx.fillRect(x * cell, y * cell, cell, cell);
+  }
+  // マス目 (5マスごとに濃く = CSV の区切りと同じ)
+  for (let x = 0; x <= W; x++) line(x * cell, 0, x * cell, H * cell, x % 5 === 0 ? "#4b4f57" : "#33363c");
+  for (let y = 0; y <= H; y++) line(0, y * cell, W * cell, y * cell, y % 5 === 0 ? "#4b4f57" : "#33363c");
+
+  // ゴールの文字
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (grid[y][x] === GOAL) label(x, y, "G", "#000");
+
+  // 敵 (2x2 の大きさを点線で表示)
+  for (const e of enemies) {
+    const ground = enemyType(e) === ENEMY_GROUND;
+    const color = ground ? "#e5534b" : "#b083f0";
+    ctx.setLineDash([3, 3]); ctx.strokeStyle = color; ctx.lineWidth = 1;
+    ctx.strokeRect((e.x - 0.5) * cell, (e.y - 0.5) * cell, cell * 2, cell * 2);
+    ctx.setLineDash([]);
+    circle(e.x, e.y, color);
+    label(e.x, e.y, e.fixedType ? (ground ? "地" : "飛") : "E", "#fff");
+    if (isBlock(e.x, e.y)) cross(e.x, e.y);
+  }
+  // バフ
+  for (const i of items) {
+    const def = BUFF_TYPES.find(b => b.id === i.type);
+    diamond(i.x, i.y, def ? def.color : "#888");
+    label(i.x, i.y, "B", "#fff");
+    if (isBlock(i.x, i.y)) cross(i.x, i.y);
+  }
+  // 開始位置
+  if (spawn) {
+    ctx.fillStyle = "#2ea043"; ctx.fillRect(spawn.x * cell + 1, spawn.y * cell + 1, cell - 2, cell - 2);
+    label(spawn.x, spawn.y, "S", "#fff");
+    if (isBlock(spawn.x, spawn.y)) cross(spawn.x, spawn.y);
+  }
+  // 四角の道具のプレビュー
+  if (rectDrag) {
+    const [x0, y0, x1, y1] = rectBounds();
+    ctx.fillStyle = rectDrag.value === BLOCK ? "rgba(76,141,255,.35)" : "rgba(255,80,80,.3)";
+    ctx.fillRect(x0 * cell, y0 * cell, (x1 - x0 + 1) * cell, (y1 - y0 + 1) * cell);
+  }
+}
+function line(x0, y0, x1, y1, color) { ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0 + .5, y0 + .5); ctx.lineTo(x1 + .5, y1 + .5); ctx.stroke(); }
+function circle(x, y, color) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc((x + .5) * cell, (y + .5) * cell, cell * .45, 0, Math.PI * 2); ctx.fill(); }
+function diamond(x, y, color) {
+  const cx = (x + .5) * cell, cy = (y + .5) * cell, r = cell * .5;
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r, cy); ctx.lineTo(cx, cy + r); ctx.lineTo(cx - r, cy); ctx.fill();
+}
+function label(x, y, text, color) {
+  if (cell < 10) return;
+  ctx.fillStyle = color; ctx.font = `bold ${Math.floor(cell * .6)}px sans-serif`;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(text, (x + .5) * cell, (y + .55) * cell);
+}
+function cross(x, y) {
+  ctx.strokeStyle = "#ff3b30"; ctx.lineWidth = 2; ctx.beginPath();
+  ctx.moveTo(x * cell + 2, y * cell + 2); ctx.lineTo((x + 1) * cell - 2, (y + 1) * cell - 2);
+  ctx.moveTo((x + 1) * cell - 2, y * cell + 2); ctx.lineTo(x * cell + 2, (y + 1) * cell - 2); ctx.stroke();
+}
+
+// ============================================================
+// チェック
+// ============================================================
+function validate() {
+  const list = [];
+  if (!W) return list;
+  let goals = 0;
+  for (const row of grid) for (const v of row) if (v === GOAL) goals++;
+  if (!goals) list.push("ゴール (G) がありません。次のフィールドへ進めません");
+  if (!spawn) list.push("開始位置 (S) がありません");
+  else if (isBlock(spawn.x, spawn.y)) list.push(`開始位置 (${spawn.x}, ${spawn.y}) がブロックの中です`);
+  for (const e of enemies) if (isBlock(e.x, e.y)) list.push(`敵 (${e.x}, ${e.y}) がブロックの中です`);
+  for (const i of items) if (isBlock(i.x, i.y)) list.push(`バフ (${i.x}, ${i.y}) がブロックの中です`);
+  for (const i of items) if (!BUFF_TYPES.some(b => b.id === i.type)) list.push(`バフ (${i.x}, ${i.y}) の種類 "${i.type}" はエディターが知らない種類です`);
+  return list;
+}
+
+// ============================================================
+// 画面の更新
+// ============================================================
+function refresh() {
+  draw();
+  const warnings = validate();
+  $("warnings").innerHTML = warnings.length
+    ? warnings.map(w => `<li>⚠ ${w}</li>`).join("")
+    : (W ? `<li class="ok">問題なし</li>` : "");
+  const ground = enemies.filter(e => enemyType(e) === ENEMY_GROUND).length;
+  $("sizeInfo").textContent = W ? `横 ${W} × 縦 ${H} ／ 敵 ${enemies.length} (地面 ${ground}, 飛ぶ ${enemies.length - ground}) ／ バフ ${items.length}` : "";
+  $("pathInfo").textContent = currentField ? `保存先: ${rootDir && rootDir !== currentField.handle ? rootDir.name + "/" : ""}${currentField.name}` : (W ? "保存先: 未定 (保存時に選ぶ)" : "");
+  $("resizeW").value = W || ""; $("resizeH").value = H || "";
+  updateDirty();
+}
+function markDirty() { dirty = true; updateDirty(); }
+function updateDirty() { $("dirty").textContent = dirty ? "● 未保存" : ""; }
+function setStatus(text) { $("status").textContent = text; }
+function confirmDiscard() { return !dirty || confirm("保存していない変更があります。破棄しますか？"); }
+
+const TOOL_HINTS = {
+  block: "左: ブロックを描く ／ 右: 消す",
+  erase: "左: 空白にして、敵・バフ・開始位置も消す",
+  fill: "左: 同じ種類のつながったマスを 1 で埋める ／ 右: 0 で埋める",
+  rect: "左ドラッグ: 四角を 1 で埋める ／ 右ドラッグ: 0 で埋める",
+  enemy: "左: 置く (置いてある敵は 自動→地面→飛ぶ を切り替え) ／ 右: 消す",
+  item: "左: 置く (置いてあるバフは選んだ種類に変える) ／ 右: 消す",
+  spawn: "左: 開始位置にする (1か所だけ)",
+  goal: "左: ゴールにする (1か所だけ) ／ 右: 消す",
+};
+function setTool(t) {
+  tool = t;
+  document.querySelectorAll("#tools button").forEach(b => b.classList.toggle("active", b.dataset.tool === t));
+  $("toolHint").textContent = TOOL_HINTS[t];
+}
+
+// ============================================================
+// マウス
+// ============================================================
+let painting = false, paintButton = 0, rectDrag = null, lastCell = null;
+
+function cellFromEvent(e) {
+  const r = canvas.getBoundingClientRect();
+  return [Math.floor((e.clientX - r.left) / cell), Math.floor((e.clientY - r.top) / cell)];
+}
+function rectBounds() {
+  const { x0, y0, x1, y1 } = rectDrag;
+  return [Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)];
+}
+
+canvas.addEventListener("contextmenu", e => e.preventDefault());
+canvas.addEventListener("mousedown", e => {
+  if (!W) return;
+  const [x, y] = cellFromEvent(e);
+  if (!inside(x, y)) return;
+  paintButton = e.button;
+  const right = e.button === 2;
+  pushUndo();
+
+  if (tool === "rect") { rectDrag = { x0: x, y0: y, x1: x, y1: y, value: right ? BLANK : BLOCK }; draw(); return; }
+  if (tool === "block" || tool === "erase") { painting = true; lastCell = null; paintAt(x, y); return; }
+
+  // クリック1回で終わる道具
+  if (tool === "fill") floodFill(x, y, right ? BLANK : BLOCK);
+  else if (tool === "goal") { if (right) { if (grid[y][x] === GOAL) grid[y][x] = BLANK; } else setGoal(x, y); }
+  else if (tool === "spawn") { if (!right) spawn = { x, y }; else if (spawn && spawn.x === x && spawn.y === y) spawn = null; }
+  else if (tool === "enemy") {
+    const i = objectIndexAt(enemies, x, y);
+    if (right) { if (i >= 0) enemies.splice(i, 1); }
+    else if (i < 0) enemies.push({ x, y, fixedType: null });
+    else { const e = enemies[i]; e.fixedType = e.fixedType === null ? ENEMY_GROUND : e.fixedType === ENEMY_GROUND ? ENEMY_FLYING : null; }
+  }
+  else if (tool === "item") {
+    const i = objectIndexAt(items, x, y);
+    if (right) { if (i >= 0) items.splice(i, 1); }
+    else if (i < 0) items.push({ x, y, type: $("buffType").value });
+    else items[i].type = $("buffType").value;
+  }
+  markDirty(); refresh();
+});
+
+function paintAt(x, y) {
+  if (lastCell && lastCell[0] === x && lastCell[1] === y) return;
+  // マウスが速く動くとマスが飛ぶので、前のマスから直線でつないで塗る
+  const [sx, sy] = lastCell || [x, y];
+  const steps = Math.max(Math.abs(x - sx), Math.abs(y - sy), 1);
+  for (let i = 0; i <= steps; i++) {
+    const px = Math.round(sx + (x - sx) * i / steps), py = Math.round(sy + (y - sy) * i / steps);
+    if (!inside(px, py)) continue;
+    if (tool === "erase") { grid[py][px] = BLANK; removeObjectsAt(px, py); }
+    else grid[py][px] = paintButton === 2 ? BLANK : BLOCK;
+  }
+  lastCell = [x, y];
+  markDirty(); draw();
+}
+
+canvas.addEventListener("mousemove", e => {
+  const [x, y] = cellFromEvent(e);
+  if (inside(x, y)) {
+    const v = grid[y][x];
+    const parts = [`(${x}, ${y})`, v === BLOCK ? "ブロック" : v === GOAL ? "ゴール" : "空白"];
+    const en = enemies.find(o => o.x === x && o.y === y);
+    if (en) parts.push(`敵: ${enemyType(en)}${en.fixedType ? " (固定)" : " (自動)"}`);
+    const it = items.find(o => o.x === x && o.y === y);
+    if (it) parts.push(`バフ: ${it.type}`);
+    if (spawn && spawn.x === x && spawn.y === y) parts.push("開始位置");
+    $("cursorInfo").textContent = parts.join(" ／ ");
+  }
+  if (painting) paintAt(x, y);
+  if (rectDrag && inside(x, y) && (rectDrag.x1 !== x || rectDrag.y1 !== y)) { rectDrag.x1 = x; rectDrag.y1 = y; draw(); }
+});
+
+window.addEventListener("mouseup", () => {
+  if (rectDrag) {
+    const [x0, y0, x1, y1] = rectBounds();
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) grid[y][x] = rectDrag.value;
+    rectDrag = null; markDirty();
+  }
+  if (painting || rectDrag === null) { painting = false; refresh(); }
+});
+
+// Ctrl+ホイールで拡大縮小
+$("view").addEventListener("wheel", e => {
+  if (!e.ctrlKey) return;
+  e.preventDefault();
+  setZoom(cell + (e.deltaY < 0 ? 2 : -2));
+}, { passive: false });
+function setZoom(v) {
+  cell = Math.max(6, Math.min(36, v));
+  $("zoom").value = cell; $("zoomVal").textContent = cell + "px";
+  draw();
+}
+
+// ============================================================
+// キーボード
+// ============================================================
+window.addEventListener("keydown", e => {
+  if (e.ctrlKey && e.key.toLowerCase() === "s") { e.preventDefault(); save(); return; }
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  if (e.ctrlKey && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (e.ctrlKey && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); return; }
+  if (e.ctrlKey || e.altKey) return;
+  const map = { "1": "block", "2": "erase", "3": "fill", "4": "rect", e: "enemy", b: "item", s: "spawn", g: "goal" };
+  const t = map[e.key.toLowerCase()];
+  if (t) setTool(t);
+});
+
+// ============================================================
+// ボタン
+// ============================================================
+$("btnOpen").onclick = openFolder;
+$("btnSave").onclick = save;
+$("btnSaveAsField").onclick = saveAsNewField;
+$("fieldSelect").onchange = async e => {
+  const f = fields.find(f => f.name === e.target.value);
+  if (!f || f === currentField) return;
+  if (!confirmDiscard()) { e.target.value = currentField.name; return; }
+  await openField(f);
+};
+$("btnNew").onclick = () => {
+  if (!confirmDiscard()) return;
+  const w = parseInt($("newW").value), h = parseInt($("newH").value);
+  if (!(w >= 3 && h >= 3)) { alert("横・縦は3以上にしてください"); return; }
+  W = w; H = h; grid = makeGrid(w, h, true);
+  spawn = { x: 2, y: h - 2 }; enemies = []; items = [];
+  jsonRest = {
+    stage_name: "New Field",
+    decorations: [
+      { z: 0.0, padding: 8, outside: true },
+      { z: 2.0, padding: 8, fill: true, color: [0.55, 0.6, 0.7, 1.0] },
+    ],
+  };
+  jsonKeyOrder = ["stage_name", "player_spawn", "enemies", "items", "decorations"];
+  currentField = null; // 保存先は「保存」か「新しいフィールドとして保存」で決める
+  undoStack = []; redoStack = [];
+  $("stageName").value = jsonRest.stage_name;
+  dirty = true;
+  refresh();
+  setStatus(`横 ${w} × 縦 ${h} で新規作成しました`);
+};
+$("btnResize").onclick = () => {
+  const w = parseInt($("resizeW").value), h = parseInt($("resizeH").value);
+  if (!W || !(w >= 3 && h >= 3)) return;
+  pushUndo(); resize(w, h, $("resizeBorder").checked); markDirty(); refresh();
+};
+$("stageName").oninput = markDirty;
+$("zoom").oninput = e => setZoom(parseInt(e.target.value));
+$("buffType").innerHTML = BUFF_TYPES.map(b => `<option value="${b.id}">${b.label}</option>`).join("");
+document.querySelectorAll("#tools button").forEach(b => b.onclick = () => setTool(b.dataset.tool));
+window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+setTool("block");
+setZoom(16);
+refresh();
+setStatus(window.showDirectoryPicker
+  ? "「フォルダを開く」で resources/maps/stage1 などを選んでください"
+  : "このブラウザはフォルダに直接保存できません。Chrome か Edge を使うと上書き保存できます");
+</script>
+</body>
+</html>

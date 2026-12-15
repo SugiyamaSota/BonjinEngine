@@ -62,6 +62,7 @@ void BattleController::Initialize(Camera* camera, const char* mapFilePath) {
 
 	cameraController_ = std::make_unique<CameraController>();
 	cameraController_->Initialize(camera_, player_->GetPosition());
+	ApplyFieldCamera();
 
 	SpawnEnemies();
 	SpawnItems();
@@ -128,9 +129,9 @@ void BattleController::Unload() {
 	if (particleManager_) {
 		Goal::ClearPortalParticles();
 	}
-	// クリア演出で寄せたカメラ距離を次のシーンに持ち越さない
+	// クリア演出で寄せたカメラ距離や、ボス部屋の固定カメラを次のシーンに持ち越さない
 	if (cameraController_) {
-		cameraController_->ResetCameraRadius();
+		cameraController_->SetFollowMode();
 	}
 	if (goSignalBanner_) {
 		goSignalBanner_.reset();
@@ -212,8 +213,28 @@ void BattleController::ChangeField(size_t fieldIndex) {
 	SpawnItems();
 
 	if (cameraController_) {
-		cameraController_->SetTargetInstant(player_->GetWorldPosition());
+		ApplyFieldCamera();
+		cameraController_->SnapTo(player_->GetWorldPosition());
 	}
+}
+
+void BattleController::ApplyFieldCamera() {
+	if (!cameraController_ || !mapChipField_) {
+		return;
+	}
+	const FieldCameraData& data = mapChipField_->GetCameraData();
+	if (!data.isFixed) {
+		cameraController_->SetFollowMode();
+		return;
+	}
+	const Vector3 target = data.hasTarget
+		? mapChipField_->GetMapChipPosition(data.target.x, data.target.y)
+		: mapChipField_->GetFieldCenterPosition();
+	const float radius = data.radius > 0.0f
+		? data.radius
+		: CameraController::CalculateFitRadius(mapChipField_->GetFieldWidth(), mapChipField_->GetFieldHeight());
+	cameraController_->SetFixedMode(target, radius);
+	cameraController_->SnapTo(target);
 }
 
 void BattleController::SpawnItems() {
@@ -317,7 +338,7 @@ void BattleController::Update(float deltaTime) {
 	if (fieldFadePhase_ != FieldFadePhase::kNone) {
 		UpdateFieldFade(deltaTime);
 		if (cameraController_ && player_) {
-			cameraController_->SetTargetInstant(player_->GetWorldPosition());
+			cameraController_->SnapTo(player_->GetWorldPosition());
 		}
 		UpdateVisuals(deltaTime);
 		return;
@@ -331,7 +352,7 @@ void BattleController::Update(float deltaTime) {
 		}
 
 		if (cameraController_) {
-			cameraController_->SetTargetInstant(player_->GetWorldPosition());
+			cameraController_->SnapTo(player_->GetWorldPosition());
 		}
 		UpdateVisuals(0.0f);
 		return;
@@ -355,7 +376,7 @@ void BattleController::Update(float deltaTime) {
 	if (player_ && player_->ConsumeHitStopRequest(hitStopDuration)) {
 		hitStopTimer_ = hitStopDuration;
 		if (cameraController_) {
-			cameraController_->SetTargetInstant(player_->GetWorldPosition());
+			cameraController_->SnapTo(player_->GetWorldPosition());
 		}
 		UpdateVisuals(0.0f);
 		return;
@@ -1023,6 +1044,10 @@ void BattleController::ResolveAnchorInstantLanding(Anchor& anchor) {
 void BattleController::StartClearPerformance() {
 	SetHudVisible(false);
 	hitStopTimer_ = 0.0f;
+	// クリア演出はプレイヤーに寄るので、固定カメラのフィールドでも追従に戻す
+	if (cameraController_) {
+		cameraController_->SetFollowMode();
+	}
 	if (player_) {
 		player_->StartClearPerformance();
 	}
