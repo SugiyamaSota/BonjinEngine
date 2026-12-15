@@ -347,7 +347,7 @@ void Highlight::FinishHighlight(GameScene* scene) {
 		if (bc->GetCameraController()) {
 			bc->GetCameraController()->ResetCameraRadius();
 			if (bc->GetPlayer()) {
-				bc->GetCameraController()->SetTargetInstant(bc->GetPlayer()->GetWorldPosition());
+				bc->GetCameraController()->SnapTo(bc->GetPlayer()->GetWorldPosition());
 			}
 		}
 		bc->SetHudVisible(true);

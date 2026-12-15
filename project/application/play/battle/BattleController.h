@@ -113,6 +113,8 @@ private:
 	void EndFieldFade();
 	// 指定したフィールドを読み込み、プレイヤーをその開始位置へ移す
 	void ChangeField(size_t fieldIndex);
+	// 今のフィールドのカメラ設定 (追従 / 固定) をカメラに反映する
+	void ApplyFieldCamera();
 	// 今のフィールドの敵を生成する
 	void SpawnEnemies();
 

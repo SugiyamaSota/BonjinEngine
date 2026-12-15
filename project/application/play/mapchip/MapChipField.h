@@ -36,6 +36,18 @@ struct StageHighlightData {
 };
 
 /// <summary>
+/// フィールドごとのカメラ設定 (objects.json の "camera")
+///   "camera": { "mode": "fixed", "x": 13.5, "y": 7.0, "radius": 60.0 }
+///   x, y (マップチップ座標) を省くとフィールドの中央、radius を省くとフィールド全体が画面に収まる距離
+/// </summary>
+struct FieldCameraData {
+	bool isFixed = false;           // false ならふだんどおりプレイヤーを追う
+	bool hasTarget = false;         // x, y が書かれていたか
+	Bonjin::Vector2 target = { 0.0f, 0.0f }; // 注視点 (マップチップ座標)
+	float radius = 0.0f;            // 0 以下なら自動 (画面に収まる距離)
+};
+
+/// <summary>
 /// 見た目だけの飾りブロックの層 (当たり判定なし。室内の壁などに使う)
 /// </summary>
 struct DecorationLayerData {
@@ -63,6 +75,8 @@ private:
 	Bonjin::Vector2 playerSpawn_ = { 2.0f, 1.0f };
 	std::vector<StageHighlightData> highlights_;
 	std::vector<DecorationLayerData> decorations_;
+	FieldCameraData camera_;
+	std::string fieldType_ = "normal"; // "normal" / "boss"
 
 	bool hasGoal_ = false;
 	Bonjin::Vector3 goalPosition_ = { 0.0f, 0.0f, 0.0f };
@@ -133,6 +147,14 @@ public:
 	const std::vector<StageHighlightData>& GetHighlights() const { return highlights_; }
 	const std::vector<DecorationLayerData>& GetDecorations() const { return decorations_; }
 	const Bonjin::Vector2& GetPlayerSpawn() const { return playerSpawn_; }
+	const FieldCameraData& GetCameraData() const { return camera_; }
+	const std::string& GetFieldType() const { return fieldType_; }
+	bool IsBossField() const { return fieldType_ == "boss"; }
+	// フィールド全体の中心 (ワールド座標)
+	Bonjin::Vector3 GetFieldCenterPosition() const;
+	// フィールド全体の大きさ (ワールド単位。端のブロックの外側まで)
+	float GetFieldWidth() const { return kBlockWidth * static_cast<float>(numBlockHorizontal_); }
+	float GetFieldHeight() const { return kBlockHeight * static_cast<float>(numBlockVertical_); }
 	bool HasGoal() const { return hasGoal_; }
 	const Bonjin::Vector3& GetGoalPosition() const { return goalPosition_; }
 };

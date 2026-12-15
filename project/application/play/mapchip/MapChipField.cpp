@@ -28,6 +28,8 @@ void MapChipField::ResetMapChipData() {
     itemSpawns_.clear();
     highlights_.clear();
     decorations_.clear();
+    camera_ = {};
+    fieldType_ = "normal";
     playerSpawn_ = { 2.0f, 1.0f };
     hasGoal_ = false;
     goalPosition_ = { 0.0f, 0.0f, 0.0f };
@@ -216,6 +218,17 @@ bool MapChipField::LoadObjectsJson(const std::string& filePath) {
         playerSpawn_.y = root["player_spawn"].value("y", playerSpawn_.y);
     }
 
+    // 1.5 フィールドの種類とカメラ設定
+    fieldType_ = root.value("fieldType", fieldType_);
+    if (root.contains("camera") && root["camera"].is_object()) {
+        const auto& cam = root["camera"];
+        camera_.isFixed = cam.value("mode", std::string("follow")) == "fixed";
+        camera_.hasTarget = cam.contains("x") && cam.contains("y");
+        camera_.target.x = cam.value("x", 0.0f);
+        camera_.target.y = cam.value("y", 0.0f);
+        camera_.radius = cam.value("radius", 0.0f);
+    }
+
     // 2. 敵の配置
     if (root.contains("enemies") && root["enemies"].is_array()) {
         for (const auto& item : root["enemies"]) {
@@ -398,6 +411,12 @@ MapChipType MapChipField::GetMapChipTypeByIndex(uint32_t xIndex, uint32_t yIndex
 
 Vector3 MapChipField::GetMapChipPosition(float x, float y) const {
     return Vector3(kBlockWidth * x, kBlockHeight * (static_cast<float>(numBlockVertical_) - 1.0f - y), 0.0f);
+}
+
+Vector3 MapChipField::GetFieldCenterPosition() const {
+    // 端のマスの中心どうしの真ん中 = フィールド全体の中心
+    return GetMapChipPosition((static_cast<float>(numBlockHorizontal_) - 1.0f) * 0.5f,
+                              (static_cast<float>(numBlockVertical_) - 1.0f) * 0.5f);
 }
 
 Vector3 MapChipField::GetMapChipPositionByIndex(uint32_t xIndex, uint32_t yIndex) const {

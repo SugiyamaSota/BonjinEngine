@@ -1,0 +1,12 @@
+{
+  "stage_name": "Cyber Stronghold - Sector 01 / Boss Arena",
+  "fieldType": "boss",
+  "camera": { "mode": "fixed" },
+  "player_spawn": { "x": 9.0, "y": 13.0 },
+  "enemies": [],
+  "items": [],
+  "decorations": [
+    { "z": 0.0, "padding": 8, "outside": true },
+    { "z": 2.0, "padding": 8, "fill": true, "color": [0.55, 0.6, 0.7, 1.0] }
+  ]
+}
