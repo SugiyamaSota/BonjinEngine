@@ -1,7 +1,7 @@
 #include "EnemyFactory.h"
-#include "Enemy.h"
-#include "EnemyStatusRepository.h"
-#include "NoGravityEnemy.h"
+#include "mob/Enemy.h"
+#include "mob/EnemyStatusRepository.h"
+#include "mob/NoGravityEnemy.h"
 #include <Windows.h>
 #include <functional>
 #include <unordered_map>

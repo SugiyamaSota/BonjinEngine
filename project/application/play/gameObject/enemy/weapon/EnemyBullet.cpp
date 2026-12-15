@@ -1,7 +1,7 @@
 #include "EnemyBullet.h"
-#include "../../mapchip/MapChipField.h"
-#include "../../logic/Collision.h"
-#include "../player/Player.h"
+#include "../../../mapchip/MapChipField.h"
+#include "../../../logic/Collision.h"
+#include "../../player/Player.h"
 
 using namespace Bonjin;
 

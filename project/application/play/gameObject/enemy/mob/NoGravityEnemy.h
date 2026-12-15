@@ -1,5 +1,5 @@
 #pragma once
-#include "BaseEnemy.h"
+#include "../BaseEnemy.h"
 
 /// <summary>
 /// 空中の敵 (重力なし。巡回中はふわふわ飛び、追跡中はプレイヤーのまわりを円を描いて回りながら撃つ)
